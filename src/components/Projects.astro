@@ -1,0 +1,66 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { projects } from '../data/projects';
+import { url } from '../utils/url';
+
+// Internal links (start with "/") get the base path; external links are used as-is.
+const resolve = (href: string) => (href.startsWith('/') ? url(href) : href);
+---
+
+<section id="projects" class="border-t border-line py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionHeading
+      title="Featured Projects"
+      blurb="Things I built, with the security decisions called out."
+    />
+
+    <ul class="grid gap-5 md:grid-cols-2">
+      {
+        projects.map((project) => (
+          <li class="flex flex-col rounded-xl border border-line bg-card p-6 transition-colors hover:border-line-hi hover:bg-card-hi">
+            <h3 class="font-mono text-lg font-semibold text-bright">{project.name}</h3>
+            <p class="mt-2 text-body">{project.summary}</p>
+
+            <ul class="mt-5 space-y-2 text-sm text-body">
+              {project.highlights.map((h) => (
+                <li class="flex gap-2.5">
+                  <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+
+            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
+              {project.tags.map((tag) => (
+                <li class="rounded border border-line-hi px-2 py-0.5 font-mono text-xs text-cyan-300">{tag}</li>
+              ))}
+            </ul>
+
+            <div class="mt-auto flex flex-wrap gap-3 pt-6">
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-md border border-line-hi px-3.5 py-2 font-mono text-sm text-bright transition-colors hover:border-emerald-400/60 hover:text-emerald-300"
+              >
+                <Icon name="github" />
+                GitHub
+              </a>
+              {project.live && (
+                <a
+                  href={resolve(project.live)}
+                  {...(project.live.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  class="inline-flex items-center gap-2 rounded-md border border-emerald-400/50 bg-emerald-400/10 px-3.5 py-2 font-mono text-sm text-emerald-300 transition-colors hover:bg-emerald-400/20"
+                >
+                  <Icon name="external" />
+                  Live Demo
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,133 @@
+{
+  "name": "Hexedit",
+  "category": "Forensics & Binary Analysis",
+  "aliases": ["hexedit", "Hex editors"],
+  "tagline": "A terminal hex editor for reading and changing raw bytes, used with xxd and hexdump to inspect file structure.",
+  "levels": {
+    "basic": {
+      "goal": "Open a file, read the bytes and recognise common file signatures.",
+      "concepts": [
+        "A file is bytes; the first few bytes (magic bytes) usually say what format it is.",
+        "A hex view shows each byte as two hex digits next to its ASCII character.",
+        "Always work on a copy so the original stays intact."
+      ],
+      "commands": [
+        { "cmd": "cp <file> work.bin && hexedit work.bin", "note": "Edit a copy. Tab switches between hex and ASCII, Ctrl-X saves and exits, Ctrl-C exits without saving." },
+        { "cmd": "xxd -l 64 <file>", "note": "Print the first 64 bytes in hex and ASCII to check the signature quickly." },
+        { "cmd": "file <file>", "note": "Compare the signature you see with what file reports." }
+      ]
+    },
+    "intermediate": {
+      "goal": "Navigate, search and compare files at the byte level.",
+      "concepts": [
+        "Known signatures: PNG starts 89 50 4E 47, JPEG FF D8 FF, PDF 25 50 44 46, ZIP 50 4B 03 04, ELF 7F 45 4C 46.",
+        "Searching for a byte pattern finds where a format starts inside a larger file.",
+        "Comparing two files byte by byte shows exactly what changed."
+      ],
+      "commands": [
+        { "cmd": "hexdump -C <file> | head -20", "note": "Canonical hex and ASCII dump, useful in scripts and pipelines." },
+        { "cmd": "cmp -l original.bin modified.bin | head", "note": "List byte positions where two files differ." },
+        { "cmd": "xxd <file> | grep -i \"504b 0304\"", "note": "Find ZIP local file headers by searching the hex dump text." }
+      ]
+    },
+    "advanced": {
+      "goal": "Repair or craft bytes deliberately and round-trip them.",
+      "concepts": [
+        "A damaged header can make a valid file unreadable; restoring the signature bytes can fix it.",
+        "xxd can turn hex text back into binary, which makes small edits scriptable.",
+        "Offsets are zero-based; confirm whether a tool reports decimal or hex before carving."
+      ],
+      "commands": [
+        { "cmd": "xxd <file> > dump.hex", "note": "Export to an editable text dump." },
+        { "cmd": "xxd -r dump.hex fixed.bin", "note": "Rebuild a binary file from the edited dump." },
+        { "cmd": "printf '\\x89PNG\\r\\n\\x1a\\n' | dd of=fixed.png bs=1 count=8 conv=notrunc", "note": "Overwrite the first 8 bytes of a copy with a correct PNG signature." }
+      ]
+    },
+    "expert": {
+      "goal": "Reason about formats and avoid being fooled by byte-level tricks.",
+      "concepts": [
+        "Many formats have headers, length fields and checksums; changing bytes without updating them breaks the file.",
+        "Polyglot or malformed files can look like two formats at once, so a signature alone is not proof of type.",
+        "Endianness decides how multi-byte numbers appear in the dump."
+      ],
+      "commands": [
+        { "cmd": "xxd -s <offset> -l <length> <file>", "note": "Inspect a specific region by decimal offset and length." },
+        { "cmd": "sha256sum original.bin work.bin", "note": "Prove which copy changed and keep a record of the original hash." }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Repairing a corrupted image in a CTF",
+      "context": "A challenge image will not open. The file is part of a competition, so you are allowed to repair it.",
+      "approach": [
+        "Run file and compare it with the extension.",
+        "Use xxd -l 16 to look at the first bytes.",
+        "Compare them with the correct signature for the claimed format.",
+        "Fix the bytes on a copy using hexedit or the dd command.",
+        "Open the repaired image and read the clue."
+      ],
+      "outcome": "The image opens and you can explain which bytes were wrong."
+    },
+    {
+      "title": "Finding what changed between two builds",
+      "context": "You have two versions of a small binary from your own project and want to see which bytes differ after a code change.",
+      "approach": [
+        "Hash both files to confirm they differ.",
+        "Run cmp -l to list differing byte positions.",
+        "Inspect those regions with xxd -s and -l.",
+        "Map the positions back to sections of the file.",
+        "Note the result in your learning log."
+      ],
+      "outcome": "You can point to the exact regions that changed."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Spot, confirm, repair",
+      "steps": [
+        { "tool": "file", "cmd": "file <file>", "why": "Shows what the system thinks the file is." },
+        { "tool": "xxd", "cmd": "xxd -l 32 <file>", "why": "Shows the real first bytes to compare with the expected signature." },
+        { "tool": "Hexedit", "cmd": "hexedit work.bin", "why": "Corrects the bytes on a working copy." },
+        { "tool": "file", "cmd": "file work.bin", "why": "Confirms that the repaired file is now recognised." }
+      ]
+    },
+    {
+      "title": "Find and extract an embedded ZIP",
+      "steps": [
+        { "tool": "xxd", "cmd": "xxd <file> | grep -i \"504b 0304\"", "why": "Finds a ZIP header and its approximate position." },
+        { "tool": "Binwalk", "cmd": "binwalk <file>", "why": "Gives the exact offset of the embedded archive." },
+        { "tool": "dd", "cmd": "dd if=<file> of=part.zip bs=1 skip=<offset>", "why": "Cuts from the archive start to the end of the file." }
+      ]
+    }
+  ],
+  "alternatives": [
+    { "name": "xxd and hexdump", "useWhen": "You only need to read bytes or script a quick edit." },
+    { "name": "ImHex", "useWhen": "You want a graphical hex editor with pattern highlighting and data inspection." },
+    { "name": "Bless or wxHexEditor", "useWhen": "You prefer a desktop GUI for large files." },
+    { "name": "010 Editor", "useWhen": "You need binary templates that parse a format into named fields." }
+  ],
+  "pitfalls": [
+    "Editing the original instead of a copy can destroy evidence or your only version.",
+    "Changing bytes without fixing length fields or checksums can leave a file that still will not open.",
+    "Only edit files you own or are allowed to modify, such as your own projects and competition files."
+  ],
+  "interviewQs": [
+    {
+      "q": "What are magic bytes?",
+      "a": "They are the first bytes of a file that identify its format, such as 89 50 4E 47 for PNG. Tools like file use them instead of the extension."
+    },
+    {
+      "q": "Why can a file extension be misleading?",
+      "a": "The extension is just part of the name and can be changed freely. The bytes inside decide the real format."
+    },
+    {
+      "q": "What does endianness change in a hex dump?",
+      "a": "It changes the byte order of multi-byte numbers. A little-endian value is stored with the least significant byte first."
+    },
+    {
+      "q": "How do you edit a binary file safely?",
+      "a": "Work on a copy, record hashes of both files, change only the bytes you understand, and verify the result by opening the file with its normal tool."
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+---
+import { loadJournal, loadGoals } from '../../lib/journal';
+
+const { entries, streak, hoursWeek, hoursTotal } = await loadJournal();
+const { goals, error } = loadGoals();
+const fmt = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Tracker</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Reads your private journal and goals. Both live in the gitignored <code class="font-mono text-body">private/</code> folder and never reach the public site.
+  </p>
+
+  <div class="mt-8 grid gap-4 sm:grid-cols-3">
+    <div class="rounded-xl border border-line bg-card p-5">
+      <p class="font-mono text-xs text-muted">Day streak</p>
+      <p class="mt-2 text-3xl font-semibold text-bright">{streak}</p>
+    </div>
+    <div class="rounded-xl border border-line bg-card p-5">
+      <p class="font-mono text-xs text-muted">Hours, last 7 days</p>
+      <p class="mt-2 text-3xl font-semibold text-bright">{hoursWeek}</p>
+    </div>
+    <div class="rounded-xl border border-line bg-card p-5">
+      <p class="font-mono text-xs text-muted">Hours, all time</p>
+      <p class="mt-2 text-3xl font-semibold text-bright">{hoursTotal}</p>
+    </div>
+  </div>
+
+  <h2 class="mt-12 text-xl font-semibold text-bright">Goals</h2>
+  {error && <p class="mt-3 rounded-lg border border-red-400/40 p-3 text-red-300">{error}</p>}
+  {
+    goals.length === 0 && !error ? (
+      <p class="mt-3 text-muted">
+        No goals yet. Create <code class="font-mono text-body">private/goals.json</code> (format in private/README.md).
+      </p>
+    ) : (
+      <ul class="mt-4 space-y-4">
+        {goals.map((g) => (
+          <li class="rounded-xl border border-line bg-card p-5">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-semibold text-bright">{g.title}</span>
+              <span class="font-mono text-xs text-emerald-300">
+                {g.progress} / {g.target} {g.unit}
+                {g.due ? `, due ${g.due}` : ''}
+              </span>
+            </div>
+            <progress class="bar mt-3" value={Math.min(g.progress, g.target)} max={g.target} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <h2 class="mt-12 text-xl font-semibold text-bright">Journal</h2>
+  {
+    entries.length === 0 ? (
+      <p class="mt-3 text-muted">
+        No entries yet. Run <code class="font-mono text-body">npm run new -- journal "What I studied"</code>.
+      </p>
+    ) : (
+      <ul class="mt-4 divide-y divide-line rounded-xl border border-line bg-card">
+        {entries.map((e) => (
+          <li class="px-5 py-3.5">
+            <p class="text-body">{e.data.title}</p>
+            <p class="mt-0.5 font-mono text-xs text-muted">
+              {fmt.format(e.data.date)}, {e.data.kind}, {e.data.hours} h
+              {e.data.topics.length > 0 ? `, ${e.data.topics.join(', ')}` : ''}
+            </p>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</section>

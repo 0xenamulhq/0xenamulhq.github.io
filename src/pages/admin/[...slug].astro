@@ -1,0 +1,48 @@
+---
+import { loadTools } from '../../lib/tools';
+import { isAdmin } from '../../lib/access';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Dashboard from '../../components/admin/Dashboard.astro';
+import ToolsIndex from '../../components/admin/ToolsIndex.astro';
+import Tracker from '../../components/admin/Tracker.astro';
+import ReportBuilder from '../../components/admin/ReportBuilder.astro';
+import Guide from '../../components/admin/Guide.astro';
+import ToolDetail from '../../components/ToolDetail.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../utils/url';
+
+// In the public build this returns no paths, so /admin/ simply does not exist.
+export async function getStaticPaths() {
+  if (!isAdmin) return [];
+  const tools = await loadTools();
+  return [
+    { params: { slug: undefined }, props: { view: 'dashboard' } },
+    { params: { slug: 'tools' }, props: { view: 'tools' } },
+    { params: { slug: 'tracker' }, props: { view: 'tracker' } },
+    { params: { slug: 'reports' }, props: { view: 'reports' } },
+    { params: { slug: 'guide' }, props: { view: 'guide' } },
+    ...tools.all.map((tool) => ({ params: { slug: `tools/${tool.id}` }, props: { view: 'tool', tool } })),
+  ];
+}
+
+const { view, tool } = Astro.props;
+---
+
+<BaseLayout title="Admin | Enamul" description="Private workspace.">
+  {view === 'dashboard' && <Dashboard />}
+  {view === 'tools' && <ToolsIndex />}
+  {view === 'tracker' && <Tracker />}
+  {view === 'reports' && <ReportBuilder />}
+  {view === 'guide' && <Guide />}
+  {
+    view === 'tool' && tool && (
+      <div class="mx-auto max-w-5xl px-2 py-8 sm:px-6">
+        <a href={url('/admin/tools/')} class="ml-3 inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300 sm:ml-0">
+          <Icon name="arrow-left" />
+          Revision hub
+        </a>
+        <ToolDetail tool={tool} context="page" />
+      </div>
+    )
+  }
+</BaseLayout>

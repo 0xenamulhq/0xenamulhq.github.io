@@ -1,0 +1,80 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../utils/url';
+
+interface Props {
+  title: string;
+  description: string;
+  date: Date;
+  categories: string[];
+  tags: string[];
+  severity?: string;
+  backHref: string;
+  backLabel: string;
+}
+
+const { title, description, date, categories, tags, severity, backHref, backLabel } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={`${title} | Enamul`} description={description}>
+  <div class="mx-auto max-w-3xl px-5 py-12 sm:px-8 lg:py-16">
+    <a href={url(backHref)} class="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300">
+      <Icon name="arrow-left" />
+      {backLabel}
+    </a>
+
+    <header class="mt-8 border-b border-line pb-8">
+      <h1 class="text-3xl font-semibold leading-tight tracking-tight text-bright sm:text-4xl">{title}</h1>
+      <p class="mt-4 text-lg text-muted">{description}</p>
+      <div class="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs">
+        <time datetime={date.toISOString()} class="mr-2 text-muted">{fmt.format(date)}</time>
+        {severity && <span class="rounded border border-orange-400/40 px-2 py-0.5 text-orange-300">{severity}</span>}
+        {categories.map((c) => (
+          <span class="rounded border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-emerald-200">{c}</span>
+        ))}
+        {tags.map((t) => (
+          <span class="rounded border border-line-hi px-2 py-0.5 text-cyan-300">{t}</span>
+        ))}
+      </div>
+    </header>
+
+    <article class="prose prose-cyber mt-10 max-w-none" data-article>
+      <slot />
+    </article>
+  </div>
+</BaseLayout>
+
+<script>
+  // Wrap each code block with a language label and a copy button.
+  document.querySelectorAll<HTMLPreElement>('[data-article] pre').forEach((pre) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.parentNode?.insertBefore(wrapper, pre);
+    wrapper.appendChild(pre);
+
+    const lang = pre.dataset.language;
+    if (lang && lang !== 'plaintext') {
+      const label = document.createElement('span');
+      label.className = 'code-block__lang';
+      label.textContent = lang;
+      wrapper.appendChild(label);
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'code-block__copy';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1600);
+    });
+    wrapper.appendChild(button);
+  });
+</script>

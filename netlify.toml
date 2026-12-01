@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Set SITE_URL in Netlify -> Site configuration -> Environment variables
+# (e.g. https://your-site.netlify.app) so the sitemap uses the right domain.
+# BASE_PATH stays unset so the site is served from "/".

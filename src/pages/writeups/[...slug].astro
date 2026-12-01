@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import { getVisible } from '../../lib/content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getVisible('writeups');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<EntryLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  date={entry.data.date}
+  categories={entry.data.categories}
+  tags={entry.data.tags}
+  severity={entry.data.severity}
+  backHref="/writeups/"
+  backLabel="All write-ups"
+>
+  <Content />
+</EntryLayout>

@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+import TrackCards from './TrackCards.astro';
+import { url } from '../utils/url';
+
+const count = (await getCollection('tracks')).length;
+---
+
+{
+  count > 0 && (
+    <section id="explore" class="border-t border-line py-20 lg:py-24">
+      <div class="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading
+          title="Explore: Learning Tracks"
+          blurb="Roadmaps I follow, each from fundamentals to hands-on practice, with a checklist to prove I can do it."
+        />
+        <TrackCards limit={6} />
+        <a href={url('/explore/')} class="mt-6 inline-block font-mono text-sm text-emerald-300 hover:text-emerald-200">
+          See all tracks
+        </a>
+      </div>
+    </section>
+  )
+}

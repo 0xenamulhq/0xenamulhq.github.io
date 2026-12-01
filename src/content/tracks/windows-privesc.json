@@ -1,0 +1,103 @@
+{
+  "title": "Windows Privilege Escalation",
+  "order": 3,
+  "difficulty": "Intermediate",
+  "estimatedWeeks": 6,
+  "summary": "Assess a low-privilege Windows foothold for misconfigurations and learn the hardening that closes each gap.",
+  "prerequisites": [
+    "Windows users, groups and services",
+    "Basic PowerShell and cmd",
+    "A legal lab: TryHackMe, Hack The Box or your own VM"
+  ],
+  "stages": [
+    {
+      "id": "learn",
+      "kind": "learn",
+      "title": "Concepts",
+      "goal": "Understand the Windows security model.",
+      "items": [
+        {
+          "id": "tokens-privs",
+          "text": "Access tokens, privileges and integrity levels"
+        },
+        {
+          "id": "services-tasks",
+          "text": "Service and scheduled task configuration and the permissions on their binaries and paths"
+        },
+        {
+          "id": "registry-creds",
+          "text": "Where credentials and sensitive settings are stored and who can read them"
+        },
+        {
+          "id": "uac",
+          "text": "What UAC does and does not protect"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "kind": "tools",
+      "title": "Reference tools",
+      "goal": "Use references to verify findings.",
+      "items": [
+        {
+          "id": "lolbas",
+          "text": "Look up built-in binaries with dual-use behaviour",
+          "platform": "LOLBAS",
+          "url": "https://lolbas-project.github.io/"
+        },
+        {
+          "id": "enum-win",
+          "text": "Run an enumeration tool on your own lab VM and read each section"
+        },
+        {
+          "id": "manual-win",
+          "text": "Repeat the key checks by hand with built-in commands"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Hands-on",
+      "goal": "Practice on machines built for it.",
+      "items": [
+        {
+          "id": "thm-windows",
+          "text": "Complete a Windows privilege escalation room",
+          "platform": "TryHackMe",
+          "url": "https://tryhackme.com/"
+        },
+        {
+          "id": "lab-two-win",
+          "text": "Finish two training machines and record the root cause of each"
+        },
+        {
+          "id": "harden-win",
+          "text": "Rebuild one lab VM with each misconfiguration fixed"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "checkpoint",
+      "title": "Checkpoint",
+      "goal": "Explain every finding as a defender.",
+      "items": [
+        {
+          "id": "list-win",
+          "text": "List the common Windows misconfiguration classes and their fixes from memory"
+        },
+        {
+          "id": "report-win",
+          "text": "Write a short report for one finding with impact and remediation"
+        }
+      ]
+    }
+  ],
+  "writeupIdeas": [
+    "A lab write-up with a hardening section",
+    "A comparison note: Linux versus Windows privilege models"
+  ],
+  "nextTracks": []
+}

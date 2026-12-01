@@ -1,0 +1,103 @@
+{
+  "name": "John the Ripper",
+  "category": "Password Cracking & Wordlists",
+  "aliases": ["John", "JtR"],
+  "tagline": "CPU-based password cracker that auto-detects hash formats and can extract crackable hashes from protected files like zip archives.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first dictionary attack against a hash file and read the results.",
+      "concepts": ["Automatic hash format detection", "Wordlist mode as the default attack", "Viewing already-cracked results"],
+      "commands": [
+        {"cmd": "john --wordlist=/usr/share/wordlists/rockyou.txt <hash-file>", "note": "Runs a dictionary attack against the hashes in the file using rockyou as the candidate list."},
+        {"cmd": "john --show <hash-file>", "note": "Displays passwords already cracked and stored in John's potfile without rerunning the attack."},
+        {"cmd": "john --format=raw-md5 <hash-file>", "note": "Forces a specific hash format when John's auto-detection guesses incorrectly."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Prepare real-world files for cracking and apply mangling rules.",
+      "concepts": ["Combining passwd and shadow files", "Rule-based wordlist mangling", "Incremental brute-force mode"],
+      "commands": [
+        {"cmd": "unshadow /etc/passwd /etc/shadow > combined.txt", "note": "Merges passwd and shadow files into the single combined format John expects for Linux password hashes."},
+        {"cmd": "john --wordlist=rockyou.txt --rules=best64 <hash-file>", "note": "Applies the best64 rule set to mangle each wordlist entry with common transformations like capitalization and appended digits."},
+        {"cmd": "john --incremental <hash-file>", "note": "Runs brute-force mode using John's built-in character frequency tables, useful when no wordlist is likely to match."}
+      ]
+    },
+    "advanced": {
+      "goal": "Extract crackable hashes from protected files and manage long-running cracking sessions.",
+      "concepts": ["Format-specific hash extractor scripts", "Named, pausable sessions", "Resuming interrupted jobs"],
+      "commands": [
+        {"cmd": "zip2john protected.zip > zip.hash", "note": "Extracts a crackable hash representation from a password-protected zip archive for John to attack."},
+        {"cmd": "john --session=mysession --wordlist=rockyou.txt <hash-file>", "note": "Names the cracking session so it can be safely paused and resumed later."},
+        {"cmd": "john --restore=mysession", "note": "Resumes a previously interrupted cracking session from where it left off."}
+      ]
+    },
+    "expert": {
+      "goal": "Scale cracking across CPU cores and confirm exact supported hash formats before an engagement.",
+      "concepts": ["Multi-core parallel cracking with fork", "Verifying exact format names", "Choosing CPU cracking over GPU for certain formats"],
+      "commands": [
+        {"cmd": "john --wordlist=rockyou.txt --rules=best64 --fork=4 <hash-file>", "note": "Forks four parallel processes across CPU cores to speed up the dictionary attack."},
+        {"cmd": "john --list=formats | grep -i sha512", "note": "Lists all supported hash formats and filters for sha512 variants, confirming the exact format name before targeting a hash."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Cracking a password-protected CTF archive",
+      "context": "A CTF challenge provides a password-protected zip file believed to contain the flag. No password is given, only a hint that it's a common word with a number appended.",
+      "approach": [
+        "Run zip2john on the archive to extract a crackable hash",
+        "Attempt a dictionary attack with rockyou.txt first",
+        "If unsuccessful, apply best64 rules to cover the number-appended pattern",
+        "Check progress and cracked output with --show",
+        "Extract the archive using the recovered password"
+      ],
+      "outcome": "The archive password is recovered through rule-mangled dictionary cracking and the flag is extracted."
+    },
+    {
+      "title": "Auditing a lab Linux shadow file",
+      "context": "A student exports their own lab VM's passwd and shadow files as part of a hardening exercise to test password strength against offline cracking.",
+      "approach": [
+        "Merge the files with unshadow into a single combined hash file",
+        "Run a dictionary attack with rockyou.txt",
+        "Apply incremental mode for any accounts that remain uncracked",
+        "Use --show to list which accounts had weak passwords",
+        "Recommend stronger password policy based on the results"
+      ],
+      "outcome": "Weak local accounts are identified, demonstrating the value of enforcing stronger password policies."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Custom wordlist attack on a protected archive",
+      "steps": [
+        {"tool": "Crunch", "cmd": "crunch 6 8 -o wordlist.txt", "why": "Generates candidate passwords of a plausible length when no specific pattern is known yet."},
+        {"tool": "John the Ripper", "cmd": "zip2john secret.zip > zip.hash", "why": "Extracts a crackable hash representation from the protected archive."},
+        {"tool": "John the Ripper", "cmd": "john --wordlist=wordlist.txt zip.hash", "why": "Cracks the archive password using the generated candidate list."}
+      ]
+    },
+    {
+      "title": "From shadow dump to GPU cracking handoff",
+      "steps": [
+        {"tool": "John the Ripper", "cmd": "unshadow passwd.txt shadow.txt > combined.txt", "why": "Merges the dumped files into a single crackable format."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 1800 -a 0 combined.txt rockyou.txt", "why": "Hands the hashes off to GPU-accelerated cracking for significantly faster throughput."},
+        {"tool": "John the Ripper", "cmd": "john --show combined.txt", "why": "Cross-checks any results John itself has recorded against the hashcat run for confirmation."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Hashcat", "useWhen": "GPU hardware is available and raw cracking speed matters more than John's broader built-in format support."},
+    {"name": "Hydra", "useWhen": "The target is a live network login service rather than an offline hash or protected file."},
+    {"name": "Crunch", "useWhen": "Only a tailored wordlist is needed, without running an actual cracking attack."}
+  ],
+  "pitfalls": [
+    "Guessing the wrong --format silently tries the wrong algorithm, producing no cracks with no clear error.",
+    "Only crack hashes you own, that come from a CTF, or that are explicitly in scope for an authorized engagement.",
+    "Incremental brute-force mode on long or complex passwords can run for an effectively unbounded time on CPU alone."
+  ],
+  "interviewQs": [
+    {"q": "What does unshadow do and why is it needed?", "a": "Unshadow merges /etc/passwd and /etc/shadow into one file in the format John expects, since the shadow file alone lacks the username-to-UID mapping context John uses. It's a required preprocessing step before cracking Linux account hashes."},
+    {"q": "What's the difference between single crack mode and wordlist mode in John?", "a": "Single crack mode generates candidate passwords from information already in the hash file, like usernames and GECOS fields, making it fast for weak, personalized passwords. Wordlist mode tests entries from an external wordlist file against every hash."},
+    {"q": "When would you choose John over hashcat?", "a": "John is convenient when no GPU is available, when you need its built-in extractor scripts like zip2john or rar2john, or when working with hash formats hashcat doesn't support. Hashcat is generally faster when GPU acceleration is available for the hash type."},
+    {"q": "What is John's potfile?", "a": "The potfile is where John stores every password it has successfully cracked, keyed to the hash. Running --show reads from it to display results without needing to rerun the full attack."}
+  ]
+}

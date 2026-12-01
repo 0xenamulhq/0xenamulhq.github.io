@@ -1,0 +1,121 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { stages } from '../data/methodology';
+---
+
+<section id="methodology" class="border-t border-line py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionHeading
+      title="Pentesting & Learning Methodology"
+      blurb="The same five stages on a client app, a PortSwigger lab or a TryHackMe room. Pick a stage to see how I work through it."
+    />
+
+    <div data-method>
+      <!-- Stepper: one row of five equal steps -->
+      <div role="tablist" aria-label="Methodology stages" class="grid gap-2 sm:grid-cols-5 sm:gap-0">
+        {
+          stages.map((stage, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`m-tab-${stage.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`m-panel-${stage.id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-active={i === 0 ? 'true' : 'false'}
+              class="group relative flex items-center gap-3 border-b-2 border-line px-4 py-3 text-left text-muted transition-colors hover:text-bright data-[active=true]:border-emerald-400 data-[active=true]:text-emerald-300 sm:flex-col sm:items-start sm:gap-1"
+            >
+              <span class="font-mono text-sm text-emerald-400/70 group-data-[active=true]:text-emerald-300">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span class="text-sm font-semibold">{stage.short}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- One shared detail panel per stage; only one is visible -->
+      {
+        stages.map((stage, i) => (
+          <div
+            role="tabpanel"
+            id={`m-panel-${stage.id}`}
+            aria-labelledby={`m-tab-${stage.id}`}
+            hidden={i !== 0}
+            tabindex="0"
+            class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]"
+          >
+            <div>
+              <h3 class="text-xl font-semibold text-bright">{stage.title}</h3>
+              <p class="mt-2 text-muted">{stage.summary}</p>
+              <ul class="mt-5 space-y-3 text-body">
+                {stage.steps.map((step) => (
+                  <li class="flex gap-3">
+                    <span class="mt-0.5 font-mono text-emerald-400" aria-hidden="true">+</span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="space-y-5">
+              <div>
+                <h4 class="font-mono text-sm text-muted">Tools</h4>
+                <ul class="mt-2 flex flex-wrap gap-2">
+                  {stage.tools.map((tool) => (
+                    <li class="rounded border border-line-hi px-2 py-0.5 font-mono text-xs text-cyan-300">{tool}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-mono text-sm text-muted">What I hand over</h4>
+                <p class="mt-2 text-bright">{stage.output}</p>
+              </div>
+              <div class="rounded-lg border border-line bg-card p-4">
+                <h4 class="font-mono text-sm text-emerald-300">Example</h4>
+                <p class="mt-2 text-sm leading-relaxed text-body">{stage.example}</p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-method]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+    function select(index: number, focus = false) {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.setAttribute('data-active', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+        if (on && focus) tab.focus();
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          select((i + 1) % tabs.length, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          select((i - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          select(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          select(tabs.length - 1, true);
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,201 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ToolDetail from './ToolDetail.astro';
+import { skillTabs, type SkillState } from '../data/skills';
+import { loadTools } from '../lib/tools';
+import { isAdmin } from '../lib/access';
+
+// Full class strings so Tailwind can detect them.
+const theme: Record<SkillState, { tab: string; dot: string; chip: string }> = {
+  operational: {
+    tab: 'data-[active=true]:border-emerald-400 data-[active=true]:text-emerald-300',
+    dot: 'bg-emerald-400',
+    chip: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200',
+  },
+  mastering: {
+    tab: 'data-[active=true]:border-cyan-400 data-[active=true]:text-cyan-300',
+    dot: 'bg-cyan-400',
+    chip: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-200',
+  },
+  roadmap: {
+    tab: 'data-[active=true]:border-violet-400 data-[active=true]:text-violet-300',
+    dot: 'bg-violet-400',
+    chip: 'border-violet-400/30 bg-violet-400/10 text-violet-200',
+  },
+  toolbox: {
+    tab: 'data-[active=true]:border-amber-400 data-[active=true]:text-amber-300',
+    dot: 'bg-amber-400',
+    chip: 'border-amber-400/30 bg-amber-400/10 text-amber-200',
+  },
+};
+
+const tools = await loadTools();
+
+// Every tool that appears as a chip gets one revision dialog (admin view only).
+const dialogTools = new Map<string, NonNullable<ReturnType<typeof tools.find>>>();
+for (const tab of skillTabs) {
+  for (const group of tab.groups) {
+    for (const item of group.items) {
+      const tool = tools.find(item);
+      if (tool) dialogTools.set(tool.id, tool);
+    }
+  }
+}
+---
+
+<section id="skills" class="border-t border-line py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionHeading
+      title="Skill Matrix"
+      blurb={
+        isAdmin
+          ? 'What I can do today, what I am working through now, and what comes next. Click a tool for the four-level revision notes.'
+          : 'What I can do today, what I am working through now, and what comes next.'
+      }
+    />
+
+    <div data-tabs>
+      <div role="tablist" aria-label="Skill status" class="flex flex-col gap-2 border-b border-line sm:flex-row sm:flex-wrap sm:gap-0">
+        {
+          skillTabs.map((tab, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${tab.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${tab.id}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-active={i === 0 ? 'true' : 'false'}
+              class={`-mb-px flex items-center gap-3 border-b-2 border-transparent px-5 py-3 text-left text-muted transition-colors hover:text-bright ${theme[tab.id].tab}`}
+            >
+              <span class={`h-2 w-2 rounded-full ${theme[tab.id].dot}`} aria-hidden="true" />
+              <span>
+                <span class="block text-sm font-semibold">{tab.label}</span>
+                <span class="block font-mono text-xs text-muted">
+                  {tab.status} ({tab.groups.reduce((n, g) => n + g.items.length, 0)})
+                </span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      {
+        skillTabs.map((tab, i) => (
+          <div
+            role="tabpanel"
+            id={`panel-${tab.id}`}
+            aria-labelledby={`tab-${tab.id}`}
+            hidden={i !== 0}
+            tabindex="0"
+            class="pt-8"
+          >
+            <p class="mb-6 text-muted">{tab.blurb}</p>
+            <div class="space-y-7">
+              {tab.groups.map((group) => (
+                <div>
+                  {group.title && <h3 class="mb-3 font-mono text-sm text-muted">{group.title}</h3>}
+                  <ul class="flex flex-wrap gap-2.5">
+                    {group.items.map((item) => {
+                      const tool = tools.find(item);
+                      const chip = `rounded-md border px-3 py-1.5 font-mono text-[0.82rem] ${theme[tab.id].chip}`;
+                      return (
+                        <li>
+                          {isAdmin && tool ? (
+                            <button
+                              type="button"
+                              data-open-tool={tool.id}
+                              aria-haspopup="dialog"
+                              class={`${chip} cursor-pointer transition hover:brightness-125`}
+                            >
+                              {item}
+                              <span aria-hidden="true" class="ml-1.5 opacity-60">+</span>
+                            </button>
+                          ) : (
+                            <span class={`block ${chip}`}>
+                              {item}
+                              {tool?.data.selfLevel && <span class="ml-2 text-xs opacity-70">{tool.data.selfLevel}</span>}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+{
+  isAdmin &&
+    [...dialogTools.values()].map((tool) => (
+      <dialog id={`dlg-${tool.id}`} class="tool-dialog" aria-label={`${tool.data.name} revision notes`}>
+        <div class="sticky top-0 z-10 flex justify-end border-b border-line bg-page/95 px-4 py-2 backdrop-blur">
+          <button
+            type="button"
+            data-close-dialog
+            class="rounded-md border border-line-hi px-3 py-1 font-mono text-sm text-body hover:text-bright"
+          >
+            Close
+          </button>
+        </div>
+        <ToolDetail tool={tool} context="dlg" />
+      </dialog>
+    ))
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+
+    function select(index: number, focus = false) {
+      tabs.forEach((tab, i) => {
+        const on = i === index;
+        tab.setAttribute('aria-selected', String(on));
+        tab.setAttribute('data-active', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panels[i].hidden = !on;
+        if (on && focus) tab.focus();
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          select((i + 1) % tabs.length, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          select((i - 1 + tabs.length) % tabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          select(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          select(tabs.length - 1, true);
+        }
+      });
+    });
+  });
+
+  // Admin view: chips open the revision dialog for that tool.
+  document.querySelectorAll<HTMLButtonElement>('[data-open-tool]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dialog = document.getElementById(`dlg-${btn.dataset.openTool}`);
+      if (dialog instanceof HTMLDialogElement) dialog.showModal();
+    });
+  });
+  document.querySelectorAll<HTMLDialogElement>('dialog.tool-dialog').forEach((dialog) => {
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>

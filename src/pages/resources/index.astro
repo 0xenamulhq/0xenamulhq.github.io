@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NewsList from '../../components/NewsList.astro';
+import Icon from '../../components/Icon.astro';
+import { resourceGroups } from '../../data/resources';
+import { safeUrl } from '../../lib/safe';
+---
+
+<BaseLayout title="Resources | Enamul" description="Security news and the references I use to learn, including AI-era security.">
+  <section class="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
+    <h1 class="text-3xl font-semibold tracking-tight text-bright sm:text-4xl">
+      <span class="mr-1 font-mono font-medium text-emerald-400" aria-hidden="true">#</span>Resources
+    </h1>
+    <p class="mt-3 max-w-2xl text-muted">Daily security headlines, then the references I rely on.</p>
+
+    <h2 class="mt-10 text-xl font-semibold text-bright">Latest headlines</h2>
+    <div class="mt-4"><NewsList /></div>
+
+    <div class="mt-14 space-y-12">
+      {
+        resourceGroups.map((g) => (
+          <section>
+            <h2 class="text-xl font-semibold text-bright">{g.title}</h2>
+            <p class="mt-1 text-muted">{g.blurb}</p>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+              {g.items.map((r) => (
+                <li>
+                  <a
+                    href={safeUrl(r.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group flex h-full flex-col rounded-xl border border-line bg-card p-4 transition-colors hover:border-line-hi hover:bg-card-hi"
+                  >
+                    <span class="flex items-center gap-2 font-semibold text-bright group-hover:text-cyan-300">
+                      {r.name}
+                      <Icon name="external" class="h-3.5 w-3.5 text-muted" />
+                    </span>
+                    <span class="mt-1 text-sm text-body">{r.note}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

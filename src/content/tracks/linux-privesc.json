@@ -1,0 +1,105 @@
+{
+  "title": "Linux Privilege Escalation",
+  "order": 2,
+  "difficulty": "Intermediate",
+  "estimatedWeeks": 6,
+  "summary": "Learn how a low-privilege shell on a Linux box is assessed for misconfigurations, and how to fix each one.",
+  "prerequisites": [
+    "Comfortable in a Linux shell",
+    "Users, groups and file permissions",
+    "A legal lab: TryHackMe, Hack The Box or your own VM"
+  ],
+  "stages": [
+    {
+      "id": "learn",
+      "kind": "learn",
+      "title": "Concepts",
+      "goal": "Know the permission model before hunting for mistakes.",
+      "items": [
+        {
+          "id": "perm-model",
+          "text": "Users, groups, file modes, setuid and setgid bits, and capabilities"
+        },
+        {
+          "id": "sudo-model",
+          "text": "How sudo rules are written and what makes a rule too broad"
+        },
+        {
+          "id": "services-cron",
+          "text": "Scheduled jobs and services: who runs them and what files they trust"
+        },
+        {
+          "id": "path-trust",
+          "text": "Writable paths and untrusted search locations"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "kind": "tools",
+      "title": "Reference tools",
+      "goal": "Use references to check each finding, not to guess.",
+      "items": [
+        {
+          "id": "gtfobins",
+          "text": "Look up how a permitted binary can be abused, then note the fix",
+          "platform": "GTFOBins",
+          "url": "https://gtfobins.github.io/"
+        },
+        {
+          "id": "enum-scripts",
+          "text": "Run an enumeration script on your own lab box and read every section of the output"
+        },
+        {
+          "id": "manual-enum",
+          "text": "Repeat the checks by hand so you understand what the script reported"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Hands-on",
+      "goal": "Practice on machines built for it.",
+      "items": [
+        {
+          "id": "thm-linux",
+          "text": "Complete a Linux privilege escalation room",
+          "platform": "TryHackMe",
+          "url": "https://tryhackme.com/"
+        },
+        {
+          "id": "lab-two",
+          "text": "Root two training machines and write the misconfiguration down for each"
+        },
+        {
+          "id": "harden-own",
+          "text": "Rebuild one lab box with each misconfiguration fixed"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "checkpoint",
+      "title": "Checkpoint",
+      "goal": "Be able to explain each finding as a defender.",
+      "items": [
+        {
+          "id": "list-findings",
+          "text": "List the common misconfiguration classes and their fixes from memory"
+        },
+        {
+          "id": "report-privesc",
+          "text": "Write a short report for one finding with impact and remediation"
+        }
+      ]
+    }
+  ],
+  "writeupIdeas": [
+    "A lab write-up that ends with the hardening change that would have stopped it",
+    "A checklist note: what I review first on a new box and why"
+  ],
+  "nextTracks": [
+    "windows-privesc"
+  ]
+}

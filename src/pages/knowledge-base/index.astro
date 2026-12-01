@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CollectionIndex from '../../components/CollectionIndex.astro';
+---
+
+<BaseLayout title="Knowledge Base | Enamul" description="Vulnerability runbooks: mechanism, detection signals, exploit chains, vulnerable source and remediation.">
+  <CollectionIndex
+    collection="knowledge-base"
+    heading="Knowledge Base"
+    blurb="Runbook-style notes. Each one covers why the flaw exists, how to spot it, how it chains, where it lives in code and how to report and fix it."
+  />
+</BaseLayout>
