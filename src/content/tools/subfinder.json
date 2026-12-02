@@ -1,0 +1,121 @@
+{
+  "name": "Subfinder",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "Subfinder is a passive subdomain discovery tool that queries public data sources to list subdomains of a domain without touching the target directly.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first passive subdomain enumeration.",
+      "concepts": [
+        "Passive enumeration collects subdomains from third party sources such as certificate logs and DNS datasets",
+        "Subfinder does not brute force names, so it only finds names those sources know about",
+        "Results should be probed for live hosts before any testing"
+      ],
+      "commands": [
+        {"cmd": "subfinder -d example.com", "note": "Lists subdomains for one domain."},
+        {"cmd": "subfinder -d example.com -silent", "note": "Prints only the results, which is best for piping."},
+        {"cmd": "subfinder -d example.com -o subs.txt", "note": "Saves the results to a file."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Handle several domains, output formats and sources.",
+      "concepts": [
+        "A domain list (-dL) runs many in scope domains in one pass",
+        "The -all flag uses every source, which is slower but more complete",
+        "JSON output (-oJ) keeps the source for each result"
+      ],
+      "commands": [
+        {"cmd": "subfinder -dL domains.txt -silent -o subs.txt", "note": "Enumerates a list of in scope domains."},
+        {"cmd": "subfinder -d example.com -all -silent", "note": "Queries all available sources for broader coverage."},
+        {"cmd": "subfinder -d example.com -oJ -o subs.json", "note": "Writes JSON lines output."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune sources, rate and output for accuracy and clean pipelines.",
+      "concepts": [
+        "API keys in the provider config file unlock more sources and more results",
+        "Choosing or excluding sources (-s, -es) controls speed and noise",
+        "Collecting sources (-cs) shows which provider found each name"
+      ],
+      "commands": [
+        {"cmd": "subfinder -d example.com -s crtsh,hackertarget -silent", "note": "Restricts the run to named sources."},
+        {"cmd": "subfinder -d example.com -cs -silent", "note": "Prints the source that found each subdomain."},
+        {"cmd": "subfinder -d example.com -rl 10 -timeout 30 -silent", "note": "Applies a rate limit and a per request timeout."}
+      ]
+    },
+    "expert": {
+      "goal": "Automate at scale and understand the limits of passive results.",
+      "concepts": [
+        "Subfinder is also a Go library, so it can be embedded in your own tooling",
+        "Passive data can be stale or incomplete, and wildcard DNS can add names that do not really exist",
+        "Provider coverage changes over time, so combine it with Amass and brute force methods for confidence"
+      ],
+      "commands": [
+        {"cmd": "subfinder -dL domains.txt -all -silent | sort -u > all-subs.txt", "note": "Builds a deduplicated list across many domains."},
+        {"cmd": "subfinder -d example.com -silent | dnsx -silent -a -resp", "note": "Resolves each result and shows the A record to remove dead names."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Mapping the attack surface of a bug bounty program",
+      "context": "A program lists *.example.com as in scope. You need an initial list of subdomains without sending traffic to the target.",
+      "approach": [
+        "Confirm the scope text allows wildcard subdomains",
+        "Run Subfinder with -all and save the results",
+        "Deduplicate the list",
+        "Resolve and probe names to find live hosts",
+        "Note interesting names such as dev, staging and api"
+      ],
+      "outcome": "You get a list of live subdomains to prioritise for testing."
+    },
+    {
+      "title": "Subdomain review for an internal exercise",
+      "context": "A company asks you to check which subdomains of its own domain are publicly visible. The goal is to find forgotten services before an attacker does.",
+      "approach": [
+        "Run Subfinder against the company domain",
+        "Compare results to the asset inventory",
+        "Resolve every name",
+        "Flag names that are live but not in the inventory",
+        "Report them to the asset owner"
+      ],
+      "outcome": "You produce a list of unknown public subdomains for the client to review."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Subdomains to live hosts to content discovery",
+      "steps": [
+        {"tool": "Subfinder", "cmd": "subfinder -d example.com -all -silent -o subs.txt", "why": "Creates the list of candidate subdomains."},
+        {"tool": "httpx", "cmd": "httpx -l subs.txt -silent -status-code -o live.txt", "why": "Finds which names serve HTTP and records status codes."},
+        {"tool": "FFuF", "cmd": "ffuf -u https://<live-host>/FUZZ -w /usr/share/wordlists/dirb/common.txt -ac -mc 200,301,302,403", "why": "Run per live host to find content on each."}
+      ]
+    },
+    {
+      "title": "Passive and active enumeration compared",
+      "steps": [
+        {"tool": "Subfinder", "cmd": "subfinder -d example.com -silent -o passive.txt", "why": "Collects passively known names."},
+        {"tool": "Amass", "cmd": "amass enum -d example.com -o amass.txt", "why": "Adds names from other sources and DNS techniques."},
+        {"tool": "sort", "cmd": "sort -u passive.txt amass.txt > merged.txt", "why": "Merges and deduplicates both lists."},
+        {"tool": "dnsx", "cmd": "dnsx -l merged.txt -silent -a -resp -o resolved.txt", "why": "Keeps only names that resolve, ready for probing."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Amass", "useWhen": "You need deeper enumeration with brute forcing, alterations and an asset database."},
+    {"name": "Assetfinder", "useWhen": "You want a very small and fast passive tool."},
+    {"name": "crt.sh", "useWhen": "You want to query certificate transparency logs directly in a browser or with curl."},
+    {"name": "dnsx with a wordlist", "useWhen": "You want to brute force names with your own wordlist after passive discovery."}
+  ],
+  "pitfalls": [
+    "Only enumerate domains that are in scope, since a wildcard in scope does not always cover third party hosted names",
+    "Passive results can be stale or contain dead names, so always resolve and probe them before reporting",
+    "Without API keys in the provider config many sources return nothing, which makes results look complete when they are not"
+  ],
+  "interviewQs": [
+    {"q": "What does passive subdomain enumeration mean?", "a": "It collects names from public data sources such as certificate transparency logs and DNS datasets. It does not send brute force queries to the target."},
+    {"q": "Why combine Subfinder with another tool?", "a": "Each tool uses different sources and methods. Merging results improves coverage and removes gaps."},
+    {"q": "How do you improve Subfinder coverage?", "a": "Add API keys to the provider configuration and use the -all flag. Then validate results with a resolver."},
+    {"q": "Why might a Subfinder result not be testable?", "a": "The name may be stale, point to a removed service, or be out of scope. Resolve and probe it, and check the scope document first."}
+  ]
+}

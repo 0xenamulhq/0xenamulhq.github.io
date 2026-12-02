@@ -1,0 +1,121 @@
+{
+  "name": "Amass",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "Amass is an OWASP tool for mapping an organization's external attack surface by enumerating subdomains and related network assets from many sources.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first subdomain enumeration.",
+      "concepts": [
+        "The enum subcommand discovers subdomains of a target domain",
+        "Amass collects names from data sources, certificates and DNS",
+        "Output can be saved to a file or to an output directory"
+      ],
+      "commands": [
+        {"cmd": "amass enum -d example.com", "note": "Enumerates subdomains of one domain."},
+        {"cmd": "amass enum -d example.com -o amass.txt", "note": "Saves the output to a text file."},
+        {"cmd": "amass enum -d example.com -src", "note": "Shows which data source found each name."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Use brute forcing, IP output and multiple domains.",
+      "concepts": [
+        "Brute forcing (-brute) guesses names from a wordlist and resolves them",
+        "The -ip flag prints the addresses each name resolves to",
+        "A domain file (-df) runs several in scope domains in one pass"
+      ],
+      "commands": [
+        {"cmd": "amass enum -d example.com -brute -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt", "note": "Adds brute forced names using a wordlist."},
+        {"cmd": "amass enum -d example.com -ip -o amass-ip.txt", "note": "Saves each name with its resolved IP addresses."},
+        {"cmd": "amass enum -df domains.txt -o amass-multi.txt", "note": "Enumerates all domains listed in a file."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune scans with a configuration file and manage output.",
+      "concepts": [
+        "A YAML configuration file stores scope, data source API keys and limits",
+        "Active options such as -active add certificate name grabs, which send traffic to the target",
+        "Timeouts and a persistent output directory keep long runs controlled and repeatable"
+      ],
+      "commands": [
+        {"cmd": "amass enum -d example.com -config config.yaml -dir ./amass-out", "note": "Runs with a configuration file and stores results in a chosen directory."},
+        {"cmd": "amass enum -d example.com -active -p 80,443,8080 -o amass-active.txt", "note": "Active enumeration that grabs certificate names from the listed ports."},
+        {"cmd": "amass enum -d example.com -timeout 30 -o amass.txt", "note": "Stops the run after 30 minutes."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand internals, automate and recognise the limits of the data.",
+      "concepts": [
+        "Amass stores discovered assets and relationships in a database, so results can be queried across runs",
+        "Results depend on data sources and API keys, and wildcard DNS can add names that do not exist",
+        "Brute force and active modes increase coverage but also traffic, so they must match the rules of engagement"
+      ],
+      "commands": [
+        {"cmd": "amass subs -d example.com -names -dir ./amass-out", "note": "Lists names stored in the output directory from earlier runs."},
+        {"cmd": "amass enum -d example.com -silent -dir ./amass-out | sort -u > names.txt", "note": "Produces a clean deduplicated list for use in pipelines."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Building an asset list for an external assessment",
+      "context": "A client has authorized an external assessment of example.com and its subdomains. You need a broad list of hosts before testing starts.",
+      "approach": [
+        "Add API keys to the Amass configuration file",
+        "Run a default enumeration with output saved",
+        "Add brute forcing with a reasonable wordlist",
+        "Resolve and probe the results",
+        "Share the list with the client to confirm scope"
+      ],
+      "outcome": "You get a validated asset list that includes names passive tools missed."
+    },
+    {
+      "title": "Comparing Amass with another tool in a lab",
+      "context": "You are practicing recon against a domain you own with several test subdomains. You want to see how much each tool finds.",
+      "approach": [
+        "Run Subfinder and save results",
+        "Run Amass with the same domain",
+        "Merge and deduplicate both lists",
+        "Compare against your known list of subdomains",
+        "Record which method found which names"
+      ],
+      "outcome": "You learn which sources and techniques give the best coverage."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Merge enumeration tools into live hosts",
+      "steps": [
+        {"tool": "Subfinder", "cmd": "subfinder -d example.com -silent -o subfinder.txt", "why": "Quick passive list."},
+        {"tool": "Amass", "cmd": "amass enum -d example.com -o amass.txt", "why": "Adds names from other sources and techniques."},
+        {"tool": "sort", "cmd": "sort -u subfinder.txt amass.txt > merged.txt", "why": "Combines both lists without duplicates."},
+        {"tool": "httpx", "cmd": "httpx -l merged.txt -silent -o live.txt", "why": "Keeps hosts that answer over HTTP or HTTPS for testing."}
+      ]
+    },
+    {
+      "title": "Amass names to resolved IPs to port scan",
+      "steps": [
+        {"tool": "Amass", "cmd": "amass enum -d example.com -ip -o amass-ip.txt", "why": "Gives names with their IP addresses."},
+        {"tool": "awk", "cmd": "awk '{print $2}' amass-ip.txt | tr ',' '\\n' | sort -u > ips.txt", "why": "Extracts the unique IP addresses from the output."},
+        {"tool": "Nmap", "cmd": "nmap -sV -T3 -iL ips.txt -oN nmap.txt", "why": "Scans only addresses confirmed to be in scope for open services."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Subfinder", "useWhen": "You want a fast passive scan with minimal setup."},
+    {"name": "Assetfinder", "useWhen": "You want a small tool for quick passive lookups."},
+    {"name": "dnsx with a wordlist", "useWhen": "You want to control brute forcing and resolving yourself."},
+    {"name": "Shodan or Censys", "useWhen": "You want internet wide scan data about hosts and certificates."}
+  ],
+  "pitfalls": [
+    "Active mode and brute forcing send traffic to or about the target, so only use them on in scope domains with explicit authorization",
+    "Options and subcommands changed between versions 3 and 4, so check amass enum -h on your installed version before copying old commands",
+    "Discovered names may belong to third parties such as a CDN or SaaS provider, which are not automatically in scope"
+  ],
+  "interviewQs": [
+    {"q": "What is the difference between passive and active enumeration?", "a": "Passive collects names from public sources without contacting the target. Active sends queries or connections to the target, such as DNS brute forcing or certificate grabs."},
+    {"q": "Why use Amass over Subfinder?", "a": "Amass offers brute forcing, alterations and an asset database for deeper enumeration. Subfinder is faster and simpler for passive work."},
+    {"q": "What does a configuration file add?", "a": "It stores API keys for data sources, scope settings and limits. API keys usually increase the number of results."},
+    {"q": "How do you validate Amass output?", "a": "Resolve each name, probe for live services and confirm each asset is in scope. Wildcard DNS and stale records can add false names."}
+  ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-admin/
+.astro/
+.DS_Store
+.env
+.env.*
+
+# Private notes, learning log and goals never leave your computer.
+# Only the README and the empty journal folder are tracked.
+private/*
+!private/README.md
+!private/journal/
+private/journal/*
+!private/journal/.gitkeep

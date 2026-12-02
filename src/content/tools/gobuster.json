@@ -1,0 +1,201 @@
+{
+  "name": "Gobuster",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "Gobuster is a fast Go based brute forcing tool for finding hidden directories, files, DNS subdomains and virtual hosts.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first directory scan against a target.",
+      "concepts": [
+        "Gobuster sends one request per wordlist entry and reports responses that look valid",
+        "Mode is the first argument: dir, dns, vhost, fuzz and others",
+        "A good wordlist matters more than raw speed"
+      ],
+      "commands": [
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt",
+          "note": "Basic directory scan with a standard wordlist."
+        },
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -o gobuster.txt",
+          "note": "Save results to a file for notes and later tools."
+        },
+        {
+          "cmd": "gobuster help",
+          "note": "List modes and global options."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Use extensions, status codes and threads in everyday scans.",
+      "concepts": [
+        "Extensions with -x add file types to every word",
+        "Status code filtering decides which responses count as hits",
+        "Thread count controls speed and server load"
+      ],
+      "commands": [
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -x php,txt,html,bak",
+          "note": "Look for files with common extensions."
+        },
+        {
+          "cmd": "gobuster dir -u https://<target> -w /usr/share/wordlists/dirb/common.txt -k -t 30",
+          "note": "Skip TLS verification (labs with self signed certificates) and set 30 threads."
+        },
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -s 200,204,301,302,307,401,403 -b ''",
+          "note": "Show only chosen status codes; the blacklist must be cleared when -s is set."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Tune for accuracy, authentication and subdomain or vhost discovery.",
+      "concepts": [
+        "Headers and cookies let you scan authenticated areas",
+        "Wildcard responses and custom 404 pages cause false positives that you must handle",
+        "dns and vhost modes find hosts instead of paths"
+      ],
+      "commands": [
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -c 'session=<token>' -H 'X-Test: 1' --proxy http://127.0.0.1:8080",
+          "note": "Scan with a session cookie and a custom header, sending traffic through Burp."
+        },
+        {
+          "cmd": "gobuster dns -d example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt",
+          "note": "Brute force subdomains of an in-scope domain."
+        },
+        {
+          "cmd": "gobuster vhost -u http://<target-ip> -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt --append-domain",
+          "note": "Find virtual hosts by changing the Host header; --append-domain needs a recent v3.6 or newer build."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Know how it works, where it falls short and how to scale it.",
+      "concepts": [
+        "Gobuster compares status code and, in some modes, length, so soft 404 pages that return 200 fool it",
+        "It does not recurse in dir mode, so each found directory needs its own run",
+        "Go goroutines per thread give speed, but high thread counts can trip rate limits or cause errors"
+      ],
+      "commands": [
+        {
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt --exclude-length 1234",
+          "note": "Drop responses of a known soft 404 length; flag exists in recent 3.x releases, check gobuster dir --help."
+        },
+        {
+          "cmd": "while read d; do gobuster dir -u http://<target-ip>/$d -w /usr/share/wordlists/dirb/common.txt -q -o out_$d.txt; done < found_dirs.txt",
+          "note": "Manual recursion by looping over found directories."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Finding an admin panel in a CTF lab",
+      "context": "A TryHackMe machine runs a web server with only a default page. You need to find hidden paths before testing for flaws.",
+      "approach": [
+        "Run a common.txt scan",
+        "Add php,txt,bak extensions",
+        "Check 301 and 403 results manually in the browser",
+        "Rescan inside each interesting directory",
+        "Note findings for later exploitation"
+      ],
+      "outcome": "Located /admin and a backup file that led to credentials in the lab."
+    },
+    {
+      "title": "Subdomain discovery for an in-scope domain",
+      "context": "A client scope document lists example.com and all subdomains. You want a quick brute force list to supplement passive sources.",
+      "approach": [
+        "Confirm wildcard DNS is not enabled",
+        "Run gobuster dns with a 5000 word list",
+        "Combine with Subfinder results",
+        "Resolve and probe the combined list",
+        "Report new hosts to the client"
+      ],
+      "outcome": "A deduplicated list of live subdomains for deeper testing."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Gobuster hits to Burp",
+      "steps": [
+        {
+          "tool": "Gobuster",
+          "cmd": "gobuster dir -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -o gb.txt -q",
+          "why": "Find paths and save them."
+        },
+        {
+          "tool": "grep",
+          "cmd": "grep -o '/[A-Za-z0-9_./-]*' gb.txt | sort -u > paths.txt",
+          "why": "Extract clean path names from the output."
+        },
+        {
+          "tool": "curl",
+          "cmd": "while read p; do curl -s -x http://127.0.0.1:8080 -o /dev/null http://<target-ip>$p; done < paths.txt",
+          "why": "Push each found path through Burp so the site map includes them."
+        }
+      ]
+    },
+    {
+      "title": "Subdomain brute force to HTTP probing",
+      "steps": [
+        {
+          "tool": "Gobuster",
+          "cmd": "gobuster dns -d example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -q -o dns.txt",
+          "why": "Brute force subdomain names."
+        },
+        {
+          "tool": "sed",
+          "cmd": "sed 's/^Found: //' dns.txt | awk '{print $1}' > hosts.txt",
+          "why": "Strip prefix text so only hostnames remain; check your version's output format first."
+        },
+        {
+          "tool": "httpx",
+          "cmd": "httpx -l hosts.txt -silent -sc -title",
+          "why": "Check which hosts serve web content and show their titles."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Feroxbuster",
+      "useWhen": "you want automatic recursion and fast scanning in one tool."
+    },
+    {
+      "name": "FFuF",
+      "useWhen": "you need flexible fuzzing of any part of a request, not just paths."
+    },
+    {
+      "name": "dirb",
+      "useWhen": "you need a simple, older tool already installed everywhere."
+    },
+    {
+      "name": "dirsearch",
+      "useWhen": "you want built in extension handling and reports in Python."
+    }
+  ],
+  "pitfalls": [
+    "Using a large wordlist at high thread counts on a fragile lab or production server and causing outages.",
+    "Missing results because the default status code blacklist hides 404 only, or because -s is used without clearing the blacklist.",
+    "Scanning targets without written authorization or outside the engagement scope."
+  ],
+  "interviewQs": [
+    {
+      "q": "Which Gobuster modes do you use and for what?",
+      "a": "dir finds paths and files, dns finds subdomains, vhost finds virtual hosts by Host header, and fuzz replaces a FUZZ keyword anywhere. I pick the mode based on whether I am mapping content or infrastructure."
+    },
+    {
+      "q": "How do you handle a site that returns 200 for everything?",
+      "a": "I note the length or content of the soft 404 page and filter by it, or switch to a tool with size and word filters such as FFuF. I also test a random non existent path first to see how the server behaves."
+    },
+    {
+      "q": "Why would a scan miss a known directory?",
+      "a": "The wordlist may not contain the name, the extension may be missing, or the server may block or rate limit the scanner. Authentication or a required header can also hide the path."
+    },
+    {
+      "q": "Gobuster versus Feroxbuster?",
+      "a": "Gobuster is simple and reliable but does not recurse in dir mode. Feroxbuster recurses automatically and has built in filters, so I use it for deep content discovery."
+    }
+  ]
+}

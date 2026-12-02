@@ -1,0 +1,120 @@
+{
+  "name": "Wireshark",
+  "category": "Network, Traffic & Exploitation",
+  "aliases": [],
+  "tagline": "A packet analyzer that captures and dissects network traffic, used to understand protocols, debug connectivity and inspect what a host really sends on the wire.",
+  "levels": {
+    "basic": {
+      "goal": "Capture traffic on one interface and narrow it down to the conversation you care about.",
+      "concepts": [
+        "A capture filter (BPF) limits what is recorded, while a display filter limits what is shown from a recording",
+        "Packets are dissected layer by layer: Ethernet, IP, TCP or UDP, then the application protocol",
+        "Follow TCP Stream rebuilds a conversation so you can read the full request and response"
+      ],
+      "commands": [
+        {"cmd": "wireshark -i <interface> -k", "note": "Start the GUI and begin capturing on the chosen interface immediately."},
+        {"cmd": "tshark -D", "note": "List the interfaces tshark can capture on, with their numbers."},
+        {"cmd": "tshark -i <interface> -c 100 -w capture.pcapng", "note": "Capture 100 packets from an interface and save them to a file for later analysis."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Use filters and saved captures to answer specific questions about a host or protocol.",
+      "concepts": [
+        "Display filters use protocol fields such as ip.addr, tcp.port and http.request.method",
+        "Statistics menus (Conversations, Protocol Hierarchy, Endpoints) give a fast overview of a large capture",
+        "Name resolution and time display settings change how readable a capture is"
+      ],
+      "commands": [
+        {"cmd": "tshark -r capture.pcapng -Y 'http.request' -T fields -e ip.src -e http.host -e http.request.uri", "note": "Read a capture and list every HTTP request with source IP, host and URI."},
+        {"cmd": "tshark -i <interface> -f 'host 10.10.10.10 and port 80' -w web.pcapng", "note": "Capture only traffic to or from one host on port 80 using a capture filter."},
+        {"cmd": "tshark -r capture.pcapng -q -z conv,tcp", "note": "Print a TCP conversation summary table to find the busiest connections."}
+      ]
+    },
+    "advanced": {
+      "goal": "Process large captures quickly and extract exactly the fields and objects you need.",
+      "concepts": [
+        "Field extraction with -T fields turns a capture into text you can sort, count and pipe",
+        "Two-pass analysis (-2) is needed for some reassembly and relative-sequence features",
+        "Ring buffers (-b) keep long captures from filling the disk"
+      ],
+      "commands": [
+        {"cmd": "tshark -r capture.pcapng -Y 'dns.flags.response == 0' -T fields -e dns.qry.name | sort | uniq -c | sort -rn | head", "note": "Count the most frequently queried DNS names, useful for spotting odd or noisy hosts."},
+        {"cmd": "tshark -r capture.pcapng --export-objects http,./http_objects", "note": "Save files transferred over HTTP into a folder so you can inspect them."},
+        {"cmd": "tshark -i <interface> -b filesize:100000 -b files:5 -w ring.pcapng", "note": "Capture continuously into five rotating files of about 100 MB each."}
+      ]
+    },
+    "expert": {
+      "goal": "Decrypt and extend analysis, and know where Wireshark output can mislead.",
+      "concepts": [
+        "TLS decryption needs a key log file (SSLKEYLOGFILE) from the client, not just a capture of the encrypted traffic",
+        "Dissectors can be extended with Lua, and heuristics may mislabel traffic on non-standard ports",
+        "Capture offloading and capture position can show checksum errors or merged packets that are not real network faults"
+      ],
+      "commands": [
+        {"cmd": "tshark -r capture.pcapng -o tls.keylog_file:keys.log -Y 'http' -T fields -e http.host -e http.request.uri", "note": "Decrypt TLS traffic using a client key log and list the HTTP requests inside it."},
+        {"cmd": "tshark -r capture.pcapng -X lua_script:custom.lua", "note": "Run a Lua script against a capture to automate custom analysis or add a dissector."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Find cleartext credentials in a lab capture",
+      "context": "In a training lab you are given a capture from a legacy FTP and HTTP server and asked to show why unencrypted protocols are a risk. You have written permission to analyze the file.",
+      "approach": [
+        "Open the capture and check Statistics, Protocol Hierarchy",
+        "Filter with ftp or http.authorization to find login traffic",
+        "Right click a packet and use Follow TCP Stream",
+        "Note the username and password visible in the stream",
+        "Record the packet numbers as evidence for the report"
+      ],
+      "outcome": "You demonstrate that credentials travel in cleartext and recommend FTPS, SFTP or HTTPS."
+    },
+    {
+      "title": "Triage a noisy host on a lab network",
+      "context": "A lab VM seems to be generating unexpected traffic during an exercise. You are authorized to capture on your own lab segment.",
+      "approach": [
+        "Capture on the lab interface for a few minutes",
+        "Open Statistics, Conversations and sort by bytes",
+        "Filter on the suspect IP and check the protocols used",
+        "Check DNS queries for unusual names",
+        "Export your findings as a short list of destinations and ports"
+      ],
+      "outcome": "You identify which process or service is responsible and whether the traffic is expected."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Capture, extract and scan discovered hosts",
+      "steps": [
+        {"tool": "Tshark", "cmd": "tshark -i <interface> -a duration:60 -w lab.pcapng", "why": "Records one minute of lab traffic to learn which hosts are talking."},
+        {"tool": "Tshark", "cmd": "tshark -r lab.pcapng -T fields -e ip.dst | sort -u > hosts.txt", "why": "Produces a unique list of destination IPs from the capture."},
+        {"tool": "Nmap", "cmd": "nmap -sV -iL hosts.txt -oN hosts-scan.txt", "why": "Identifies services on the hosts that appeared in the capture, but only those in scope."}
+      ]
+    },
+    {
+      "title": "Intercept web traffic and replay it in a proxy",
+      "steps": [
+        {"tool": "Wireshark", "cmd": "tshark -r web.pcapng -Y 'http.request.method == \"POST\"' -T fields -e http.host -e http.request.uri", "why": "Finds interesting POST endpoints seen on the wire in your own lab app."},
+        {"tool": "Curl", "cmd": "curl -i http://10.10.10.10/login -d 'user=test&pass=test'", "why": "Reproduces the request by hand to confirm how the server responds."},
+        {"tool": "Burp Suite", "cmd": "burpsuite", "why": "Send the confirmed request to Repeater for deeper manual testing."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "tcpdump", "useWhen": "You are on a headless server or need a fast, lightweight capture without a GUI."},
+    {"name": "NetworkMiner", "useWhen": "You want automatic extraction of files, hosts and credentials from a pcap."},
+    {"name": "Zeek", "useWhen": "You need structured logs of connections and protocols across a lot of traffic."},
+    {"name": "Arkime", "useWhen": "You need to index and search large amounts of stored packet captures."}
+  ],
+  "pitfalls": [
+    "Capturing traffic you do not own or have permission to monitor is illegal, so only capture on your own lab or in-scope networks.",
+    "Mixing up capture filters and display filters causes errors, because they use different syntax.",
+    "Capturing on a switched network only shows your own traffic and broadcast, and encrypted traffic shows metadata but not content without keys."
+  ],
+  "interviewQs": [
+    {"q": "What is the difference between a capture filter and a display filter?", "a": "A capture filter uses BPF syntax and decides which packets are recorded at all. A display filter uses Wireshark field syntax and only hides or shows packets already captured."},
+    {"q": "How can you analyze HTTPS traffic in Wireshark?", "a": "You need the session keys, usually from a client SSLKEYLOGFILE, or the server private key for older RSA key exchange. Then you point Wireshark at the key log in the TLS preferences."},
+    {"q": "Why might you see TCP checksum errors on your own capture?", "a": "Checksum offloading on the network card fills in checksums after the capture point, so outgoing packets look wrong. It is usually harmless."},
+    {"q": "How would you find the largest data transfer in a capture?", "a": "Open Statistics, Conversations, and sort by bytes. Then filter on that conversation and follow the stream to see what was sent."}
+  ]
+}

@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import { getVisible } from '../../lib/content';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getVisible('knowledge-base');
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<EntryLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  date={entry.data.date}
+  categories={entry.data.categories}
+  tags={entry.data.tags}
+  severity={entry.data.severity}
+  backHref="/knowledge-base/"
+  backLabel="All notes"
+>
+  <Content />
+</EntryLayout>

@@ -1,0 +1,121 @@
+{
+  "name": "Browser DevTools",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "Browser DevTools are the built in inspection tools of Chrome, Firefox and Edge, used to read requests, source code, storage and runtime behavior of a web page.",
+  "levels": {
+    "basic": {
+      "goal": "Open DevTools and read pages, requests and storage.",
+      "concepts": [
+        "The Elements tab shows the live DOM and the Sources tab shows loaded scripts",
+        "The Network tab lists every request with headers, payload and response",
+        "The Application tab shows cookies, local storage and session storage"
+      ],
+      "commands": [
+        {"cmd": "document.cookie", "note": "Run in the Console to print cookies that are readable by JavaScript. HttpOnly cookies do not appear."},
+        {"cmd": "Object.entries(localStorage)", "note": "Run in the Console to list local storage keys and values, which may hold tokens."},
+        {"cmd": "Array.from(document.forms).map(f => f.method + ' ' + f.action)", "note": "Run in the Console to list every form and where it submits."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Use the Network and Console tabs for day to day recon.",
+      "concepts": [
+        "Preserve log and filters on the Network tab keep requests across page loads and reduce noise",
+        "Copy as cURL turns a captured request into a command you can edit and replay",
+        "Script URLs and API calls found in the page reveal endpoints that links do not show"
+      ],
+      "commands": [
+        {"cmd": "[...document.querySelectorAll('script[src]')].map(s => s.src)", "note": "Run in the Console to list every external script, which you can review for endpoints."},
+        {"cmd": "performance.getEntriesByType('resource').map(r => r.name)", "note": "Run in the Console to list every resource and API URL the page requested."},
+        {"cmd": "fetch('/api/me', {credentials: 'include'}).then(r => r.text()).then(console.log)", "note": "Run in the Console to call an endpoint with your own session and read the response."}
+      ]
+    },
+    "advanced": {
+      "goal": "Debug client side logic and set up the browser for testing.",
+      "concepts": [
+        "Breakpoints in Sources, including event listener and XHR breakpoints, let you follow input to a dangerous sink",
+        "Source maps and pretty print make minified code readable",
+        "A separate browser profile with a proxy keeps testing traffic apart from your normal browsing"
+      ],
+      "commands": [
+        {"cmd": "getEventListeners(document)", "note": "Run in the Console of Chrome to see which event listeners are attached, which helps find DOM based flaws."},
+        {"cmd": "window.addEventListener('message', e => console.log(e.origin, e.data))", "note": "Run in the Console to log postMessage traffic and check whether a page validates origin."},
+        {"cmd": "chromium --user-data-dir=/tmp/pentest-profile --proxy-server=http://127.0.0.1:8080", "note": "Starts a clean Chromium profile that sends traffic through Burp, from a shell."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand the limits of client side inspection and extend it.",
+      "concepts": [
+        "DevTools shows what the browser sees, so server side logic and HttpOnly cookies are not visible",
+        "Local overrides and snippets let you change responses and run saved scripts, but changes exist only in your browser",
+        "Minified or obfuscated code can hide real logic, so check findings against actual requests in a proxy"
+      ],
+      "commands": [
+        {"cmd": "monitorEvents(document.body, 'click')", "note": "Run in the Console to log click events and see which element handlers fire."},
+        {"cmd": "copy(JSON.stringify(Object.entries(localStorage)))", "note": "Run in the Console to copy local storage to the clipboard for your notes."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Finding hidden API endpoints in a lab single page app",
+      "context": "A TryHackMe room hosts a single page application with few visible links. You suspect the JavaScript calls API paths the interface does not show.",
+      "approach": [
+        "Open the Network tab and reload with preserve log enabled",
+        "Filter by Fetch and XHR to see API calls",
+        "List script files from the Console",
+        "Open the main bundle in Sources and pretty print it",
+        "Search for strings such as /api and admin"
+      ],
+      "outcome": "You find an undocumented admin API path to test further in Burp."
+    },
+    {
+      "title": "Checking token storage on an authorized assessment",
+      "context": "A client asked you to review how its web app stores session data. You test using a normal user account in staging.",
+      "approach": [
+        "Log in and open the Application tab",
+        "Review cookie flags such as HttpOnly, Secure and SameSite",
+        "Check local and session storage for tokens",
+        "Note anything readable by JavaScript",
+        "Record findings with screenshots"
+      ],
+      "outcome": "You identify a token in local storage and document the cross site scripting impact."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Page requests to endpoint fuzzing",
+      "steps": [
+        {"tool": "Browser DevTools", "cmd": "performance.getEntriesByType('resource').map(r => r.name)", "why": "Lists the API paths the page actually calls."},
+        {"tool": "curl", "cmd": "curl -s https://<domain>/static/app.js -o app.js", "why": "Saves the main script so it can be searched offline."},
+        {"tool": "grep", "cmd": "grep -oE '/api/[a-zA-Z0-9_/-]+' app.js | sort -u > endpoints.txt", "why": "Extracts API paths from the script into a wordlist."},
+        {"tool": "FFuF", "cmd": "ffuf -u https://<domain>/FUZZ -w endpoints.txt -ac -mc 200,401,403", "why": "Tests which extracted paths exist on the server and how they respond."}
+      ]
+    },
+    {
+      "title": "Copy request, replay, then test in Burp",
+      "steps": [
+        {"tool": "Browser DevTools", "cmd": "Network tab, right click a request, Copy as cURL", "why": "Captures the exact request with cookies and headers."},
+        {"tool": "curl", "cmd": "curl -x http://127.0.0.1:8080 -k 'https://<domain>/api/orders/1' -H 'Cookie: session=<session-id>'", "why": "Replays the request through Burp so it appears in the history."},
+        {"tool": "Burp Suite", "cmd": "burpsuite", "why": "Send the request to Repeater and change the identifier to test access control."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Burp Suite", "useWhen": "You need to intercept, modify and replay traffic rather than only observe it."},
+    {"name": "OWASP ZAP", "useWhen": "You want a free intercepting proxy with an automated scanner."},
+    {"name": "mitmproxy", "useWhen": "You want a scriptable command line proxy."},
+    {"name": "curl", "useWhen": "You want to script and repeat single requests from the terminal."}
+  ],
+  "pitfalls": [
+    "Only inspect and test applications you own or are authorized to assess, and keep to the agreed scope and accounts",
+    "Console snippets that call endpoints use your real session, so avoid destructive actions such as delete or purchase endpoints",
+    "Never paste code from untrusted sources into the Console, since it runs with your session and can be used in self XSS attacks"
+  ],
+  "interviewQs": [
+    {"q": "What can DevTools show that a proxy cannot, and the reverse?", "a": "DevTools shows the DOM, JavaScript execution and storage inside the browser. A proxy shows raw traffic and lets you modify it before it reaches the server."},
+    {"q": "Why can't you read an HttpOnly cookie from the Console?", "a": "HttpOnly cookies are hidden from JavaScript so XSS cannot steal them directly. You can still see them in the Application tab."},
+    {"q": "How do you find API endpoints in a single page app?", "a": "Use the Network tab filtered to Fetch and XHR, then search the JavaScript bundles in Sources for path strings. Test each endpoint in a proxy."},
+    {"q": "What does Copy as cURL give you?", "a": "It gives a command with the exact URL, headers, cookies and body of a captured request. You can edit it and replay it or send it through a proxy."}
+  ]
+}

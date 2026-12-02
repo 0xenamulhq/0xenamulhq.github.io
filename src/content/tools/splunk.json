@@ -1,0 +1,172 @@
+{
+  "name": "Splunk",
+  "category": "SOC & Detection",
+  "aliases": [
+    "splunk",
+    "spl"
+  ],
+  "tagline": "Search, analyse and alert on log data with the Search Processing Language (SPL).",
+  "levels": {
+    "basic": {
+      "goal": "Search logs and count things.",
+      "concepts": [
+        "Splunk indexes events with a time, a host, a source and fields.",
+        "Always start with an index and a time range.",
+        "The pipe passes results from one command to the next."
+      ],
+      "commands": [
+        {
+          "cmd": "index=main sourcetype=access_combined status=404 | head 20",
+          "note": "Show the first 20 events that match."
+        },
+        {
+          "cmd": "index=main | stats count by src_ip",
+          "note": "Count events per source address."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Shape results into tables and charts.",
+      "concepts": [
+        "Stats, top and timechart summarise results.",
+        "Rex extracts a field from raw text when none exists.",
+        "Eval creates a new field from calculations."
+      ],
+      "commands": [
+        {
+          "cmd": "index=main | top limit=10 uri_path",
+          "note": "The ten most requested paths."
+        },
+        {
+          "cmd": "index=main | timechart span=1h count by status",
+          "note": "Hourly counts split by status code."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Write detections for common attacks.",
+      "concepts": [
+        "Failed logins above a threshold from one source may indicate guessing.",
+        "Windows event codes such as 4625 (failed logon) and 4688 (process created) are common building blocks.",
+        "Field names depend on the add-on used, so check yours first."
+      ],
+      "commands": [
+        {
+          "cmd": "index=wineventlog EventCode=4625 | stats count by Account_Name, Source_Network_Address | where count>10",
+          "note": "Many failed logons for one account and source."
+        },
+        {
+          "cmd": "index=main | lookup threat_ips ip AS src_ip OUTPUT category | where isnotnull(category)",
+          "note": "Match events against a lookup of bad addresses."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Tune and scale detections.",
+      "concepts": [
+        "Filter early and avoid leading wildcards so searches stay fast.",
+        "tstats on data models searches summarised data much faster.",
+        "Every alert needs an owner, a threshold, a response step and a review for false positives."
+      ],
+      "commands": [
+        {
+          "cmd": "| tstats count where index=main by _time span=1h host",
+          "note": "Fast hourly counts per host."
+        },
+        {
+          "cmd": "index=main | transaction user maxspan=10m",
+          "note": "Group related events into one transaction."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Brute-force alert",
+      "context": "A web server log shows many failed logins.",
+      "approach": [
+        "Search failed logins by source and account.",
+        "Chart them over time to see when the burst started.",
+        "Check if any success follows the failures.",
+        "Create an alert with a sensible threshold."
+      ],
+      "outcome": "You detect a guessing attempt and a documented alert that the SOC can use."
+    },
+    {
+      "title": "Investigating one host",
+      "context": "An alert names a workstation.",
+      "approach": [
+        "Search all events for the host in a time window.",
+        "Look at process creation and network events.",
+        "Pivot to the user and source address.",
+        "Write a short timeline."
+      ],
+      "outcome": "You build a clear timeline from logs and can say what is confirmed and what is not."
+    }
+  ],
+  "chains": [
+    {
+      "title": "From alert to case",
+      "steps": [
+        {
+          "tool": "Splunk",
+          "cmd": "index=auth action=failure | stats count by user, src_ip",
+          "why": "Find who is failing and from where."
+        },
+        {
+          "tool": "Splunk",
+          "cmd": "index=auth action=success src_ip=<ip>",
+          "why": "Check for a successful login after the failures."
+        },
+        {
+          "tool": "Splunk",
+          "cmd": "index=proxy src_ip=<ip> | stats count by dest",
+          "why": "See where that source went afterwards."
+        },
+        {
+          "tool": "MITRE ATT&CK",
+          "cmd": "Map to credential access techniques",
+          "why": "Label the behaviour for the ticket and for reporting."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Elastic Stack (ELK)",
+      "useWhen": "You want an open-source search and SIEM stack."
+    },
+    {
+      "name": "Wazuh",
+      "useWhen": "You need open-source host monitoring with built-in rules."
+    },
+    {
+      "name": "Microsoft Sentinel",
+      "useWhen": "Your environment is mostly in Azure."
+    }
+  ],
+  "pitfalls": [
+    "Searching with no index or time range is slow and noisy.",
+    "Alerting on a single event creates alert fatigue.",
+    "Assuming field names are the same everywhere.",
+    "Not testing a detection against both bad and normal data."
+  ],
+  "interviewQs": [
+    {
+      "q": "What is SPL?",
+      "a": "The Search Processing Language used to search, transform and visualise data in Splunk."
+    },
+    {
+      "q": "How would you find brute-force logins?",
+      "a": "Count failed logins per account and source over a time window, set a threshold, and check for a success afterwards."
+    },
+    {
+      "q": "What does a SIEM do?",
+      "a": "It collects logs from many sources, normalises them, and supports searching, correlation and alerting."
+    },
+    {
+      "q": "How do you reduce false positives?",
+      "a": "Tune thresholds, add context from lookups, exclude known-good sources, and review alerts regularly."
+    }
+  ]
+}

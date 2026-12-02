@@ -1,0 +1,177 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { isAdmin } from '../../lib/access';
+import { safeUrl } from '../../lib/safe';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const tracks = await getCollection('tracks');
+  return tracks.map((track) => ({ params: { track: track.id }, props: { track } }));
+}
+
+const { track } = Astro.props;
+const d = track.data;
+const all = await getCollection('tracks');
+const next = d.nextTracks.map((slug) => all.find((t) => t.id === slug)).filter((t) => !!t);
+const totalItems = d.stages.reduce((n, s) => n + s.items.length, 0);
+
+const KIND_LABEL = { learn: 'Learn', tools: 'Tools', practice: 'Practice', checkpoint: 'Checkpoint' } as const;
+---
+
+<BaseLayout title={`${d.title} | Explore`} description={d.summary}>
+  <div class="mx-auto max-w-4xl px-5 py-12 sm:px-8 lg:py-16" data-track-page data-track={track.id} data-total={totalItems}>
+    <a href={url('/explore/')} class="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300">
+      <Icon name="arrow-left" />
+      All tracks
+    </a>
+
+    <header class="mt-8 border-b border-line pb-8">
+      <p class="font-mono text-xs text-muted">{d.difficulty} · about {d.estimatedWeeks} weeks part-time</p>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-bright sm:text-4xl">{d.title}</h1>
+      <p class="mt-4 max-w-2xl text-lg text-body">{d.summary}</p>
+
+      {
+        d.prerequisites.length > 0 && (
+          <div class="mt-5">
+            <h2 class="font-mono text-sm text-muted">Before you start</h2>
+            <ul class="mt-2 space-y-1.5 text-body">
+              {d.prerequisites.map((p) => (
+                <li class="flex gap-3">
+                  <span class="font-mono text-emerald-400" aria-hidden="true">+</span>
+                  <span>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        isAdmin && (
+          <div class="mt-6 max-w-md">
+            <p class="font-mono text-xs text-emerald-300" data-track-count>0 of {totalItems} done</p>
+            <progress class="bar mt-2" value="0" max={totalItems} data-track-bar></progress>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="mt-10 space-y-12">
+      {
+        d.stages.map((stage) => (
+          <section aria-labelledby={`stage-${stage.id}`}>
+            <p class="font-mono text-xs text-emerald-300">{KIND_LABEL[stage.kind]}</p>
+            <h2 id={`stage-${stage.id}`} class="mt-1 text-xl font-semibold text-bright">{stage.title}</h2>
+            <p class="mt-2 max-w-2xl text-muted">{stage.goal}</p>
+            <ul class="mt-5 space-y-3">
+              {stage.items.map((item) => (
+                <li class="flex gap-3">
+                  {isAdmin ? (
+                    <input
+                      type="checkbox"
+                      data-trk-item={item.id}
+                      aria-label={`Done: ${item.text}`}
+                      class="mt-1.5 h-4 w-4 shrink-0 cursor-pointer accent-emerald-400"
+                    />
+                  ) : (
+                    <span class="mt-0.5 font-mono text-emerald-400" aria-hidden="true">+</span>
+                  )}
+                  <span class="text-body">
+                    {item.text}
+                    {item.platform && (
+                      <span class="ml-2 rounded border border-line-hi px-1.5 py-0.5 font-mono text-xs text-cyan-300">
+                        {item.platform}
+                      </span>
+                    )}
+                    {item.url && (
+                      <a
+                        href={safeUrl(item.url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ml-2 inline-flex items-center gap-1 font-mono text-xs text-emerald-300 hover:text-emerald-200"
+                      >
+                        Open
+                        <Icon name="external" class="h-3 w-3" />
+                      </a>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+
+      {
+        d.writeupIdeas.length > 0 && (
+          <section>
+            <h2 class="text-xl font-semibold text-bright">Write-up ideas for this track</h2>
+            <ul class="mt-4 space-y-2 text-body">
+              {d.writeupIdeas.map((idea) => (
+                <li class="flex gap-3">
+                  <span class="font-mono text-emerald-400" aria-hidden="true">+</span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        next.length > 0 && (
+          <section>
+            <h2 class="text-xl font-semibold text-bright">What to study next</h2>
+            <ul class="mt-4 flex flex-wrap gap-3">
+              {next.map((t) => (
+                <li>
+                  <a
+                    href={url(`/explore/${t!.id}/`)}
+                    class="inline-block rounded-md border border-line-hi px-4 py-2 font-mono text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300"
+                  >
+                    {t!.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <p class="mt-12 border-t border-line pt-5 text-sm text-muted">
+      Practice only on systems you own, training platforms, or targets you have written permission to test.
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { loadTrk, setTrk } from '../../scripts/progress';
+
+  const root = document.querySelector<HTMLElement>('[data-track-page]');
+  if (root) {
+    const track = root.dataset.track ?? '';
+    const total = Number(root.dataset.total ?? 0);
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-trk-item]'));
+    const count = root.querySelector<HTMLElement>('[data-track-count]');
+    const bar = root.querySelector<HTMLProgressElement>('[data-track-bar]');
+
+    function refresh() {
+      const done = boxes.filter((b) => b.checked).length;
+      if (count) count.textContent = `${done} of ${total} done`;
+      if (bar) bar.value = done;
+    }
+
+    const saved = loadTrk()[track] ?? {};
+    boxes.forEach((box) => {
+      box.checked = saved[box.dataset.trkItem ?? ''] === true;
+      box.addEventListener('change', () => {
+        setTrk(track, box.dataset.trkItem ?? '', box.checked);
+        refresh();
+      });
+    });
+    refresh();
+  }
+</script>

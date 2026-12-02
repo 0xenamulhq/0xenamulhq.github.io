@@ -1,0 +1,103 @@
+{
+  "name": "Hashcat",
+  "category": "Password Cracking & Wordlists",
+  "aliases": [],
+  "tagline": "GPU-accelerated password recovery tool that cracks captured password hashes using dictionary, mask, and hybrid attacks.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first dictionary attack against a known hash type and learn to read cracked results.",
+      "concepts": ["Hash modes selected with -m", "Attack modes selected with -a", "Wordlist attacks as the default starting point"],
+      "commands": [
+        {"cmd": "hashcat -m 0 -a 0 <hash-file> <wordlist>", "note": "Cracks MD5 hashes using a straight dictionary attack, the most common first attempt."},
+        {"cmd": "hashcat --example-hashes", "note": "Lists example hash formats with their mode numbers, useful for identifying an unknown hash before cracking."},
+        {"cmd": "hashcat -m 0 -a 0 <hash-file> <wordlist> --show", "note": "Shows already-cracked hashes from the potfile without re-running the attack."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Use rules, masks, and combinator attacks to cover realistic password patterns efficiently.",
+      "concepts": ["Rule-based wordlist mangling", "Mask attacks for structured brute forcing", "Combinator attacks merging two wordlists"],
+      "commands": [
+        {"cmd": "hashcat -m 1000 -a 0 <hash-file> <wordlist> -r /usr/share/hashcat/rules/best64.rule", "note": "Runs a dictionary attack on NTLM hashes with rule-based mangling (case changes, appends, substitutions) applied to each word."},
+        {"cmd": "hashcat -m 1400 -a 3 <hash-file> ?u?l?l?l?l?d?d", "note": "Mask attack brute-forcing SHA-256 hashes against a pattern: one uppercase letter, four lowercase letters, two digits."},
+        {"cmd": "hashcat -m 0 -a 1 <hash-file> <wordlist1> <wordlist2>", "note": "Combinator attack that concatenates entries from two wordlists, useful for compound-word passwords."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune hashcat for speed and build custom mask charsets for targeted attacks.",
+      "concepts": ["Benchmarking and workload profiles", "Optimized kernel usage", "Custom charsets in masks"],
+      "commands": [
+        {"cmd": "hashcat -b -m 1000", "note": "Benchmarks the system's cracking speed for NTLM hashes, used to estimate how long a real attack will take."},
+        {"cmd": "hashcat -m 1800 -a 0 <hash-file> <wordlist> -w 3 -O", "note": "Increases the workload profile and enables optimized kernels to speed up sha512crypt cracking at the cost of system responsiveness."},
+        {"cmd": "hashcat -m 0 -a 3 -1 ?l?u <hash-file> ?1?1?1?1?1?1", "note": "Defines a custom charset (lower+upper case) as placeholder 1 and brute-forces a 6-character MD5 password using only that charset."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand why some hashes resist GPU cracking and combine attack modes for real-world password policies.",
+      "concepts": ["Algorithm cost factors limiting GPU gains", "Hybrid wordlist plus mask attacks", "Reading candidate throughput versus real guess quality"],
+      "commands": [
+        {"cmd": "hashcat -m 3200 -a 0 <hash-file> <wordlist>", "note": "Attacks bcrypt hashes; cracking is intentionally slow because bcrypt's cost factor limits guesses per second regardless of GPU power, unlike fast hashes such as MD5 or NTLM."},
+        {"cmd": "hashcat -m 1000 -a 6 <hash-file> <wordlist> ?d?d?d?d", "note": "Hybrid attack that appends four digits to every wordlist entry, modeling the common pattern of a base word followed by a year or PIN."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Cracking a CTF NTLM dump",
+      "context": "A CTF forensics challenge provides a dumped SAM/NTDS hash file and hints that the password follows a company naming convention. The hashes must be cracked offline using GPU resources.",
+      "approach": [
+        "Confirm the hash format matches NTLM (mode 1000) using --example-hashes",
+        "Run an initial dictionary attack with rockyou.txt",
+        "If unsuccessful, build a targeted wordlist matching the hinted naming convention",
+        "Apply best64 rules to the targeted wordlist",
+        "Use --show to confirm and extract the final cracked password"
+      ],
+      "outcome": "The NTLM hash is cracked using a rule-mangled, policy-aware wordlist rather than a raw dictionary."
+    },
+    {
+      "title": "Recovering lab shadow file hashes",
+      "context": "A student exports /etc/shadow sha512crypt entries from their own lab VM as a Linux hardening exercise. The goal is to measure how resistant the configured password policy is to offline cracking.",
+      "approach": [
+        "Identify the hash as sha512crypt, mode 1800",
+        "Run a dictionary attack with rockyou.txt and track time taken",
+        "Increase workload profile with -w 3 to measure speed improvement",
+        "Attempt a mask attack for any password under 8 characters",
+        "Document crack time versus password length to assess policy strength"
+      ],
+      "outcome": "The exercise demonstrates how sha512crypt's cost factor meaningfully slows GPU cracking compared to fast hash types."
+    }
+  ],
+  "chains": [
+    {
+      "title": "From captured hash to cracked password",
+      "steps": [
+        {"tool": "John the Ripper", "cmd": "unshadow /etc/passwd /etc/shadow > combined.txt", "why": "Merges the passwd and shadow files into a single crackable hash format that hashcat can target."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 1800 -a 0 combined.txt <wordlist>", "why": "Runs a GPU-accelerated dictionary attack against the merged sha512crypt hashes."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 1800 -a 0 combined.txt <wordlist> --show", "why": "Confirms which hashes were cracked and extracts the plaintext passwords."}
+      ]
+    },
+    {
+      "title": "Custom wordlist to mask refinement",
+      "steps": [
+        {"tool": "Crunch", "cmd": "crunch 8 8 -t Comp@ny%%%% -o wordlist.txt", "why": "Generates candidate passwords matching a known company naming and digit-suffix policy."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 0 -a 0 <hash-file> wordlist.txt", "why": "Runs a dictionary attack using the crafted, policy-aware wordlist against the target hash."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 0 -a 0 <hash-file> wordlist.txt --show", "why": "Confirms the cracked hash and retrieves the recovered password."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "John the Ripper", "useWhen": "Prefer CPU-based cracking with simpler setup, or need built-in support for extracting hashes from file formats like zip or rar."},
+    {"name": "Hydra", "useWhen": "The target is a live network service (SSH, FTP, a login form) rather than an offline hash dump."},
+    {"name": "CrackStation / online hash lookup", "useWhen": "The hash is unsalted and common enough that it may already exist in a public rainbow table, before spending GPU time."}
+  ],
+  "pitfalls": [
+    "Using the wrong -m mode gives no error, hashcat simply fails to crack anything, so always verify the hash format first.",
+    "Only crack hashes you own, that are from a CTF, or that are in scope for an authorized engagement; cracking real credentials without authorization is illegal.",
+    "A mask or wordlist that doesn't reflect the real password policy wastes significant GPU time for zero results."
+  ],
+  "interviewQs": [
+    {"q": "What's the difference between -a 0 and -a 3 in hashcat?", "a": "-a 0 is a dictionary attack using a wordlist of candidate passwords. -a 3 is a mask attack that brute-forces a defined character pattern. Dictionary attacks are faster when the password resembles real words; masks are better for structured or short passwords."},
+    {"q": "Why can't you crack bcrypt or argon2 as fast as MD5 with a GPU?", "a": "Bcrypt and argon2 are designed to be computationally expensive per guess, using built-in cost factors and, for argon2, memory-hard operations. This deliberately limits how many guesses per second even a powerful GPU can perform, unlike fast hashes like MD5 or NTLM."},
+    {"q": "What is a hashcat rule and why use one?", "a": "A rule file defines transformations like case changes, character substitutions, or appended digits applied to each wordlist entry. Rules let a single wordlist cover many realistic password variants without manually generating every permutation."},
+    {"q": "How do you verify you're using the correct hash mode before a long crack job?", "a": "Compare the hash's format and length against hashcat's --example-hashes output or known mode references, and optionally test a known sample hash of that type first. Running the wrong mode wastes time silently since hashcat won't flag a format mismatch as an error."}
+  ]
+}

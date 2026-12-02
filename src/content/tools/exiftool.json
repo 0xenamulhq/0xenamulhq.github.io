@@ -1,0 +1,172 @@
+{
+  "name": "ExifTool",
+  "category": "Forensics & Binary Analysis",
+  "aliases": [
+    "exiftool",
+    "exif"
+  ],
+  "tagline": "Reads and edits metadata in images, documents, audio and video files.",
+  "levels": {
+    "basic": {
+      "goal": "Read the metadata of one file and know what each group means.",
+      "concepts": [
+        "Metadata is data about a file: camera model, software, author, timestamps and sometimes GPS position.",
+        "Different groups hold different tags: EXIF, XMP, IPTC, and file system fields.",
+        "Metadata is easy to change, so it is a lead and never proof by itself."
+      ],
+      "commands": [
+        {
+          "cmd": "exiftool photo.jpg",
+          "note": "Print every tag ExifTool can read."
+        },
+        {
+          "cmd": "exiftool -a -G1 photo.jpg",
+          "note": "Show duplicate tags and the group each one comes from."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Pull out the fields that matter and process a whole folder.",
+      "concepts": [
+        "GPS values can be printed as plain decimals with -n.",
+        "Recursive mode and CSV output turn hundreds of files into one table you can sort.",
+        "Camera model and software tags help link a file to a device or an editing program."
+      ],
+      "commands": [
+        {
+          "cmd": "exiftool -gps:all -n photo.jpg",
+          "note": "Show only GPS tags as decimal numbers."
+        },
+        {
+          "cmd": "exiftool -r -ext jpg -csv ./evidence > meta.csv",
+          "note": "Recurse through a folder and write one CSV row per file."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Spot files that do not add up and extract hidden parts.",
+      "concepts": [
+        "Compare creation, modification and metadata dates. A modified date before the created date is suspicious.",
+        "Embedded thumbnails and previews can show an earlier version of an edited picture.",
+        "Warnings such as trailer data after the end of a JPEG point to appended content."
+      ],
+      "commands": [
+        {
+          "cmd": "exiftool -b -ThumbnailImage photo.jpg > thumb.jpg",
+          "note": "Extract the embedded thumbnail to compare with the main image."
+        },
+        {
+          "cmd": "exiftool -a -u -g1 photo.jpg",
+          "note": "Also list unknown tags, grouped by family."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Use ExifTool in a repeatable workflow and in defence.",
+      "concepts": [
+        "Check that the extension matches the real file type before trusting a file.",
+        "Strip metadata from copies you publish so you do not leak location or device details.",
+        "Always work on a copy and record hashes before and after."
+      ],
+      "commands": [
+        {
+          "cmd": "exiftool -if '$FileType ne \"JPEG\"' -FileName -FileType *.jpg",
+          "note": "List files named .jpg that are really another type."
+        },
+        {
+          "cmd": "exiftool -all= -o clean.jpg photo.jpg",
+          "note": "Write a metadata-free copy and leave the original untouched."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Where was this photo taken?",
+      "context": "A CTF or OSINT task gives you one photo and asks for the place.",
+      "approach": [
+        "Run exiftool and look for GPS tags.",
+        "If there are none, check the comment, description and software fields.",
+        "Check the thumbnail, which may come from an earlier, uncropped photo.",
+        "Confirm any location with the visible landmarks."
+      ],
+      "outcome": "You either get coordinates with a clear source, or you can state that the metadata was stripped and move to image OSINT."
+    },
+    {
+      "title": "Publishing screenshots safely",
+      "context": "You are about to put lab screenshots in a write-up.",
+      "approach": [
+        "Run exiftool on each image.",
+        "Look for username, device, software and location fields.",
+        "Write clean copies with metadata removed.",
+        "Re-run exiftool on the copies to confirm they are clean."
+      ],
+      "outcome": "Your write-up does not leak your device name or location."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Triage a suspicious image",
+      "steps": [
+        {
+          "tool": "file",
+          "cmd": "file suspect.jpg",
+          "why": "Check what the file claims to be."
+        },
+        {
+          "tool": "ExifTool",
+          "cmd": "exiftool -a -G1 suspect.jpg",
+          "why": "Read metadata and warnings such as trailer data."
+        },
+        {
+          "tool": "Binwalk",
+          "cmd": "binwalk suspect.jpg",
+          "why": "Look for embedded files after the image data."
+        },
+        {
+          "tool": "sha256sum",
+          "cmd": "sha256sum suspect.jpg",
+          "why": "Record a hash so you can show the file did not change."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "mat2",
+      "useWhen": "You want a tool made to clean metadata from many formats."
+    },
+    {
+      "name": "Exiv2",
+      "useWhen": "You need a small command-line tool for image metadata only."
+    },
+    {
+      "name": "Autopsy",
+      "useWhen": "You want metadata inside a full disk investigation."
+    }
+  ],
+  "pitfalls": [
+    "Metadata can be edited or removed, so never treat it as proof.",
+    "A missing GPS tag does not mean the photo was not taken somewhere; social sites often strip it.",
+    "Editing tags in place changes the file. Work on a copy.",
+    "Timestamps depend on the device clock and time zone, which may be wrong."
+  ],
+  "interviewQs": [
+    {
+      "q": "Why is metadata useful in an investigation?",
+      "a": "It can show the device, software, times and sometimes the location. It gives leads to check, but it can be altered, so it needs corroboration."
+    },
+    {
+      "q": "How would you remove location data before sharing a picture?",
+      "a": "Write a copy with the metadata removed, for example exiftool -all= with an output file, then re-check it with exiftool."
+    },
+    {
+      "q": "What does 'trailer data after JPEG end' suggest?",
+      "a": "Extra bytes follow the image. They may be harmless or an appended file, so carve and inspect them."
+    },
+    {
+      "q": "Why record a hash before analysis?",
+      "a": "It lets you show later that the evidence file was not altered."
+    }
+  ]
+}

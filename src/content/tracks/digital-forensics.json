@@ -1,0 +1,126 @@
+{
+  "title": "Digital Forensics",
+  "order": 4,
+  "difficulty": "Intermediate",
+  "estimatedWeeks": 6,
+  "summary": "Collect evidence safely, then analyse disks, memory, logs and network captures and report what happened.",
+  "prerequisites": [
+    "Comfortable in Linux and Windows basics",
+    "Networking fundamentals (CCNA level)",
+    "An isolated lab VM for evidence work"
+  ],
+  "stages": [
+    {
+      "id": "learn",
+      "kind": "learn",
+      "title": "Foundations",
+      "goal": "Know the rules of evidence before touching a tool.",
+      "items": [
+        {
+          "id": "evidence-rules",
+          "text": "Order of volatility, chain of custody and why hashes matter"
+        },
+        {
+          "id": "fs-basics",
+          "text": "File systems: NTFS and ext4 structures, deleted files and timestamps"
+        },
+        {
+          "id": "win-artifacts",
+          "text": "Windows artifacts: event logs, registry, prefetch and browser history"
+        },
+        {
+          "id": "law-basics",
+          "text": "Cyber law basics for evidence handling in Bangladesh"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "kind": "tools",
+      "title": "Tools",
+      "goal": "Be able to run each tool and explain its output.",
+      "items": [
+        {
+          "id": "autopsy-use",
+          "text": "Open a disk image in Autopsy, run ingest, tag findings and export a report",
+          "platform": "Autopsy",
+          "url": "https://www.sleuthkit.org/autopsy/"
+        },
+        {
+          "id": "tsk-cli",
+          "text": "Use mmls, fls, icat and mactime from the command line"
+        },
+        {
+          "id": "volatility-use",
+          "text": "Analyse a memory image with Volatility 3: pslist, pstree, netscan, malfind",
+          "platform": "Volatility",
+          "url": "https://volatilityfoundation.org/"
+        },
+        {
+          "id": "exiftool-use",
+          "text": "Read and compare metadata with ExifTool"
+        },
+        {
+          "id": "wireshark-use",
+          "text": "Filter a packet capture and follow a stream",
+          "platform": "Wireshark",
+          "url": "https://www.wireshark.org/docs/"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Hands-on",
+      "goal": "Work through cases and write them up.",
+      "items": [
+        {
+          "id": "thm-forensics",
+          "text": "Complete a TryHackMe digital forensics room",
+          "platform": "TryHackMe",
+          "url": "https://tryhackme.com/"
+        },
+        {
+          "id": "disk-case",
+          "text": "Investigate a practice disk image and build a timeline"
+        },
+        {
+          "id": "memory-case",
+          "text": "Investigate a practice memory image and name the suspicious process"
+        },
+        {
+          "id": "email-case",
+          "text": "Analyse a sample email: headers, links and attachments"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "checkpoint",
+      "title": "Checkpoint",
+      "goal": "Do these without notes.",
+      "items": [
+        {
+          "id": "explain-custody",
+          "text": "Explain chain of custody and the order of volatility"
+        },
+        {
+          "id": "timeline-one",
+          "text": "Produce one evidence-backed timeline"
+        },
+        {
+          "id": "report-dfir",
+          "text": "Write a short forensic report: scope, method, findings, limits"
+        }
+      ]
+    }
+  ],
+  "writeupIdeas": [
+    "A disk image case with a timeline",
+    "A memory analysis walkthrough that explains each plugin choice",
+    "Comparing pslist and psscan on a practice image"
+  ],
+  "nextTracks": [
+    "soc-blue-team"
+  ]
+}

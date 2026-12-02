@@ -1,0 +1,241 @@
+---
+// Sections you can switch on or off. Boilerplate sections can be saved once and reused.
+const sections = [
+  { id: 'summary', label: 'Executive summary', boiler: true, on: true },
+  { id: 'scope', label: 'Scope and rules of engagement', boiler: true, on: true },
+  { id: 'method', label: 'Methodology', boiler: true, on: true },
+  { id: 'findings', label: 'Findings', boiler: false, on: true },
+  { id: 'rec', label: 'Overall recommendations', boiler: false, on: false },
+  { id: 'appendix', label: 'Appendix', boiler: false, on: false },
+];
+const presets = [
+  { id: 'web', label: 'Web app pentest', on: ['summary', 'scope', 'method', 'findings', 'rec'] },
+  { id: 'lab', label: 'Lab or CTF', on: ['method', 'findings'] },
+  { id: 'bounty', label: 'Bug bounty', on: ['findings'] },
+];
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8" data-report>
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Report builder</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Pick the sections you need, fill in the findings, and copy the Markdown. Boilerplate sections can be saved in this browser
+    so you only write them once. Never put client secrets in saved text.
+  </p>
+
+  <div class="mt-8">
+    <label for="rpt-title" class="block font-mono text-sm text-muted">Report title</label>
+    <input id="rpt-title" maxlength="120" data-title class="mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-bright focus:border-cyan-400/60 focus:outline-none" />
+  </div>
+
+  <fieldset class="mt-6">
+    <legend class="font-mono text-sm text-muted">Presets</legend>
+    <div class="mt-2 flex flex-wrap gap-2">
+      {presets.map((p) => (
+        <button type="button" data-preset={p.on.join(',')} class="rounded-full border border-line-hi px-3.5 py-1 font-mono text-sm text-body hover:text-bright">{p.label}</button>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="mt-6 space-y-5">
+    {
+      sections.map((s) => (
+        <div class="rounded-xl border border-line bg-card p-4" data-section={s.id}>
+          <label class="inline-flex cursor-pointer items-center gap-2.5 font-semibold text-bright">
+            <input type="checkbox" data-toggle checked={s.on} class="h-4 w-4 accent-emerald-400" />
+            {s.label}
+          </label>
+          {s.boiler && (
+            <div class="mt-3" data-body>
+              <label class="sr-only" for={`rpt-${s.id}`}>{s.label} text</label>
+              <textarea id={`rpt-${s.id}`} rows="4" maxlength="4000" data-text class="w-full rounded-md border border-line bg-page p-3 text-sm text-body focus:border-cyan-400/60 focus:outline-none"></textarea>
+              <div class="mt-2 flex items-center gap-3">
+                <button type="button" data-save class="rounded-md border border-line-hi px-3 py-1 font-mono text-xs text-body hover:text-bright">Save as my default</button>
+                <button type="button" data-load class="rounded-md border border-line-hi px-3 py-1 font-mono text-xs text-body hover:text-bright">Load my default</button>
+                <span class="font-mono text-xs text-amber-300" role="status" data-note></span>
+              </div>
+            </div>
+          )}
+          {!s.boiler && s.id === 'findings' && (
+            <div class="mt-3" data-body>
+              <ul class="space-y-4" data-findings></ul>
+              <button type="button" data-add-finding class="mt-3 rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60">Add finding</button>
+            </div>
+          )}
+          {!s.boiler && s.id !== 'findings' && (
+            <div class="mt-3" data-body>
+              <label class="sr-only" for={`rpt-${s.id}`}>{s.label} text</label>
+              <textarea id={`rpt-${s.id}`} rows="4" maxlength="4000" data-text class="w-full rounded-md border border-line bg-page p-3 text-sm text-body focus:border-cyan-400/60 focus:outline-none"></textarea>
+            </div>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mt-8 flex flex-wrap items-center gap-3">
+    <button type="button" data-generate class="rounded-md bg-emerald-400 px-5 py-2 font-semibold text-page hover:bg-emerald-300">Generate Markdown</button>
+    <button type="button" data-copy-out class="rounded-md border border-line-hi px-4 py-2 font-mono text-sm text-bright hover:border-emerald-400/60">Copy</button>
+    <span class="font-mono text-sm text-amber-300" role="status" data-out-note></span>
+  </div>
+  <label for="rpt-out" class="sr-only">Generated Markdown</label>
+  <textarea id="rpt-out" rows="16" readonly spellcheck="false" data-out class="mt-3 w-full rounded-lg border border-line bg-card p-3 font-mono text-xs text-body"></textarea>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-report]');
+  if (root) {
+    const STORE = 'portfolio:rpt:v1';
+    const SEVERITIES = ['Info', 'Low', 'Medium', 'High', 'Critical'];
+    const FIELDS: [string, string, boolean][] = [
+      ['title', 'Title', false],
+      ['asset', 'Affected asset', false],
+      ['impact', 'Impact', true],
+      ['steps', 'Steps to reproduce', true],
+      ['fix', 'Remediation', true],
+    ];
+
+    function readStore(): Record<string, string> {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}');
+        const out: Record<string, string> = {};
+        if (raw && typeof raw === 'object') {
+          for (const [k, v] of Object.entries(raw)) if (/^[a-z]{1,12}$/.test(k) && typeof v === 'string') out[k] = v.slice(0, 4000);
+        }
+        return out;
+      } catch {
+        return {};
+      }
+    }
+    function writeStore(map: Record<string, string>) {
+      try {
+        localStorage.setItem(STORE, JSON.stringify(map));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const sectionEl = (id: string) => root!.querySelector<HTMLElement>(`[data-section="${id}"]`)!;
+
+    // Saved defaults for boilerplate sections.
+    root.querySelectorAll<HTMLElement>('[data-section]').forEach((sec) => {
+      const id = sec.dataset.section ?? '';
+      const text = sec.querySelector<HTMLTextAreaElement>('[data-text]');
+      const note = sec.querySelector<HTMLElement>('[data-note]');
+      sec.querySelector('[data-save]')?.addEventListener('click', () => {
+        const map = readStore();
+        map[id] = text?.value ?? '';
+        if (note) note.textContent = writeStore(map) ? 'Saved.' : 'Could not save in this browser.';
+      });
+      sec.querySelector('[data-load]')?.addEventListener('click', () => {
+        const saved = readStore()[id];
+        if (text && saved !== undefined) text.value = saved;
+        if (note) note.textContent = saved !== undefined ? 'Loaded.' : 'Nothing saved yet.';
+      });
+      // Auto-load saved default on first visit.
+      const saved = readStore()[id];
+      if (text && saved) text.value = saved;
+    });
+
+    // Presets
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const on = (btn.dataset.preset ?? '').split(',');
+        root.querySelectorAll<HTMLElement>('[data-section]').forEach((sec) => {
+          const box = sec.querySelector<HTMLInputElement>('[data-toggle]');
+          if (box) box.checked = on.includes(sec.dataset.section ?? '');
+        });
+      });
+    });
+
+    // Findings: built with DOM APIs only
+    const list = root.querySelector<HTMLElement>('[data-findings]')!;
+    function addFinding() {
+      const li = document.createElement('li');
+      li.className = 'rounded-lg border border-line bg-page p-3';
+      li.dataset.finding = '1';
+      const sev = document.createElement('select');
+      sev.dataset.f = 'severity';
+      sev.setAttribute('aria-label', 'Severity');
+      sev.className = 'rounded-md border border-line bg-card px-2 py-1 text-sm text-bright';
+      SEVERITIES.forEach((s) => {
+        const o = document.createElement('option');
+        o.value = s;
+        o.textContent = s;
+        if (s === 'Medium') o.selected = true;
+        sev.appendChild(o);
+      });
+      li.appendChild(sev);
+      FIELDS.forEach(([key, label, multi]) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'mt-3';
+        const lab = document.createElement('label');
+        lab.className = 'block font-mono text-xs text-muted';
+        lab.textContent = label;
+        const input = document.createElement(multi ? 'textarea' : 'input') as HTMLTextAreaElement | HTMLInputElement;
+        input.dataset.f = key;
+        input.maxLength = multi ? 4000 : 160;
+        if (multi) (input as HTMLTextAreaElement).rows = 3;
+        input.setAttribute('aria-label', label);
+        input.className = 'mt-1 w-full rounded-md border border-line bg-card px-3 py-2 text-sm text-body focus:border-cyan-400/60 focus:outline-none';
+        wrap.append(lab, input);
+        li.appendChild(wrap);
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove finding';
+      remove.className = 'mt-3 font-mono text-xs text-red-300 hover:text-red-200';
+      remove.addEventListener('click', () => li.remove());
+      li.appendChild(remove);
+      list.appendChild(li);
+    }
+    root.querySelector('[data-add-finding]')?.addEventListener('click', addFinding);
+    addFinding();
+
+    // Markdown output
+    const out = root.querySelector<HTMLTextAreaElement>('[data-out]')!;
+    const outNote = root.querySelector<HTMLElement>('[data-out-note]')!;
+    const get = (el: Element | null, f: string) =>
+      (el?.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[data-f="${f}"]`)?.value ?? '').trim();
+
+    root.querySelector('[data-generate]')?.addEventListener('click', () => {
+      const parts: string[] = [];
+      const title = root.querySelector<HTMLInputElement>('[data-title]')?.value.trim() || 'Security assessment report';
+      parts.push(`# ${title}`);
+      root.querySelectorAll<HTMLElement>('[data-section]').forEach((sec) => {
+        if (!sec.querySelector<HTMLInputElement>('[data-toggle]')?.checked) return;
+        const heading = sec.querySelector('label')?.textContent?.trim() ?? '';
+        if (sec.dataset.section === 'findings') {
+          parts.push(`## ${heading}`);
+          list.querySelectorAll<HTMLElement>('[data-finding]').forEach((f, i) => {
+            const t = get(f, 'title') || `Finding ${i + 1}`;
+            parts.push(`### ${i + 1}. ${t}`);
+            parts.push(`**Severity:** ${get(f, 'severity')}`);
+            const asset = get(f, 'asset');
+            if (asset) parts.push(`**Affected asset:** ${asset}`);
+            for (const [key, label] of [['impact', 'Impact'], ['steps', 'Steps to reproduce'], ['fix', 'Remediation']]) {
+              const v = get(f, key);
+              if (v) parts.push(`**${label}**\n\n${v}`);
+            }
+          });
+        } else {
+          const body = sec.querySelector<HTMLTextAreaElement>('[data-text]')?.value.trim();
+          parts.push(`## ${heading}`);
+          parts.push(body || '_To be completed._');
+        }
+      });
+      out.value = parts.join('\n\n') + '\n';
+      outNote.textContent = '';
+    });
+
+    root.querySelector('[data-copy-out]')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(out.value);
+        outNote.textContent = 'Copied.';
+      } catch {
+        out.select();
+        outNote.textContent = 'Press Ctrl+C to copy.';
+      }
+    });
+  }
+</script>

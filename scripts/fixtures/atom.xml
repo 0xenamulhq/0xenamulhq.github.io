@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Sample Atom</title>
+  <entry>
+    <title>Atom entry one</title>
+    <link rel="self" href="https://example.com/feed/1"/>
+    <link rel="alternate" href="https://example.com/post/1"/>
+    <updated>2026-11-30T08:00:00Z</updated>
+  </entry>
+  <entry>
+    <title type="html">Atom &lt;i&gt;two&lt;/i&gt;</title>
+    <link href="https://example.com/post/2"/>
+    <published>2026-11-29T08:00:00Z</published>
+  </entry>
+</feed>

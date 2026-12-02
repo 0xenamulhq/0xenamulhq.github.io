@@ -1,0 +1,117 @@
+{
+  "name": "Kali Linux",
+  "category": "Platform & Environment",
+  "aliases": [],
+  "tagline": "A Debian-based Linux distribution preloaded with penetration testing and security auditing tools, used as the base workstation for most offensive security work.",
+  "levels": {
+    "basic": {
+      "goal": "Get Kali installed, updated, and usable as a daily pentest workstation.",
+      "concepts": [
+        "Kali is a standard Debian system with a curated security toolset layered on top, not a special kernel or magic exploit machine",
+        "Running Kali as a VM (VirtualBox/VMware) is the normal setup, with host-only or NAT networking depending on the lab",
+        "The package manager is apt, and most tools come from the kali-tools-* metapackages"
+      ],
+      "commands": [
+        {"cmd": "sudo apt update && sudo apt full-upgrade -y", "note": "Refreshes package lists and upgrades the system, including kernel and tool versions; run this before any engagement."},
+        {"cmd": "apt list --installed | grep -i nmap", "note": "Checks whether a given tool is installed and what version, useful when verifying a fresh VM image."},
+        {"cmd": "ip a", "note": "Shows network interfaces and assigned IPs, the first step to confirm which interface is on the lab/engagement network."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Organize a repeatable workflow: persistent note-taking, multiplexed terminals, and wordlists ready to go.",
+      "concepts": [
+        "tmux lets you keep long-running scans or shells alive in detachable sessions across an engagement",
+        "SecLists and rockyou.txt are the default wordlist sources for most fuzzing and cracking tasks",
+        "Kali ships with a non-root default user since 2020.1, so sudo is required for raw sockets and privileged scans"
+      ],
+      "commands": [
+        {"cmd": "tmux new -s engagement", "note": "Starts a named tmux session so long scans survive SSH disconnects; reattach later with tmux attach -t engagement."},
+        {"cmd": "sudo gzip -d /usr/share/wordlists/rockyou.txt.gz", "note": "Decompresses the default password wordlist shipped with Kali, needed before using it with hashcat or Hydra."},
+        {"cmd": "sudo apt install seclists -y", "note": "Installs the SecLists collection of wordlists for fuzzing, usernames, and common directory/parameter names."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune Kali for noise control, snapshotting, and safe handling of live engagement data.",
+      "concepts": [
+        "VM snapshots let you roll back to a clean state between engagements and avoid cross-contamination of client data",
+        "Running tool traffic through a dedicated VPN interface keeps engagement traffic separated from host traffic",
+        "Resource limits (CPU/RAM) on the VM affect scan speed and can cause false negatives under heavy parallel scanning"
+      ],
+      "commands": [
+        {"cmd": "VBoxManage snapshot \"Kali\" take \"pre-engagement-clean\"", "note": "Takes a VirtualBox snapshot before starting a new engagement so the VM can be reverted to a known-clean state afterward."},
+        {"cmd": "sudo openvpn --config client.ovpn", "note": "Connects to an engagement or lab VPN (e.g. TryHackMe/HTB), isolating assessment traffic to the designated tunnel interface."}
+      ]
+    },
+    "expert": {
+      "goal": "Harden and customize the Kali box itself, and understand its build/packaging internals.",
+      "concepts": [
+        "Kali's rolling release model tracks Debian testing, so tool versions can change quickly and occasionally break compatibility",
+        "live-build is used upstream to produce custom Kali ISOs with preset tool selections for team-wide standardization",
+        "Running Kali itself with hardening (full-disk encryption, minimal exposed services) matters because it often holds engagement evidence and credentials"
+      ],
+      "commands": [
+        {"cmd": "sudo apt install kali-tools-top10 kali-tools-wireless -y", "note": "Installs specific tool metapackages instead of the full kali-linux-everything set, keeping the install lean and purpose-built."},
+        {"cmd": "sudo ufw default deny incoming && sudo ufw enable", "note": "Locks down inbound connections on the Kali box itself, reducing its own attack surface while it stores sensitive engagement data."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Setting up a fresh VM for a new authorized engagement",
+      "context": "You are assigned a new external web application penetration test and need a clean, isolated environment before touching the client's assets. The client has provided a signed scope document and a VPN profile.",
+      "approach": [
+        "Deploy a fresh Kali VM or revert to a clean snapshot",
+        "Update the system fully with apt update && apt full-upgrade",
+        "Install only the tool metapackages relevant to web app testing",
+        "Connect to the client VPN and confirm the in-scope IP range is reachable",
+        "Take a new snapshot labeled with the engagement name before starting"
+      ],
+      "outcome": "A clean, patched, scope-isolated workstation ready to begin reconnaissance without leftover artifacts from prior work."
+    },
+    {
+      "title": "Recovering from a tool crash mid-scan on a TryHackMe box",
+      "context": "During a long Nmap scan inside a TryHackMe room, your SSH session to the Kali VM drops and the scan appears to have stopped. You want to resume without losing progress.",
+      "approach": [
+        "Reconnect and check if the scan was running inside a tmux session",
+        "If not in tmux, note the lesson and restart future scans inside tmux new -s scan",
+        "Re-run the scan with -oA to save output in all formats so partial results are not lost next time",
+        "Attach to the tmux session with tmux attach to confirm the process state"
+      ],
+      "outcome": "The scan workflow becomes resilient to disconnects, and output is preserved on disk for later review."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Prepare workstation, then enumerate a target",
+      "steps": [
+        {"tool": "Kali Linux", "cmd": "sudo apt update && sudo apt full-upgrade -y", "why": "Ensures Nmap and other tools are current before scanning, avoiding bugs in outdated versions."},
+        {"tool": "Kali Linux", "cmd": "tmux new -s recon", "why": "Creates a persistent session so the following scan survives disconnects."},
+        {"tool": "Nmap", "cmd": "nmap -sV -oA recon_scan 10.10.10.10", "why": "Produces saved, multi-format scan output that can be reviewed even if the terminal session is lost."}
+      ]
+    },
+    {
+      "title": "Wordlist preparation feeding into fuzzing",
+      "steps": [
+        {"tool": "Kali Linux", "cmd": "sudo apt install seclists -y", "why": "Installs a broad wordlist set used as fuzzing input."},
+        {"tool": "Kali Linux", "cmd": "tmux new -s fuzz", "why": "Keeps the fuzzing run alive in a detachable session while it works through the wordlist."},
+        {"tool": "FFuF", "cmd": "ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u https://example.com/FUZZ", "why": "Uses the installed wordlist to discover hidden directories on the target."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Parrot OS", "useWhen": "You want a similar security toolset with a lighter default footprint, useful on lower-spec hardware."},
+    {"name": "BlackArch", "useWhen": "You need an Arch-based distro with an even larger tool repository for niche or bleeding-edge utilities."},
+    {"name": "Commando VM", "useWhen": "The engagement is Windows-centric and you prefer a Windows-based offensive toolkit instead."}
+  ],
+  "pitfalls": [
+    "Only run Kali's tools against systems you own or have explicit written authorization to test; scanning out-of-scope hosts can violate the law and the engagement contract.",
+    "Treating Kali as inherently secure and exposing it directly to the internet with default settings, which risks the box itself being compromised and leaking client data.",
+    "Forgetting to snapshot or document the environment state, making it hard to reproduce findings or roll back after a tool misconfiguration."
+  ],
+  "interviewQs": [
+    {"q": "Why is Kali Linux not inherently more powerful than installing the same tools on Ubuntu?", "a": "Kali is Debian under the hood with security tools pre-packaged and some default configuration (non-root user, services disabled by default) for convenience. The same tools can be installed on any Debian/Ubuntu system manually. Its value is curation and consistency, not special capability."},
+    {"q": "Why use tmux during a long engagement?", "a": "tmux keeps processes like long Nmap scans or reverse shells alive even if the SSH connection drops. It also lets you organize multiple panes for recon, exploitation, and note-taking in one terminal window."},
+    {"q": "What risk does running Kali as your only daily-use OS introduce?", "a": "It increases attack surface and commingles personal and engagement data, which is a problem for confidentiality agreements. Most practitioners run it as an isolated VM reverted between engagements."},
+    {"q": "How would you keep multiple client engagements from cross-contaminating on the same Kali install?", "a": "Use separate VM snapshots or instances per engagement, keep wordlists and loot directories scoped per client, and connect through engagement-specific VPNs rather than reusing one persistent environment."}
+  ]
+}

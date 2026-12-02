@@ -1,0 +1,121 @@
+{
+  "name": "SQLmap",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "SQLmap is an open source tool that automates detecting and confirming SQL injection flaws in web applications, used here only on authorized targets.",
+  "levels": {
+    "basic": {
+      "goal": "Test one parameter for SQL injection on a lab target.",
+      "concepts": [
+        "SQL injection happens when user input is placed into a query without parameterization",
+        "SQLmap tests a parameter with several techniques and reports which ones work",
+        "The --batch flag accepts default answers so a run does not stop for prompts"
+      ],
+      "commands": [
+        {"cmd": "sqlmap -u 'http://<target-ip>/page.php?id=1' --batch", "note": "Tests the id parameter with default settings."},
+        {"cmd": "sqlmap -u 'http://<target-ip>/page.php?id=1' --batch --dbs", "note": "After a confirmed injection, lists the available databases."},
+        {"cmd": "sqlmap -u 'http://<target-ip>/page.php?id=1' --batch -D <database> --tables", "note": "Lists tables in one database to show impact in a lab."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Test POST bodies, cookies and saved requests in real tasks.",
+      "concepts": [
+        "A raw request saved from Burp (-r) keeps headers, cookies and body exactly as sent",
+        "The -p option limits testing to one parameter, which is faster and quieter",
+        "Level and risk control how many payloads are tried and how intrusive they are"
+      ],
+      "commands": [
+        {"cmd": "sqlmap -r request.txt --batch", "note": "Tests every parameter in a request saved from Burp."},
+        {"cmd": "sqlmap -u 'http://<target-ip>/login.php' --data 'user=test&pass=test' -p user --batch", "note": "Tests only the user field of a POST form."},
+        {"cmd": "sqlmap -u 'http://<target-ip>/page.php?id=1' --cookie 'PHPSESSID=<session-id>' --level 3 --risk 1 --batch", "note": "Tests with an authenticated session and a wider set of injection points."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune accuracy and speed and handle awkward applications.",
+      "concepts": [
+        "The --technique option picks techniques: B boolean, E error, U union, S stacked, T time, Q inline",
+        "Setting --dbms narrows payloads to one database engine and speeds up testing",
+        "Response comparison options (--string, --not-string, --code) help when pages change on every request"
+      ],
+      "commands": [
+        {"cmd": "sqlmap -r request.txt --batch --dbms=mysql --technique=BEU -p id", "note": "Focused test using only boolean, error and union techniques on one parameter."},
+        {"cmd": "sqlmap -r request.txt --batch --string 'Welcome back'", "note": "Tells SQLmap which text marks a true page when responses are noisy."},
+        {"cmd": "sqlmap -r request.txt --batch --csrf-token=<token-field> --threads 3", "note": "Handles an anti CSRF token field and uses a few threads."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand how SQLmap works, automate it and know when output misleads.",
+      "concepts": [
+        "SQLmap compares page content, status and timing between true and false conditions, so unstable pages cause false results",
+        "Time based tests are sensitive to network latency, so slow links can create false positives or misses",
+        "Verbose output and traffic logs show the exact payloads, which you should review before trusting a finding"
+      ],
+      "commands": [
+        {"cmd": "sqlmap -r request.txt --batch -v 3 -t /tmp/sqlmap-traffic.txt", "note": "Shows payloads and saves full HTTP traffic so you can verify and document the finding."},
+        {"cmd": "sqlmap -r request.txt --batch --proxy http://127.0.0.1:8080 --output-dir ./sqlmap-out", "note": "Sends traffic through Burp for inspection and stores session data in a chosen folder."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Confirming a suspected injection in a lab",
+      "context": "In a TryHackMe room a product page throws a SQL error when you add a single quote to the id parameter. You want to confirm and demonstrate the impact.",
+      "approach": [
+        "Capture the request in Burp and save it to a file",
+        "Run sqlmap with -r and -p id",
+        "Review the technique and DBMS that SQLmap reports",
+        "List the current database to show impact",
+        "Stop there and write down the evidence"
+      ],
+      "outcome": "You confirm a union based injection and record the vulnerable parameter for the report."
+    },
+    {
+      "title": "Verifying a scanner finding on an authorized test",
+      "context": "A scanner flagged a possible time based injection on a search form in a client staging site. The client allows validation testing with limited requests.",
+      "approach": [
+        "Replay the request in Burp and compare timing by hand",
+        "Run sqlmap with -p on the single parameter and a low thread count",
+        "Use --technique=T with the correct DBMS",
+        "Repeat once to rule out network delay",
+        "Record request, payload and results"
+      ],
+      "outcome": "You confirm or rule out the scanner finding with evidence."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Burp capture to SQLmap to evidence",
+      "steps": [
+        {"tool": "Burp Suite", "cmd": "burpsuite", "why": "Capture the target request and save it as request.txt using Copy to file."},
+        {"tool": "SQLmap", "cmd": "sqlmap -r request.txt --batch -p id --technique=BEU", "why": "Tests only the suspect parameter and confirms the injection."},
+        {"tool": "SQLmap", "cmd": "sqlmap -r request.txt --batch -p id --current-db --current-user", "why": "Collects minimal proof of impact without dumping data."},
+        {"tool": "Burp Suite", "cmd": "sqlmap -r request.txt --batch -p id --proxy http://127.0.0.1:8080", "why": "Replays through Burp so exact payloads are in the history for the report."}
+      ]
+    },
+    {
+      "title": "Find parameters, then test them",
+      "steps": [
+        {"tool": "FFuF", "cmd": "ffuf -u 'http://<target-ip>/page.php?FUZZ=1' -w /usr/share/seclists/Discovery/Web-Content/burp-parameter-names.txt -ac -mc all", "why": "Finds parameters the page accepts."},
+        {"tool": "curl", "cmd": "curl -s 'http://<target-ip>/page.php?id=1%27' | grep -i 'sql\\|syntax'", "why": "Quick manual check for SQL error messages on a candidate parameter."},
+        {"tool": "SQLmap", "cmd": "sqlmap -u 'http://<target-ip>/page.php?id=1' -p id --batch", "why": "Confirms whether the candidate parameter is truly injectable."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Manual testing in Burp Repeater", "useWhen": "You need to understand the query logic or the scope forbids automated payload volume."},
+    {"name": "Burp Scanner", "useWhen": "You use Burp Pro and want scan results with the rest of the site map."},
+    {"name": "Ghauri", "useWhen": "You want another SQL injection tool to cross check results."},
+    {"name": "NoSQLMap", "useWhen": "The target uses a NoSQL database such as MongoDB."}
+  ],
+  "pitfalls": [
+    "Only run SQLmap against systems you own or are explicitly authorized to test, and check that the rules of engagement allow automated injection",
+    "Raising --level and --risk or dumping tables can modify data, overload a server or expose real data, so keep proof of impact minimal",
+    "Unstable pages and slow networks cause false positives, so always verify findings manually in Repeater"
+  ],
+  "interviewQs": [
+    {"q": "What causes SQL injection?", "a": "Untrusted input is concatenated into a SQL query so the input changes the query structure. Parameterized queries prevent this by keeping data separate from code."},
+    {"q": "What are the main SQL injection techniques in SQLmap?", "a": "Boolean based blind, time based blind, error based, union query, stacked queries and inline queries. The --technique flag selects them."},
+    {"q": "Why use -r instead of -u?", "a": "A saved raw request keeps all headers, cookies and the body exactly as the browser sent them. This is more reliable for POST requests and authenticated sessions."},
+    {"q": "How do you remediate SQL injection?", "a": "Use parameterized queries or prepared statements, validate input, apply least privilege to the database account and avoid detailed error messages."}
+  ]
+}

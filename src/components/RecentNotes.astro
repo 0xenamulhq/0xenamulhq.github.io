@@ -1,0 +1,52 @@
+---
+import { getVisible } from '../lib/content';
+import SectionHeading from './SectionHeading.astro';
+import { url } from '../utils/url';
+
+const fmt = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+async function latest(name: 'writeups' | 'knowledge-base') {
+  return (await getVisible(name)).slice(0, 3);
+}
+
+const columns = [
+  { key: 'writeups' as const, title: 'Latest write-ups', href: '/writeups/', entries: await latest('writeups') },
+  { key: 'knowledge-base' as const, title: 'Latest knowledge-base notes', href: '/knowledge-base/', entries: await latest('knowledge-base') },
+];
+---
+
+<section id="notes" class="border-t border-line py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionHeading
+      title="Write-Ups & Knowledge Base"
+      blurb="Lab write-ups show how I solved something. Knowledge-base notes explain why the flaw exists and how to fix it."
+    />
+
+    <div class="grid gap-6 md:grid-cols-2">
+      {
+        columns.map((col) => (
+          <div class="rounded-xl border border-line bg-card p-6">
+            <h3 class="font-semibold text-bright">{col.title}</h3>
+            {col.entries.length === 0 ? (
+              <p class="mt-4 text-sm text-muted">Nothing published yet.</p>
+            ) : (
+              <ul class="mt-4 divide-y divide-line">
+                {col.entries.map((entry) => (
+                  <li>
+                    <a href={url(`/${col.key}/${entry.id}/`)} class="group block py-3">
+                      <span class="block text-body transition-colors group-hover:text-cyan-300">{entry.data.title}</span>
+                      <span class="mt-0.5 block font-mono text-xs text-muted">{fmt.format(entry.data.date)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <a href={url(col.href)} class="mt-4 inline-block font-mono text-sm text-emerald-300 hover:text-emerald-200">
+              Browse all
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

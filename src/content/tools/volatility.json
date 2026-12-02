@@ -1,0 +1,177 @@
+{
+  "name": "Volatility",
+  "category": "Forensics & Binary Analysis",
+  "aliases": [
+    "volatility",
+    "volatility 3",
+    "vol3"
+  ],
+  "tagline": "Memory forensics framework that analyses RAM captures for processes, network use and injected code.",
+  "levels": {
+    "basic": {
+      "goal": "Open a memory image and list what was running.",
+      "concepts": [
+        "A memory image is a snapshot of RAM, so it holds running processes, connections and keys that disk images miss.",
+        "Volatility 3 detects the operating system from the image and uses symbol tables.",
+        "Start with the process list and read command lines."
+      ],
+      "commands": [
+        {
+          "cmd": "vol -f mem.raw windows.info",
+          "note": "Identify the OS build and confirm the image loads. Use python3 vol.py if vol is not installed."
+        },
+        {
+          "cmd": "vol -f mem.raw windows.pslist",
+          "note": "List processes with parent IDs and start times."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Follow processes, connections and files.",
+      "concepts": [
+        "The process tree shows who started what, which makes odd parents stand out.",
+        "Network scans list connections and listening ports at capture time.",
+        "File scans find file objects cached in memory."
+      ],
+      "commands": [
+        {
+          "cmd": "vol -f mem.raw windows.pstree",
+          "note": "Show parent and child relationships."
+        },
+        {
+          "cmd": "vol -f mem.raw windows.netscan",
+          "note": "List network connections and owners."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Find hidden or injected activity and dump it for analysis.",
+      "concepts": [
+        "Comparing pslist with psscan reveals processes that were unlinked or already exited.",
+        "Malfind lists memory regions that are executable and not backed by a file, which is a lead, not proof.",
+        "Dumping a process lets you scan it with tools such as strings or an antivirus engine in an isolated lab."
+      ],
+      "commands": [
+        {
+          "cmd": "vol -f mem.raw windows.psscan",
+          "note": "Scan memory for process structures, including hidden ones."
+        },
+        {
+          "cmd": "vol -f mem.raw windows.malfind",
+          "note": "List suspicious memory regions to investigate."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Build a repeatable memory investigation.",
+      "concepts": [
+        "Correlate memory findings with event logs, disk artifacts and network captures.",
+        "Dump to a separate output folder and hash everything you extract.",
+        "Know the limits: symbols for the exact OS build are required and paging can hide data."
+      ],
+      "commands": [
+        {
+          "cmd": "vol -o out/ -f mem.raw windows.dumpfiles --pid 1234",
+          "note": "Extract files cached for one process into out/."
+        },
+        {
+          "cmd": "vol -f mem.raw timeliner.Timeliner",
+          "note": "Build a timeline from several plugins."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Which process is suspicious?",
+      "context": "A practice memory dump comes from a lab machine that behaved strangely.",
+      "approach": [
+        "Run pslist and pstree to look for odd parents and names.",
+        "Read command lines with windows.cmdline.",
+        "Check netscan for unexpected connections.",
+        "Run malfind on the processes that stand out."
+      ],
+      "outcome": "You name the suspicious process, show the evidence, and list the next checks."
+    },
+    {
+      "title": "Confirming a hidden process",
+      "context": "pslist looks clean but the network scan shows odd traffic.",
+      "approach": [
+        "Run psscan and compare PIDs with pslist.",
+        "Look at the owning process of each connection.",
+        "Dump the process for deeper review in an isolated lab."
+      ],
+      "outcome": "You show a process that pslist missed, with evidence."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Memory triage",
+      "steps": [
+        {
+          "tool": "Volatility",
+          "cmd": "vol -f mem.raw windows.info",
+          "why": "Confirm the OS and that symbols load."
+        },
+        {
+          "tool": "Volatility",
+          "cmd": "vol -f mem.raw windows.pstree",
+          "why": "Spot unusual parents."
+        },
+        {
+          "tool": "Volatility",
+          "cmd": "vol -f mem.raw windows.cmdline",
+          "why": "Read arguments for each process."
+        },
+        {
+          "tool": "Volatility",
+          "cmd": "vol -f mem.raw windows.netscan",
+          "why": "Match connections to processes."
+        },
+        {
+          "tool": "Volatility",
+          "cmd": "vol -f mem.raw windows.malfind",
+          "why": "Check regions that need a closer look."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Rekall",
+      "useWhen": "You work with older projects that still use it."
+    },
+    {
+      "name": "MemProcFS",
+      "useWhen": "You want to browse memory like a file system."
+    },
+    {
+      "name": "Autopsy",
+      "useWhen": "The question is about disk, not memory."
+    }
+  ],
+  "pitfalls": [
+    "Using the wrong symbols or OS version gives empty or wrong output.",
+    "Treating every malfind hit as malware; some legitimate software triggers it.",
+    "Analysing a dump on a machine connected to the network. Use an isolated lab.",
+    "Forgetting to hash the memory image before analysis."
+  ],
+  "interviewQs": [
+    {
+      "q": "Why capture memory?",
+      "a": "It holds running processes, network connections and keys that never reach disk."
+    },
+    {
+      "q": "What is the difference between pslist and psscan?",
+      "a": "pslist walks the active process list. psscan scans memory for process structures, so it can find hidden or exited processes."
+    },
+    {
+      "q": "What does malfind show?",
+      "a": "Memory regions with executable permissions that have no backing file, which are worth a closer look."
+    },
+    {
+      "q": "Why is volatility of data an issue?",
+      "a": "Memory changes constantly, so you capture it first and record how and when you did."
+    }
+  ]
+}
