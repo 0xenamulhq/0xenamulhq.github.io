@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "aws iam list-users",
+  "platform": "aws",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists IAM users in the account.",
+  "verification": {
+    "status": "unverified"
+  }
+}

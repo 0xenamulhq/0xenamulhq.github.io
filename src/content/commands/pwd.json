@@ -1,0 +1,62 @@
+{
+  "name": "pwd",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints the full path of the directory you are currently in.",
+  "why": "Scripts and manual work both depend on knowing where relative paths will resolve.",
+  "syntax": "pwd [-LP]",
+  "flags": [
+    {
+      "flag": "-L",
+      "meaning": "Print the logical path, which may include symbolic links (default behaviour in most shells)."
+    },
+    {
+      "flag": "-P",
+      "meaning": "Print the physical path with all symbolic links resolved."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "pwd",
+      "explain": "Show the current directory."
+    },
+    "intermediate": {
+      "cmd": "pwd -P",
+      "explain": "Show the real path after resolving symbolic links."
+    }
+  },
+  "sampleOutput": "/home/student/labs/web",
+  "outputExplained": "One absolute path starting at the root /.",
+  "commonErrors": [
+    {
+      "error": "bash: pwd: -x: invalid option",
+      "cause": "Only -L and -P exist.",
+      "fix": "Remove the unknown option."
+    }
+  ],
+  "securityUses": [
+    "Confirm where a shell landed after exploiting or logging into a lab machine.",
+    "Spot symbolic links that hide the real location of a directory."
+  ],
+  "related": [
+    "cd",
+    "ls",
+    "realpath"
+  ],
+  "exercise": "Create a symlink to a directory, cd into it, and compare pwd with pwd -P.",
+  "safety": "Safe. It only reads state.",
+  "check": [
+    "pwd"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "pwd (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

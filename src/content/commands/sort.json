@@ -1,0 +1,85 @@
+{
+  "name": "sort",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Sorts lines of text.",
+  "why": "Needed before uniq and useful for ranking.",
+  "syntax": "sort [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-n",
+      "meaning": "Sort numerically."
+    },
+    {
+      "flag": "-r",
+      "meaning": "Reverse the order."
+    },
+    {
+      "flag": "-u",
+      "meaning": "Output only unique lines."
+    },
+    {
+      "flag": "-k N",
+      "meaning": "Sort by field N."
+    },
+    {
+      "flag": "-t SEP",
+      "meaning": "Field separator for -k."
+    },
+    {
+      "flag": "-h",
+      "meaning": "Compare human-readable sizes (2K, 1G)."
+    },
+    {
+      "flag": "-f",
+      "meaning": "Ignore case."
+    },
+    {
+      "flag": "-V",
+      "meaning": "Natural sort of version numbers."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "sort names.txt",
+      "explain": "Sort alphabetically."
+    },
+    "intermediate": {
+      "cmd": "sort -t: -k3 -n /etc/passwd",
+      "explain": "Sort accounts by numeric UID."
+    }
+  },
+  "sampleOutput": "root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+  "outputExplained": "Lines appear in the chosen order.",
+  "commonErrors": [
+    {
+      "error": "sort: unknown option",
+      "cause": "A typo in options.",
+      "fix": "Check with sort --help."
+    }
+  ],
+  "securityUses": [
+    "Rank counts of events by frequency in log analysis."
+  ],
+  "related": [
+    "uniq",
+    "awk",
+    "cut"
+  ],
+  "exercise": "Sort a file of mixed-case words so uppercase and lowercase compare equally.",
+  "safety": "Safe.",
+  "check": [
+    "sort"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "sort (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

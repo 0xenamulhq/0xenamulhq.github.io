@@ -1,0 +1,74 @@
+{
+  "name": "strings",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Prints sequences of printable characters found in binary files.",
+  "why": "Reveals readable text such as paths, URLs and messages inside executables.",
+  "syntax": "strings [options] file...",
+  "flags": [
+    {
+      "flag": "-n N",
+      "meaning": "Minimum string length (default 4)."
+    },
+    {
+      "flag": "-a",
+      "meaning": "Scan the whole file, not just data sections."
+    },
+    {
+      "flag": "-t x",
+      "meaning": "Print the offset of each string in hexadecimal."
+    },
+    {
+      "flag": "-e ENCODING",
+      "meaning": "Choose the character encoding, e.g. l for 16-bit little-endian."
+    },
+    {
+      "flag": "-f",
+      "meaning": "Print the file name before each string."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "strings -n 8 sample.bin | head",
+      "explain": "Show strings of at least 8 characters."
+    },
+    "intermediate": {
+      "cmd": "strings -a -t x sample.bin | grep -i http",
+      "explain": "Find URL-like strings with their offsets."
+    }
+  },
+  "sampleOutput": "/lib64/ld-linux-x86-64.so.2\nGLIBC_2.34\nUsage: tool [options]",
+  "outputExplained": "Mostly library names and messages; the interesting ones depend on the file.",
+  "commonErrors": [
+    {
+      "error": "strings: x: file format not recognized",
+      "cause": "Not a supported object file with default options.",
+      "fix": "Use -a to scan the raw file."
+    }
+  ],
+  "securityUses": [
+    "First look at an unknown file or sample in a forensics or reverse engineering lab."
+  ],
+  "related": [
+    "file",
+    "xxd",
+    "objdump",
+    "grep"
+  ],
+  "exercise": "Run strings on a small program you compiled and find its messages.",
+  "safety": "Do not run unknown files while analysing them. strings does not execute them.",
+  "check": [
+    "strings"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "GNU strings (GNU Binutils for Ubuntu) 2.42",
+    "checked": "2026-12-03"
+  }
+}

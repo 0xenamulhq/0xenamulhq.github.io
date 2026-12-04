@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "rmdir",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Removes empty directories.",
+  "verification": {
+    "status": "unverified"
+  }
+}

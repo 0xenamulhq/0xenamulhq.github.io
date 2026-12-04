@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "getent",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Queries system databases such as users and groups, including those from network sources.",
+  "verification": {
+    "status": "unverified"
+  }
+}

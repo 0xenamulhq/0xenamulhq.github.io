@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "lsblk",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Lists block devices such as disks and partitions.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Suite",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "An intercepting proxy platform for web application security testing.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

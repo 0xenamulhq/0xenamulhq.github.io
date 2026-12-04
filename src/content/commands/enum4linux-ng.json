@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "enum4linux-ng",
+  "platform": "tool",
+  "category": "C17",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Enumerates information from Windows and Samba systems you are authorised to assess.",
+  "verification": {
+    "status": "unverified"
+  }
+}

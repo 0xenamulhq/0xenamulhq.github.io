@@ -1,0 +1,100 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Penetration Tester",
+  "overview": "Tests an organisation's systems and applications for weaknesses under a signed agreement, then reports what to fix.",
+  "does": "Plans a test with the client, discovers and validates weaknesses safely, shows real impact with evidence, and writes a report that engineers and managers can act on.",
+  "daily": [
+    "Read the scope and rules of engagement",
+    "Enumerate hosts, services and applications",
+    "Validate findings and collect evidence",
+    "Write findings with remediation advice",
+    "Retest fixed issues"
+  ],
+  "examples": [
+    "Found an exposed admin panel with default credentials and showed the data it exposed, then reported how to close it.",
+    "Chained a low-severity information leak with a weak access check to reach customer records."
+  ],
+  "foundations": [
+    "Networking (TCP/IP, DNS, HTTP)",
+    "Linux and Windows basics",
+    "How authentication and permissions work",
+    "Reporting and ethics"
+  ],
+  "technical": [
+    "Reconnaissance and enumeration",
+    "Web application testing",
+    "Network and service testing",
+    "Privilege escalation concepts",
+    "Report writing"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "useful"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "JavaScript",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Kali Linux or similar",
+    "Windows and Linux lab machines",
+    "A proxy such as Burp Suite"
+  ],
+  "tools": [
+    "Nmap",
+    "Burp Suite",
+    "Metasploit",
+    "Wireshark",
+    "Hashcat"
+  ],
+  "projects": [
+    "Complete a vulnerable-machine path and write each machine up",
+    "Build a small home lab and test it end to end"
+  ],
+  "certifications": [
+    "eJPT",
+    "PNPT",
+    "OSCP",
+    "CompTIA PenTest+"
+  ],
+  "progression": {
+    "beginner": "Guided labs and rooms. Learn one technique at a time and write notes.",
+    "intermediate": "Test full machines and applications alone. Follow a methodology and write real reports.",
+    "advanced": "Lead engagements, chain issues across systems, mentor juniors, own the report quality."
+  },
+  "related": [
+    "web-application-penetration-tester",
+    "network-penetration-tester",
+    "red-team-operator"
+  ],
+  "trends": [
+    "More work on cloud and identity weaknesses",
+    "Reports are expected to include fix guidance, not only findings"
+  ],
+  "suits": "People who like puzzles, patient testing and explaining findings in writing.",
+  "lessSuited": "People who dislike repeating checks or writing long reports.",
+  "profile": {
+    "programming": 3,
+    "networking": 4,
+    "systems": 3,
+    "research": 3,
+    "writing": 5,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

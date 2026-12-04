@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "az group list",
+  "platform": "azure",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists Azure resource groups.",
+  "verification": {
+    "status": "unverified"
+  }
+}

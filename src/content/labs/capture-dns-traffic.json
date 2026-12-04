@@ -1,0 +1,64 @@
+{
+  "title": "Capture and read DNS traffic",
+  "topics": [
+    "dns",
+    "packet-analysis"
+  ],
+  "difficulty": "beginner",
+  "minutes": 35,
+  "objective": "Capture a DNS query and response, identify the record type and answer, and compare it with what a lookup tool reports.",
+  "prerequisites": [
+    "You know what a domain name and an IP address are.",
+    "A working internet connection on your own computer."
+  ],
+  "environment": {
+    "kind": "own-machine",
+    "name": "Your computer using its normal resolver",
+    "setup": [
+      "Install a lookup tool such as dig and a capture tool such as Wireshark or tcpdump.",
+      "Find out which resolver your computer uses."
+    ]
+  },
+  "authorisation": "Ordinary DNS lookups from your own computer through your own resolver are normal use. Query only names you are free to look up, such as example.com, which is reserved for documentation.",
+  "steps": [
+    "Start a capture filtered to DNS traffic.",
+    "Look up the A record for example.com, then its AAAA and MX records.",
+    "Stop the capture and find your queries and the responses.",
+    "Compare the ID, the question and the answer section in a packet with the lookup tool output.",
+    "Look up a name that does not exist and find how the response signals that."
+  ],
+  "observations": [
+    "Queries and responses share a transaction ID.",
+    "Each answer carries a time-to-live value.",
+    "A nonexistent name returns a response code meaning no such name rather than silence."
+  ],
+  "questions": [
+    "Which transport did your queries use, and when could DNS use the other one?",
+    "What does the time-to-live mean for a resolver that has the answer cached?",
+    "What can an observer on your network learn from unencrypted DNS?"
+  ],
+  "evidence": "Save one query packet and one response packet (text or screenshot) and write what each field you identified means.",
+  "safety": "Look up only names you may query. This lab is about reading traffic, so do not run zone-transfer or brute-force name guessing against domains you do not own.",
+  "commands": [
+    "dig",
+    "tcpdump",
+    "tshark"
+  ],
+  "tools": [
+    "wireshark"
+  ],
+  "references": [
+    {
+      "title": "RFC 1035: Domain Names, Implementation and Specification",
+      "url": "https://www.rfc-editor.org/rfc/rfc1035",
+      "kind": "standard"
+    },
+    {
+      "title": "Wireshark documentation",
+      "url": "https://www.wireshark.org/docs/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b3-computer-networking",
+  "lastReviewed": "2026-12-04"
+}

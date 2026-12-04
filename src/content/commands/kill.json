@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "kill",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Sends a signal to a process by ID. The default signal asks it to terminate.",
+  "verification": {
+    "status": "unverified"
+  }
+}

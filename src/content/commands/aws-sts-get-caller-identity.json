@@ -1,0 +1,68 @@
+{
+  "name": "aws sts get-caller-identity",
+  "platform": "aws",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Shows which AWS identity (account and ARN) the CLI is using.",
+  "why": "The first check before any AWS CLI command, so you know which account and role you act as.",
+  "syntax": "aws sts get-caller-identity [--profile NAME] [--output FORMAT]",
+  "flags": [
+    {
+      "flag": "--profile NAME",
+      "meaning": "Use a named profile from your AWS config."
+    },
+    {
+      "flag": "--region R",
+      "meaning": "Choose the region (STS also works without one)."
+    },
+    {
+      "flag": "--output FORMAT",
+      "meaning": "json, text, table or yaml."
+    },
+    {
+      "flag": "--query EXPR",
+      "meaning": "Filter output with a JMESPath expression."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "aws sts get-caller-identity",
+      "explain": "Show the current identity."
+    },
+    "intermediate": {
+      "cmd": "aws sts get-caller-identity --query Account --output text",
+      "explain": "Print only the account ID."
+    }
+  },
+  "sampleOutput": "{\n  \"UserId\": \"AIDAEXAMPLE\",\n  \"Account\": \"111122223333\",\n  \"Arn\": \"arn:aws:iam::111122223333:user/lab-user\"\n}",
+  "outputExplained": "Account is the AWS account; Arn tells you whether it is a user or an assumed role.",
+  "commonErrors": [
+    {
+      "error": "Unable to locate credentials",
+      "cause": "No credentials configured.",
+      "fix": "Run aws configure or set a profile."
+    },
+    {
+      "error": "ExpiredToken",
+      "cause": "Temporary credentials expired.",
+      "fix": "Refresh the session."
+    }
+  ],
+  "securityUses": [
+    "Confirm you are in the lab account and not a production one."
+  ],
+  "related": [
+    "aws-configure-list",
+    "aws-s3-ls",
+    "az-account-show"
+  ],
+  "exercise": "Run it with two different profiles and compare.",
+  "safety": "Never paste output with real account IDs publicly. Use training accounts.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

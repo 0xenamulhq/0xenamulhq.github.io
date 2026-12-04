@@ -1,0 +1,87 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Internal Infrastructure Penetration Tester",
+  "overview": "Tests an organisation's internal network and identity systems from the position of a user or a compromised machine.",
+  "does": "Starts from a normal internal position, finds how far an attacker could go through weak credentials, misconfigurations and trust paths, and reports the shortest fixes.",
+  "daily": [
+    "Enumerate hosts, shares and services",
+    "Review Active Directory configuration",
+    "Test password and credential hygiene",
+    "Map attack paths to important systems",
+    "Report and recommend fixes"
+  ],
+  "examples": [
+    "Showed that a service account with too many rights reached the domain.",
+    "Found shared folders readable by every user that held configuration files."
+  ],
+  "foundations": [
+    "Windows and Active Directory",
+    "Networking",
+    "Authentication (Kerberos, NTLM)",
+    "Logging basics"
+  ],
+  "technical": [
+    "Active Directory security",
+    "Privilege escalation concepts",
+    "Credential security",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "PowerShell",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Windows domain lab",
+    "Linux",
+    "Kali"
+  ],
+  "tools": [
+    "BloodHound",
+    "Nmap",
+    "Wireshark"
+  ],
+  "projects": [
+    "Build a small Active Directory lab and review its weaknesses",
+    "Write up a domain-focused machine"
+  ],
+  "certifications": [
+    "OSCP",
+    "PNPT",
+    "CRTP"
+  ],
+  "progression": {
+    "beginner": "Learn Windows, networking and Active Directory basics.",
+    "intermediate": "Test internal networks and map attack paths.",
+    "advanced": "Lead tests, design hardening, work with defenders."
+  },
+  "related": [
+    "active-directory-security-specialist",
+    "red-team-operator",
+    "network-penetration-tester"
+  ],
+  "trends": [
+    "Identity is now the main target, so identity-focused testing is in demand"
+  ],
+  "suits": "People who like systems, permissions and graph-like attack paths.",
+  "lessSuited": "People who prefer web or application code.",
+  "profile": {
+    "programming": 2,
+    "networking": 4,
+    "systems": 5,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

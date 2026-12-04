@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "iwconfig",
+  "platform": "tool",
+  "category": "C18",
+  "alsoIn": [],
+  "domains": [
+    "b10-network-and-wireless-security"
+  ],
+  "what": "Older tool for wireless interface settings on Linux.",
+  "verification": {
+    "status": "unverified"
+  }
+}

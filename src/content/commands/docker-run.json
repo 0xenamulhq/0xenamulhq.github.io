@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker run",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Creates and starts a container from an image.",
+  "verification": {
+    "status": "unverified"
+  }
+}

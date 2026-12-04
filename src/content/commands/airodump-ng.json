@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "airodump-ng",
+  "platform": "tool",
+  "category": "C18",
+  "alsoIn": [],
+  "domains": [
+    "b10-network-and-wireless-security"
+  ],
+  "what": "Captures and lists wireless networks in range, for authorised wireless testing.",
+  "tool": "aircrack-ng",
+  "verification": {
+    "status": "unverified"
+  }
+}

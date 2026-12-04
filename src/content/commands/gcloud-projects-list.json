@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gcloud projects list",
+  "platform": "gcp",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists Google Cloud projects you can access.",
+  "verification": {
+    "status": "unverified"
+  }
+}

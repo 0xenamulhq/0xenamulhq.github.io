@@ -1,0 +1,55 @@
+{
+  "title": "PortSwigger: SQL injection fundamentals",
+  "topics": [
+    "sql-injection"
+  ],
+  "difficulty": "beginner",
+  "minutes": 90,
+  "objective": "Recognise where user input reaches a database query, confirm injection safely in a training application, and explain the root cause and the fix.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the SQL injection topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Read the topic introduction first and write down, from memory, how a query is built from input.",
+    "Launch the first beginner lab on retrieving hidden data and explore the application normally while watching requests in the proxy.",
+    "Identify which parameter reaches the query by observing how the response changes for harmless variations.",
+    "Complete the lab, then write the vulnerable query shape and the corrected parameterised version.",
+    "Repeat with the next beginner lab on a different technique and note what signal told you the injection point existed.",
+    "Without looking at your notes, explain to yourself why parameterised queries stop the technique."
+  ],
+  "observations": [
+    "A change in input changes the response or produces a database error in a way ordinary input would not.",
+    "The fix is separating code from data, not filtering particular characters.",
+    "Each lab has an intended weakness in one parameter."
+  ],
+  "questions": [
+    "Which response difference first told you the parameter was injectable?",
+    "Why does escaping quotes fail as the main defence?",
+    "What would you put in a report as impact if this were a real finding?"
+  ],
+  "evidence": "Write a short note per lab: parameter, signal, root cause, fix. Keep proxy screenshots of the key request, with any session tokens removed.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: SQL injection",
+      "url": "https://portswigger.net/web-security/sql-injection",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

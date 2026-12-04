@@ -1,0 +1,57 @@
+{
+  "title": "Write a basic detection rule and test it",
+  "topics": [
+    "detection-engineering",
+    "sigma-rules"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 60,
+  "objective": "Turn an observed attack pattern into a clear detection rule with stated assumptions, then test it against matching and non-matching events.",
+  "prerequisites": [
+    "You completed the authentication log triage lab or can read similar logs.",
+    "You know the structure of a detection rule: log source, selection, condition."
+  ],
+  "environment": {
+    "kind": "sample-data",
+    "name": "The synthetic log from the triage lab, in a text file on your computer",
+    "setup": [
+      "Copy the synthetic log into a file.",
+      "Choose a rule format you can test, such as a Sigma-style rule or a simple script."
+    ]
+  },
+  "authorisation": "The data is synthetic and the work happens on your own computer.",
+  "steps": [
+    "State in one sentence the behaviour you want to detect: many failed logins from one source followed by a success.",
+    "Write the rule: which log source, which fields, what threshold and what time window.",
+    "Run it against the log and list what it flags.",
+    "Add three events that should not trigger it and test again.",
+    "Write the assumptions and the known ways the rule could be evaded or could raise false alarms.",
+    "Describe how you would tune the threshold with real data."
+  ],
+  "observations": [
+    "The rule flags the first address and not the second if your threshold is chosen well.",
+    "A threshold that is too low flags ordinary mistyped passwords.",
+    "Every rule depends on assumptions about the log source being complete."
+  ],
+  "questions": [
+    "What false positives would this rule produce in a real office?",
+    "How would an attacker avoid it, and what second rule would catch that?",
+    "Which details belong in the alert so an analyst can act on it quickly?"
+  ],
+  "evidence": "The rule, your test events, the results and your list of assumptions.",
+  "safety": "Test rules on sample or lab data. Do not run detection experiments that interfere with a production system.",
+  "commands": [
+    "grep",
+    "awk"
+  ],
+  "references": [
+    {
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b11-soc-and-defensive-security",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

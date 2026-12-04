@@ -1,0 +1,73 @@
+{
+  "name": "xargs",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Builds command lines from standard input and runs them.",
+  "why": "Connects tools that output lists (find, grep) with tools that take arguments.",
+  "syntax": "xargs [OPTION]... [command [initial-arguments]]",
+  "flags": [
+    {
+      "flag": "-n N",
+      "meaning": "Use at most N arguments per command run."
+    },
+    {
+      "flag": "-I {}",
+      "meaning": "Replace {} in the command with each input item."
+    },
+    {
+      "flag": "-0",
+      "meaning": "Input items are separated by NUL characters (use with find -print0)."
+    },
+    {
+      "flag": "-P N",
+      "meaning": "Run up to N processes in parallel."
+    },
+    {
+      "flag": "-r",
+      "meaning": "Do not run the command if input is empty."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "find . -name '*.log' -print0 | xargs -0 wc -l",
+      "explain": "Count lines in each log file, safely handling spaces."
+    },
+    "intermediate": {
+      "cmd": "cat hosts.txt | xargs -I {} ping -c 1 {}",
+      "explain": "Ping each host in your own lab list once."
+    }
+  },
+  "sampleOutput": "  120 ./a.log\n   45 ./b.log\n  165 total",
+  "outputExplained": "Output of the command run on the batch of files.",
+  "commonErrors": [
+    {
+      "error": "xargs: unmatched single quote",
+      "cause": "Input has quotes or spaces.",
+      "fix": "Use -0 with NUL-separated input."
+    }
+  ],
+  "securityUses": [
+    "Apply a command across lists of files or hosts you are authorised to test."
+  ],
+  "related": [
+    "find",
+    "grep",
+    "sed"
+  ],
+  "exercise": "Use find and xargs to search many files for a word.",
+  "safety": "Commands run on every input line. Review the list first, and do not point it at hosts you do not own.",
+  "check": [
+    "xargs"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "xargs (GNU findutils) 4.9.0",
+    "checked": "2026-12-03"
+  }
+}

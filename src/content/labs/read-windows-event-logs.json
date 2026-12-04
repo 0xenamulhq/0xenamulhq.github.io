@@ -1,0 +1,55 @@
+{
+  "title": "Find sign-in events in the Windows event log",
+  "topics": [
+    "windows-event-logs"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 45,
+  "objective": "Locate successful and failed sign-in events, read their fields, and build a small timeline.",
+  "prerequisites": [
+    "A Windows VM you own.",
+    "Basic PowerShell."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Windows VM you own",
+    "setup": [
+      "Make sure auditing of sign-in events is enabled on the VM.",
+      "Sign out and in again once, and make two failed sign-in attempts at the lock screen."
+    ]
+  },
+  "authorisation": "This runs only on a Windows virtual machine you created and own, isolated from other networks.",
+  "steps": [
+    "Open the security log and filter by the event identifiers for successful and failed sign-ins (look them up in Microsoft documentation first).",
+    "Read the fields of one event: account, logon type, source and status.",
+    "Use PowerShell to list the same events and select the useful fields.",
+    "Build a timeline of your own attempts.",
+    "Write what each logon type tells you about how the person signed in."
+  ],
+  "observations": [
+    "Each event has a numeric identifier, a time and structured fields.",
+    "Failed events carry a status code that tells you why they failed.",
+    "The logon type distinguishes interactive, network and remote sessions."
+  ],
+  "questions": [
+    "Why is the logon type important when judging a successful sign-in?",
+    "Which events would you want collected centrally in an organisation, and why?",
+    "What can you not learn from the sign-in events alone?"
+  ],
+  "evidence": "Save the timeline with the fields you extracted and the query you used.",
+  "safety": "Generate failed sign-ins only on your own VM.",
+  "commands": [
+    "get-winevent",
+    "wevtutil"
+  ],
+  "references": [
+    {
+      "title": "Windows event logging, Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/eventlog/event-logging",
+      "kind": "official"
+    }
+  ],
+  "domain": "b8-windows-security-and-active-directory",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

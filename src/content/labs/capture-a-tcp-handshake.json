@@ -1,0 +1,65 @@
+{
+  "title": "Capture a TCP three-way handshake on loopback",
+  "topics": [
+    "tcp-three-way-handshake",
+    "tcp-flags"
+  ],
+  "difficulty": "beginner",
+  "minutes": 30,
+  "objective": "Capture the SYN, SYN-ACK and ACK of one connection and the FIN exchange that closes it, and explain each flag and sequence number.",
+  "prerequisites": [
+    "Python 3 installed, or any simple local web server.",
+    "Basic use of a terminal."
+  ],
+  "environment": {
+    "kind": "own-machine",
+    "name": "Your computer, loopback interface only",
+    "setup": [
+      "Start a tiny web server bound to the loopback address only, for example with the Python standard-library HTTP server on a high port.",
+      "Choose a capture tool that can listen on the loopback interface (tcpdump or Wireshark)."
+    ]
+  },
+  "authorisation": "This only reads and changes things on your own computer, which you are allowed to do.",
+  "steps": [
+    "Start the capture on the loopback interface, filtered to the server port you chose.",
+    "In another terminal, make one request to the server with curl.",
+    "Stop the capture and list the packets in order.",
+    "Find the first three packets and write down the flags and the sequence and acknowledgement numbers of each.",
+    "Find the packets that close the connection and note who sent the first FIN.",
+    "Repeat with a request to a port where nothing is listening and compare what you see."
+  ],
+  "observations": [
+    "The first three packets carry SYN, then SYN and ACK, then ACK.",
+    "The acknowledgement number in each reply is the other side's sequence number plus one.",
+    "A closed port answers with a reset instead of completing the handshake."
+  ],
+  "questions": [
+    "Why does the handshake need three packets and not two?",
+    "What does a SYN flood exploit in the half-open state?",
+    "What does the reset on the closed port tell a port scanner?"
+  ],
+  "evidence": "Save the packet list as text or a screenshot with the three handshake packets marked, plus your written explanation of the sequence numbers.",
+  "safety": "Keep the server bound to loopback so nothing else on the network can reach it. Do not scan machines you do not own.",
+  "commands": [
+    "tcpdump",
+    "tshark",
+    "curl"
+  ],
+  "tools": [
+    "wireshark"
+  ],
+  "references": [
+    {
+      "title": "RFC 9293: Transmission Control Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc9293",
+      "kind": "standard"
+    },
+    {
+      "title": "tcp(7), Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/tcp.7.html",
+      "kind": "official"
+    }
+  ],
+  "domain": "b3-computer-networking",
+  "lastReviewed": "2026-12-04"
+}

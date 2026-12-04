@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "Hashcat",
+  "platform": "tool",
+  "category": "C12",
+  "alsoIn": [],
+  "domains": [
+    "b16-identity-and-access-management",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "A GPU-accelerated password-hash auditing tool for authorised audits and labs.",
+  "tool": "hashcat",
+  "verification": {
+    "status": "unverified"
+  }
+}

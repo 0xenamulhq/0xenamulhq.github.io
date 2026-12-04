@@ -1,0 +1,84 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "AI Security Researcher",
+  "overview": "Studies how AI systems can fail or be misused, and publishes findings and defences.",
+  "does": "Designs experiments against models and the software around them, finds weaknesses, measures how serious they are, and shares results responsibly.",
+  "daily": [
+    "Read recent AI security research",
+    "Design and run experiments on test models",
+    "Analyse failures and measure impact",
+    "Write up findings",
+    "Share results with vendors or the community"
+  ],
+  "examples": [
+    "Showed that a document-reading assistant followed instructions hidden in a file.",
+    "Measured how often a filter missed rephrased harmful requests."
+  ],
+  "foundations": [
+    "Machine learning basics",
+    "Software and web security",
+    "Statistics",
+    "Research writing"
+  ],
+  "technical": [
+    "Model behaviour and evaluation",
+    "Prompt injection concepts",
+    "Threat modelling for AI systems",
+    "Responsible disclosure"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "optional"
+    },
+    {
+      "name": "C/C++",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Python notebooks",
+    "Local and hosted models",
+    "Git"
+  ],
+  "tools": [
+    "Python ML libraries",
+    "Burp Suite"
+  ],
+  "projects": [
+    "Reproduce a published AI security result on a small open model and write up the method",
+    "Build a simple evaluation set for one weakness"
+  ],
+  "certifications": [
+    "Vendor-neutral AI security courses as they mature"
+  ],
+  "progression": {
+    "beginner": "Learn ML basics and web security.",
+    "intermediate": "Run original experiments and publish.",
+    "advanced": "Lead a research area."
+  },
+  "related": [
+    "llm-security-researcher",
+    "adversarial-ml-researcher",
+    "ai-red-teamer"
+  ],
+  "trends": [
+    "The field is young and changes quickly, so reading habits matter"
+  ],
+  "suits": "People who like research, experiments and writing.",
+  "lessSuited": "People who want settled, stable tooling.",
+  "profile": {
+    "programming": 4,
+    "networking": 2,
+    "systems": 3,
+    "research": 5,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

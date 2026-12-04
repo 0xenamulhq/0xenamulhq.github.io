@@ -1,0 +1,89 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Digital Forensics and Incident Response Specialist",
+  "overview": "Combines evidence-grade forensic analysis with incident response.",
+  "does": "Collects and analyses disk, memory and log evidence during incidents, establishes what happened and how, and documents it so it can be relied on later.",
+  "daily": [
+    "Collect evidence with proper handling",
+    "Analyse disk, memory and logs",
+    "Build the timeline",
+    "Support containment decisions",
+    "Write defensible reports"
+  ],
+  "examples": [
+    "Rebuilt an attacker's timeline from logs and a memory capture.",
+    "Showed which files were taken in a data theft case."
+  ],
+  "foundations": [
+    "Operating system and file system internals",
+    "Incident response process",
+    "Evidence handling and law",
+    "Logging"
+  ],
+  "technical": [
+    "Disk and memory forensics",
+    "Timeline analysis",
+    "Windows and Linux artifacts",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Forensic workstation",
+    "Windows and Linux",
+    "Isolated lab"
+  ],
+  "tools": [
+    "Autopsy",
+    "Volatility",
+    "Wireshark",
+    "ExifTool"
+  ],
+  "projects": [
+    "Analyse a practice disk and a practice memory image, then write a forensic report",
+    "Build a timeline from event logs"
+  ],
+  "certifications": [
+    "GCFE",
+    "GCFA",
+    "eCIR",
+    "BTL2"
+  ],
+  "progression": {
+    "beginner": "Learn file systems, evidence handling and basic tools.",
+    "intermediate": "Handle cases with guidance and write reports.",
+    "advanced": "Lead investigations and testify or advise on evidence."
+  },
+  "related": [
+    "incident-responder",
+    "digital-forensics-analyst",
+    "memory-forensics-analyst"
+  ],
+  "trends": [
+    "Cloud and mobile evidence are growing areas"
+  ],
+  "suits": "People who are meticulous and like reconstructing events.",
+  "lessSuited": "People who dislike documentation detail.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 5,
+    "research": 4,
+    "writing": 5,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

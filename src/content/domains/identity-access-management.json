@@ -1,0 +1,8 @@
+{
+  "kind": "career",
+  "code": "A9",
+  "title": "Identity and Access Management",
+  "summary": "Roles that control who can sign in and what they can reach, across people, services and devices.",
+  "order": 9,
+  "focus": null
+}

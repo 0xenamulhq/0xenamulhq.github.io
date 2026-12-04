@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B9",
+  "title": "Privilege Escalation",
+  "summary": "How limited access becomes administrator access, and how to prevent it. Studied as concept and defence.",
+  "order": 9,
+  "focus": null
+}

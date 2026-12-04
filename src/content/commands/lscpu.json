@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "lscpu",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows CPU architecture information.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Browser Developer Tools",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Built-in browser panels for inspecting network traffic, storage, DOM and scripts.",
+  "tool": "browser-devtools",
+  "verification": {
+    "status": "unverified"
+  }
+}

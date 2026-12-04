@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "seq",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints a sequence of numbers.",
+  "verification": {
+    "status": "unverified"
+  }
+}

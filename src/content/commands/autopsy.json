@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "Autopsy",
+  "platform": "tool",
+  "category": "C22",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis",
+    "b22-security-research-methodology"
+  ],
+  "what": "A graphical digital forensics platform built on the Sleuth Kit.",
+  "tool": "autopsy",
+  "verification": {
+    "status": "unverified"
+  }
+}

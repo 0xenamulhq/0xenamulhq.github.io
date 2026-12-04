@@ -1,0 +1,60 @@
+{
+  "title": "Inspect interfaces, routes and open sockets",
+  "topics": [
+    "linux-networking",
+    "ports-and-sockets",
+    "network-troubleshooting"
+  ],
+  "difficulty": "beginner",
+  "minutes": 30,
+  "objective": "Describe the network configuration of a Linux machine from the command line: its addresses, default route, neighbours and listening sockets.",
+  "prerequisites": [
+    "A Linux VM or a Linux computer you own.",
+    "You know what a default gateway and a port are."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Linux VM you own",
+    "setup": [
+      "Boot a Linux VM with network access.",
+      "Open a terminal. No special privileges are needed for most steps."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "List all interfaces and their IPv4 and IPv6 addresses.",
+    "Show the routing table and identify the default route.",
+    "Show the neighbour table.",
+    "List listening TCP and UDP sockets and the process that owns each, where your privileges allow it.",
+    "Start a simple local server on a high port, list the sockets again, and find the new one.",
+    "Stop the server and confirm it is gone."
+  ],
+  "observations": [
+    "The default route names the gateway and the interface used to leave the network.",
+    "Loopback and the primary interface each have their own addresses.",
+    "The new listener appears bound to the address you chose."
+  ],
+  "questions": [
+    "What is the difference between a service listening on the loopback address and on all addresses?",
+    "Which listening sockets on your machine do you not recognise, and how would you find out what they are?",
+    "How would this listing help during an incident?"
+  ],
+  "evidence": "Save the four command outputs (remove anything you consider private) and a short paragraph describing the machine's network position.",
+  "safety": "Only inspect and start a local listener on your own VM. Stop the listener when you finish.",
+  "commands": [
+    "ip-addr",
+    "ip-route",
+    "ip-neigh",
+    "ss"
+  ],
+  "references": [
+    {
+      "title": "Linux manual pages (man7.org)",
+      "url": "https://man7.org/linux/man-pages/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b3-computer-networking",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

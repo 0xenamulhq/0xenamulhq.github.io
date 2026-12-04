@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "John the Ripper",
+  "platform": "tool",
+  "category": "C12",
+  "alsoIn": [],
+  "domains": [
+    "b16-identity-and-access-management",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "A password-hash auditing tool. Use only on hashes from systems you own or are authorised to audit.",
+  "tool": "john-the-ripper",
+  "verification": {
+    "status": "unverified"
+  }
+}

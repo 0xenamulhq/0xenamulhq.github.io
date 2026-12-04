@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "CeWL",
+  "platform": "tool",
+  "category": "C12",
+  "alsoIn": [],
+  "domains": [
+    "b16-identity-and-access-management",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Builds wordlists from the text of a website, for authorised password audits.",
+  "verification": {
+    "status": "unverified"
+  }
+}

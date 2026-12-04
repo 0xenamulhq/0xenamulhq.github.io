@@ -1,0 +1,64 @@
+{
+  "title": "Inspect a file: type, metadata and hash",
+  "topics": [
+    "evidence-collection",
+    "chain-of-custody",
+    "hash-functions"
+  ],
+  "difficulty": "beginner",
+  "minutes": 40,
+  "objective": "Identify a file by its content rather than its name, read its metadata, record its hash, and show that a one-bit change alters the hash.",
+  "prerequisites": [
+    "A Linux VM or computer you own.",
+    "Three files of different types that you created or that are free to use, such as an image, a PDF and a text file."
+  ],
+  "environment": {
+    "kind": "own-machine",
+    "name": "Your computer, with files you own",
+    "setup": [
+      "Create a working folder and copy in your sample files.",
+      "Work on copies so the originals are untouched."
+    ]
+  },
+  "authorisation": "This only reads and changes things on your own computer, which you are allowed to do.",
+  "steps": [
+    "Rename one file so its extension is wrong, then identify its real type from its content.",
+    "Read the filesystem metadata: size, owner and the timestamps.",
+    "Read the embedded metadata of the image and the PDF, and note what personal data they hold.",
+    "Compute a SHA-256 hash of each file and write them in a table with the time.",
+    "Change one byte in a copy, hash it again, and compare.",
+    "View the first bytes of a file in hex and match them to its type.",
+    "Write a custody note: who handled the file, when, and what was done."
+  ],
+  "observations": [
+    "The content-based type differs from the misleading name.",
+    "Embedded metadata can include author names, device details or locations.",
+    "A one-byte change produces a completely different hash."
+  ],
+  "questions": [
+    "Why does a forensic process hash evidence before and after handling it?",
+    "Which timestamps can you trust, and which are easy to change?",
+    "What privacy risk does embedded metadata create when you publish a file?"
+  ],
+  "evidence": "The hash table, the metadata findings and your custody note.",
+  "safety": "Use only your own files. Never run or open unknown files from untrusted sources outside an isolated analysis VM.",
+  "commands": [
+    "file",
+    "stat",
+    "strings",
+    "sha256sum",
+    "xxd"
+  ],
+  "tools": [
+    "exiftool"
+  ],
+  "references": [
+    {
+      "title": "NIST Computer Security Resource Center",
+      "url": "https://csrc.nist.gov/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b12-digital-forensics-and-malware-analysis",
+  "lastReviewed": "2026-12-04"
+}

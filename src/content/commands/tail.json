@@ -1,0 +1,72 @@
+{
+  "name": "tail",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Prints the last lines of a file, and can keep following new lines.",
+  "why": "Recent log entries are usually the interesting ones.",
+  "syntax": "tail [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-n N",
+      "meaning": "Print the last N lines (default 10). -n +N starts from line N."
+    },
+    {
+      "flag": "-c N",
+      "meaning": "Print the last N bytes."
+    },
+    {
+      "flag": "-f",
+      "meaning": "Keep the file open and print new lines as they appear."
+    },
+    {
+      "flag": "-F",
+      "meaning": "Like -f but keep retrying if the file is rotated or recreated."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "tail -n 20 /var/log/auth.log",
+      "explain": "Last 20 authentication log lines."
+    },
+    "intermediate": {
+      "cmd": "tail -F app.log | grep -i error",
+      "explain": "Watch a log live and show only error lines."
+    }
+  },
+  "sampleOutput": "Dec  1 10:12:01 lab sshd[512]: Failed password for invalid user test from 10.0.0.9 port 51122 ssh2",
+  "outputExplained": "Each line is one log entry; follow mode prints new ones as they arrive.",
+  "commonErrors": [
+    {
+      "error": "tail: cannot open 'x' for reading: Permission denied",
+      "cause": "No read permission.",
+      "fix": "Use an account allowed to read the log."
+    }
+  ],
+  "securityUses": [
+    "Watch authentication or web logs while testing your own lab.",
+    "Triage failed logins."
+  ],
+  "related": [
+    "head",
+    "grep",
+    "less",
+    "journalctl"
+  ],
+  "exercise": "Start tail -f on a log, generate a failed login in your own VM, and find the new line.",
+  "safety": "Safe.",
+  "check": [
+    "tail"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "tail (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "httpx",
+  "platform": "tool",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Probes lists of hosts for live web servers and basic information.",
+  "verification": {
+    "status": "unverified"
+  }
+}

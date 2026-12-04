@@ -1,0 +1,125 @@
+---
+import Icon from '../Icon.astro';
+import { PROFILE_AXES, AXIS_LABEL } from '../../lib/kms-schema.mjs';
+import { url } from '../../utils/url';
+const { role, domain, related, studyDomains = [], roleTopics = [] } = Astro.props;
+const d = role.data;
+const NEED = { essential: 'essential', useful: 'useful', optional: 'optional' } as const;
+---
+
+<section class="mx-auto max-w-3xl px-5 py-12 sm:px-8">
+  <a href={url(`/admin/career/domain/${domain.id}/`)} class="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300">
+    <Icon name="arrow-left" /> {domain.data.title}
+  </a>
+  <h1 class="mt-6 text-3xl font-semibold tracking-tight text-bright">{d.title}</h1>
+  <p class="mt-3 text-lg text-body">{d.overview}</p>
+
+  {
+    [
+      ['1. What the role does', 'p', d.does],
+      ['2. A typical day', 'ul', d.daily],
+      ['3. Example work', 'ul', d.examples],
+      ['4. Foundations to learn first', 'ul', d.foundations],
+      ['5. Technical skills', 'ul', d.technical],
+    ].map(([title, kind, body]) => (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">{title}</h2>
+        {kind === 'p' ? (
+          <p class="mt-3 text-body">{body}</p>
+        ) : (
+          <ul class="mt-3 space-y-1.5 text-body">
+            {(body as string[]).map((x) => (
+              <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{x}</span></li>
+            ))}
+          </ul>
+        )}
+      </>
+    ))
+  }
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">6. Languages</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {d.languages.map((l) => (
+      <li class="rounded border border-line-hi px-2 py-1 font-mono text-sm text-bright">
+        {l.name} <span class="text-muted">({NEED[l.need]})</span>
+      </li>
+    ))}
+    {d.languages.length === 0 && <li class="text-muted">No particular language is central to this role.</li>}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">7. Environments</h2>
+  <ul class="mt-3 space-y-1.5 text-body">{d.environments.map((x) => <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{x}</span></li>)}</ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">8. Tools to practise with</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {d.tools.map((t) => <li class="rounded border border-line-hi px-2 py-1 font-mono text-sm text-cyan-300">{t}</li>)}
+    {d.tools.length === 0 && <li class="text-muted">Mostly documents and processes rather than tools.</li>}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">9. Portfolio projects</h2>
+  <ul class="mt-3 space-y-1.5 text-body">{d.projects.map((x) => <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{x}</span></li>)}</ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">10. Certifications people commonly use</h2>
+  <p class="mt-2 text-sm text-muted">A list of what is seen in the field. It does not mean any of them is required.</p>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {d.certifications.map((c) => <li class="rounded border border-line-hi px-2 py-1 text-sm text-bright">{c}</li>)}
+    {d.certifications.length === 0 && <li class="text-muted">None listed.</li>}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">11. Progression</h2>
+  <dl class="mt-3 grid gap-3 sm:grid-cols-3">
+    {[['Beginner', d.progression.beginner], ['Intermediate', d.progression.intermediate], ['Advanced', d.progression.advanced]].map(([k, v]) => (
+      <div class="rounded-xl border border-line bg-card p-4"><dt class="font-mono text-xs text-emerald-300">{k}</dt><dd class="mt-1 text-body">{v}</dd></div>
+    ))}
+  </dl>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">12. Fit</h2>
+  <p class="mt-3 text-body"><span class="text-bright">Often suits:</span> {d.suits}</p>
+  <p class="mt-2 text-body"><span class="text-bright">May suit less:</span> {d.lessSuited}</p>
+  <table class="mt-4 w-full max-w-md text-sm">
+    <caption class="sr-only">Skill profile, 0 to 5</caption>
+    <tbody>
+      {PROFILE_AXES.map((a) => (
+        <tr class="border-b border-line">
+          <th scope="row" class="py-1.5 pr-4 text-left font-normal text-muted">{AXIS_LABEL[a]}</th>
+          <td class="py-1.5"><progress class="bar" value={d.profile[a]} max="5" aria-label={`${AXIS_LABEL[a]} ${d.profile[a]} of 5`}></progress></td>
+          <td class="py-1.5 pl-3 font-mono text-bright">{d.profile[a]}/5</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Where to study this</h2>
+  <p class="mt-2 text-sm text-muted">Knowledge domains this career draws on. No role needs every topic in them.</p>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {studyDomains.map((k) => <li><a href={url(`/admin/knowledge/${k.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{k.data.title}</a></li>)}
+  </ul>
+  {
+    roleTopics.length > 0 && (
+      <>
+        <p class="mt-4 text-sm text-muted">Topics specifically tagged for this role:</p>
+        <ul class="mt-2 flex flex-wrap gap-2">
+          {roleTopics.map((t) => <li><a href={url(`/admin/topics/${t.id}/`)} class="inline-block rounded-md border border-cyan-400/30 px-3 py-1.5 text-sm text-cyan-300 hover:border-cyan-400/70">{t.data.title}</a></li>)}
+        </ul>
+      </>
+    )
+  }
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">13. Related roles</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {related.map((r) => (
+      <li>
+        {r.data.status === 'detailed' ? (
+          <a href={url(`/admin/career/role/${r.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{r.data.title}</a>
+        ) : (
+          <span class="inline-block rounded-md border border-line px-3 py-1.5 text-sm text-muted">{r.data.title} (planned)</span>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">14. Trends to watch</h2>
+  <ul class="mt-3 space-y-1.5 text-body">{d.trends.map((x) => <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{x}</span></li>)}</ul>
+
+  <p class="mt-12 border-t border-line pt-4 font-mono text-xs text-muted">Last reviewed {d.lastReviewed}. Descriptions are general guidance written in my own words, not a claim about any employer's requirements.</p>
+</section>

@@ -1,0 +1,82 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Wireless Security Tester",
+  "overview": "Tests Wi-Fi and other wireless networks for weak configuration and unauthorised access paths.",
+  "does": "Surveys wireless networks on site, checks encryption and authentication settings, looks for rogue access points, and recommends stronger configuration.",
+  "daily": [
+    "Survey access points and signal coverage",
+    "Review encryption and authentication settings",
+    "Look for rogue or misconfigured access points",
+    "Test guest and corporate network separation",
+    "Write findings and fixes"
+  ],
+  "examples": [
+    "Found a guest network that could reach internal printers.",
+    "Found a rogue access point plugged into a wall socket."
+  ],
+  "foundations": [
+    "IEEE 802.11 basics",
+    "Networking and segmentation",
+    "Authentication protocols (EAP, RADIUS)",
+    "Legal limits on radio testing"
+  ],
+  "technical": [
+    "Wi-Fi security standards",
+    "Wireless surveying",
+    "Network segmentation review",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "optional"
+    },
+    {
+      "name": "Bash",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Compatible wireless adapter",
+    "A controlled test network"
+  ],
+  "tools": [
+    "Wireshark",
+    "Aircrack-ng",
+    "Kismet"
+  ],
+  "projects": [
+    "Secure your own home Wi-Fi and verify it",
+    "Capture and analyse your own network's handshake in a lab"
+  ],
+  "certifications": [
+    "CWNA",
+    "eJPT"
+  ],
+  "progression": {
+    "beginner": "Learn how Wi-Fi works and test only your own network.",
+    "intermediate": "Run on-site surveys and review enterprise setups.",
+    "advanced": "Design secure wireless architectures and lead tests."
+  },
+  "related": [
+    "network-penetration-tester",
+    "physical-security-tester",
+    "network-security-engineer"
+  ],
+  "trends": [
+    "Wi-Fi 6 and WPA3 adoption changes what weaknesses remain"
+  ],
+  "suits": "People who enjoy hands-on hardware and radio.",
+  "lessSuited": "People who want mainly software work.",
+  "profile": {
+    "programming": 2,
+    "networking": 5,
+    "systems": 3,
+    "research": 2,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

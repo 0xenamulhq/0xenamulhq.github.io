@@ -1,0 +1,85 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "EDR/XDR Specialist",
+  "overview": "Runs and tunes endpoint and extended detection and response tools that watch devices, identities and cloud.",
+  "does": "Deploys agents, tunes policies, investigates detections, builds response actions and reports coverage gaps.",
+  "daily": [
+    "Deploy and monitor agents",
+    "Tune detection and prevention policies",
+    "Investigate detections",
+    "Build response actions",
+    "Report coverage and gaps"
+  ],
+  "examples": [
+    "Found that a group of servers had no agent and fixed the deployment.",
+    "Tuned a policy that blocked a business tool by mistake."
+  ],
+  "foundations": [
+    "Windows and Linux internals",
+    "Endpoint security concepts",
+    "Incident response",
+    "Scripting"
+  ],
+  "technical": [
+    "EDR and XDR platforms",
+    "Endpoint telemetry",
+    "Policy tuning",
+    "Response automation"
+  ],
+  "languages": [
+    {
+      "name": "PowerShell",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Windows, macOS and Linux",
+    "EDR console",
+    "SIEM"
+  ],
+  "tools": [
+    "Wazuh",
+    "MITRE ATT&CK"
+  ],
+  "projects": [
+    "Install an open-source endpoint agent in a lab and review its alerts",
+    "Tune one noisy rule and document the effect"
+  ],
+  "certifications": [
+    "Vendor certifications for the platform used",
+    "SC-200"
+  ],
+  "progression": {
+    "beginner": "Learn endpoint internals and one platform.",
+    "intermediate": "Own policies and response for a fleet.",
+    "advanced": "Design endpoint strategy across identity and cloud."
+  },
+  "related": [
+    "soc-analyst",
+    "incident-responder",
+    "security-operations-engineer"
+  ],
+  "trends": [
+    "XDR links endpoint, identity and cloud signals in one view"
+  ],
+  "suits": "People who like operating security tools at scale.",
+  "lessSuited": "People who prefer offensive work.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 5,
+    "research": 2,
+    "writing": 3,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

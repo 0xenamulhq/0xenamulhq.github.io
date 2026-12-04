@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "traceroute",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows the path packets take to a host by varying the TTL.",
+  "verification": {
+    "status": "unverified"
+  }
+}

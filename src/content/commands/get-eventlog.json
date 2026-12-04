@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Get-EventLog",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Reads classic Windows event logs on Windows PowerShell.",
+  "verification": {
+    "status": "unverified"
+  }
+}

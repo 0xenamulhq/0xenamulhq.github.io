@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gpg",
+  "platform": "linux",
+  "category": "C13",
+  "alsoIn": [],
+  "domains": [
+    "b15-cryptography"
+  ],
+  "what": "GNU Privacy Guard: encrypts, signs and verifies files and manages keys.",
+  "verification": {
+    "status": "unverified"
+  }
+}

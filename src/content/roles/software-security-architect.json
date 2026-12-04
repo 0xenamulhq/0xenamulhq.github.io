@@ -1,0 +1,90 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Software Security Architect",
+  "overview": "Designs the security of large systems so that whole classes of flaws are prevented by structure.",
+  "does": "Chooses patterns, libraries and boundaries for authentication, data protection and isolation, reviews designs, and sets standards other teams follow.",
+  "daily": [
+    "Review system designs and diagrams",
+    "Set security patterns and standards",
+    "Advise teams on trade-offs",
+    "Threat model major changes",
+    "Review incidents for design lessons"
+  ],
+  "examples": [
+    "Introduced a single approved library for authentication across services.",
+    "Redesigned a service boundary so a compromise could not reach billing data."
+  ],
+  "foundations": [
+    "Several years of software engineering",
+    "Distributed systems basics",
+    "Threat modelling",
+    "Cryptography fundamentals"
+  ],
+  "technical": [
+    "Secure architecture patterns",
+    "Identity and access design",
+    "Data protection design",
+    "Cloud and container security basics"
+  ],
+  "languages": [
+    {
+      "name": "Java",
+      "need": "useful"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Whiteboards and diagrams",
+    "Cloud platforms",
+    "Design documents"
+  ],
+  "tools": [
+    "Threat modelling tools",
+    "Diagramming tools"
+  ],
+  "projects": [
+    "Write an architecture review of a small system you built",
+    "Design the authentication flow for a sample app"
+  ],
+  "certifications": [
+    "CISSP",
+    "CSSLP",
+    "SABSA"
+  ],
+  "progression": {
+    "beginner": "Build engineering experience and learn threat modelling.",
+    "intermediate": "Lead reviews for a product area.",
+    "advanced": "Set organisation-wide architecture standards."
+  },
+  "related": [
+    "product-security-engineer",
+    "security-architect",
+    "application-security-engineer"
+  ],
+  "trends": [
+    "Zero trust and secure-by-design are shaping architecture standards"
+  ],
+  "suits": "People who like big-picture design and influencing many teams.",
+  "lessSuited": "People who want hands-on testing every day.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 3,
+    "research": 3,
+    "writing": 5,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

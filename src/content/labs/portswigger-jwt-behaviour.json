@@ -1,0 +1,55 @@
+{
+  "title": "PortSwigger: how JWTs are verified",
+  "topics": [
+    "jwt",
+    "jwt-vulnerabilities"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 90,
+  "objective": "Decode a JSON Web Token, identify what the server trusts in it, and explain how verification mistakes lead to forged claims.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the JWT attacks topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Read the structure of a token in the lab and decode its three parts.",
+    "List which claims decide what the user may do.",
+    "Work through the beginner labs and record what the server failed to verify in each.",
+    "For each, write what a correct verification step does, including algorithm and key handling.",
+    "Check the token for an expiry and discuss what a stolen token could do."
+  ],
+  "observations": [
+    "A signed token is only trustworthy if the signature is checked with the expected algorithm and key.",
+    "The payload is encoded, not encrypted, so anyone holding the token can read it.",
+    "Claims you can edit have no value unless the server fails to verify them."
+  ],
+  "questions": [
+    "Why is a JWT readable but not trustworthy by default?",
+    "Which verification choices must never come from the token itself?",
+    "What is the trade-off of short expiry times?"
+  ],
+  "evidence": "Per lab: the verification mistake, the signal that revealed it and the fix.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: JWT attacks",
+      "url": "https://portswigger.net/web-security/jwt",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

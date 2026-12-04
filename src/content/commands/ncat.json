@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "ncat",
+  "platform": "tool",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b3-computer-networking"
+  ],
+  "what": "Nmap project's netcat implementation with TLS and access control.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Physical Security Tester",
+  "overview": "Tests whether people and buildings protect equipment and data, with written permission.",
+  "does": "Assesses doors, locks, badges, visitor handling and device protection on site, then explains what would let an unauthorised person gain access and how to fix it.",
+  "daily": [
+    "Review the authorisation and legal letter",
+    "Observe entry points and procedures",
+    "Test controls within the agreed limits",
+    "Document findings with photos",
+    "Report fixes to facilities and security teams"
+  ],
+  "examples": [
+    "Showed that tailgating into a data room was easy and recommended turnstiles and training.",
+    "Found that unattended workstations were not locked."
+  ],
+  "foundations": [
+    "Physical access control basics",
+    "Law and authorisation",
+    "Social engineering awareness",
+    "Risk communication"
+  ],
+  "technical": [
+    "Access control systems",
+    "Security policy and procedures",
+    "Reporting"
+  ],
+  "languages": [],
+  "environments": [
+    "On-site work",
+    "Documentation tools"
+  ],
+  "tools": [
+    "Photo and note taking",
+    "Authorisation paperwork"
+  ],
+  "projects": [
+    "Review the physical controls of a place you own and write recommendations"
+  ],
+  "certifications": [
+    "CPP (physical security professional)"
+  ],
+  "progression": {
+    "beginner": "Learn the principles of physical security.",
+    "intermediate": "Assess sites with a team and write reports.",
+    "advanced": "Lead assessments and advise on designs."
+  },
+  "related": [
+    "social-engineering-specialist",
+    "penetration-tester"
+  ],
+  "trends": [
+    "Remote work changes which sites need testing"
+  ],
+  "suits": "People who are calm, observant and comfortable with clear rules.",
+  "lessSuited": "People who prefer purely technical work.",
+  "profile": {
+    "programming": 0,
+    "networking": 1,
+    "systems": 1,
+    "research": 1,
+    "writing": 5,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

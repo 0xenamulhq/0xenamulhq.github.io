@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "iw",
+  "platform": "tool",
+  "category": "C18",
+  "alsoIn": [],
+  "domains": [
+    "b10-network-and-wireless-security"
+  ],
+  "what": "Shows and configures wireless devices on Linux.",
+  "verification": {
+    "status": "unverified"
+  }
+}

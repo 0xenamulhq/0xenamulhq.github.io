@@ -1,0 +1,93 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "API Security Specialist",
+  "overview": "Focuses on the security of application programming interfaces: REST, GraphQL and the systems behind them.",
+  "does": "Maps and tests APIs for broken authorisation, excessive data exposure and abuse, and helps teams design safer APIs.",
+  "daily": [
+    "Inventory the APIs and their owners",
+    "Test object and function-level authorisation",
+    "Test input validation and rate limits",
+    "Review gateway and authentication settings",
+    "Write fixes and design guidance"
+  ],
+  "examples": [
+    "Found that changing an identifier in a request returned another customer's data.",
+    "Found an undocumented endpoint with no authentication."
+  ],
+  "foundations": [
+    "HTTP and REST",
+    "Authentication (tokens, OAuth, JWT)",
+    "Authorisation models",
+    "JSON and data formats"
+  ],
+  "technical": [
+    "API authorisation testing",
+    "GraphQL security",
+    "Rate limiting and abuse",
+    "API gateway security",
+    "API discovery"
+  ],
+  "languages": [
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "API clients and proxies",
+    "Test environments"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Postman",
+    "ffuf",
+    "Browser DevTools"
+  ],
+  "projects": [
+    "Test an intentionally vulnerable API and write findings",
+    "Write an API threat model"
+  ],
+  "certifications": [
+    "BSCP",
+    "OWASP API security training"
+  ],
+  "progression": {
+    "beginner": "Learn REST and authentication, then broken access control.",
+    "intermediate": "Test whole APIs, including GraphQL.",
+    "advanced": "Design API security standards and gateway controls."
+  },
+  "related": [
+    "web-application-penetration-tester",
+    "application-security-engineer",
+    "web-security-specialist"
+  ],
+  "trends": [
+    "APIs carry most application traffic, and attacks on them keep rising",
+    "AI agents calling APIs add new authorisation questions"
+  ],
+  "suits": "People who like logic and authorisation puzzles.",
+  "lessSuited": "People who prefer low-level or hardware work.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 2,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "whoami",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Prints the name of the effective user.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Mobile Application Security Engineer",
+  "overview": "Secures an organisation's own mobile apps through design, testing and developer guidance.",
+  "does": "Reviews how apps store data and talk to servers, builds security into app releases, and handles reports from testers.",
+  "daily": [
+    "Review app designs and releases",
+    "Test storage, network and API use",
+    "Advise developers on platform features",
+    "Triage reports",
+    "Track fixes"
+  ],
+  "examples": [
+    "Moved tokens from plain storage to the platform's secure storage.",
+    "Added certificate checks and tested that they held."
+  ],
+  "foundations": [
+    "Mobile development basics",
+    "HTTP and TLS",
+    "Authentication and APIs",
+    "Secure storage"
+  ],
+  "technical": [
+    "Mobile platform security",
+    "API security",
+    "Static and dynamic app analysis",
+    "Secure release process"
+  ],
+  "languages": [
+    {
+      "name": "Kotlin",
+      "need": "useful"
+    },
+    {
+      "name": "Java",
+      "need": "useful"
+    },
+    {
+      "name": "Swift",
+      "need": "useful"
+    },
+    {
+      "name": "JavaScript",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Android and iOS test devices",
+    "Proxy tools",
+    "CI systems"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Semgrep",
+    "Wireshark"
+  ],
+  "projects": [
+    "Review a sample mobile app for storage and network issues",
+    "Write a secure-release checklist for mobile apps"
+  ],
+  "certifications": [
+    "eMAPT",
+    "CSSLP"
+  ],
+  "progression": {
+    "beginner": "Learn mobile platform security and test the API side.",
+    "intermediate": "Own mobile security for a product.",
+    "advanced": "Set mobile security standards across apps."
+  },
+  "related": [
+    "mobile-application-penetration-tester",
+    "application-security-engineer",
+    "api-security-specialist"
+  ],
+  "trends": [
+    "Passkeys and platform attestation are changing mobile authentication"
+  ],
+  "suits": "People who like both development and testing for phones.",
+  "lessSuited": "People with no interest in mobile platforms.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 3,
+    "writing": 3,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

@@ -1,0 +1,261 @@
+---
+import { url } from '../../utils/url';
+import { MASTERY_LABEL } from '../../lib/kms-learning.mjs';
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8" data-revision data-base={import.meta.env.BASE_URL.replace(/\/$/, '')} data-index={url('/admin/data/search-index.json')} data-quiz={url('/admin/data/quiz.json')} data-quiz-page={url('/admin/revision/quiz/')}>
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Revision</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    What is due, what is weak, and how far you have really got. Everything here comes from your own ratings on topic pages and
+    is stored only in this browser. Back it up below. For the tool revision cards, use the Revision hub.
+  </p>
+  <p id="rev-status" class="mt-3 font-mono text-xs text-muted" aria-live="polite">Loading…</p>
+
+  <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Topics tracked</p><p id="t-tracked" class="mt-1 text-2xl font-semibold text-bright">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Due now</p><p id="t-due" class="mt-1 text-2xl font-semibold text-emerald-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Weak</p><p id="t-weak" class="mt-1 text-2xl font-semibold text-amber-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Favourites</p><p id="t-fav" class="mt-1 text-2xl font-semibold text-cyan-300">0</p></div>
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Quizzes</h2>
+  <p class="mt-1 text-sm text-muted">Questions come from the revision questions on written topic pages. You answer from memory, then grade yourself honestly.</p>
+  <div class="mt-3 flex flex-wrap items-end gap-3">
+    <a id="q-due" href={url('/admin/revision/quiz/') + '?mode=due'} class="rounded-md border border-emerald-400/40 px-3 py-2 font-mono text-sm text-emerald-300 hover:border-emerald-400">Quiz on due topics</a>
+    <a id="q-random" href={url('/admin/revision/quiz/') + '?mode=random&n=5'} class="rounded-md border border-line-hi px-3 py-2 font-mono text-sm text-bright hover:border-emerald-400/60">Random quiz (5)</a>
+    <label class="text-sm text-muted">One topic
+      <select id="q-topic" class="ml-2 max-w-[16rem] rounded border border-line-hi bg-card px-2 py-1.5 text-body"><option value="">Choose…</option></select>
+    </label>
+    <a id="q-topic-go" href="#" aria-disabled="true" class="pointer-events-none rounded-md border border-line px-3 py-2 font-mono text-sm text-muted">Start</a>
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Due now</h2>
+  <ul id="l-due" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+  <p id="e-due" class="mt-3 text-muted">Nothing is due. Rate a topic on its page to start its schedule.</p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Coming up in the next 7 days</h2>
+  <ul id="l-up" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+  <p id="e-up" class="mt-3 text-muted">Nothing scheduled.</p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Weak topics</h2>
+  <p class="mt-1 text-sm text-muted">Marked needs revision, forgotten twice or more, or last rated difficult or forgotten.</p>
+  <ul id="l-weak" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+  <p id="e-weak" class="mt-3 text-muted">No weak topics.</p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Mastery</h2>
+  <p class="mt-1 text-sm text-muted">Topics you have rated, by level. There is deliberately no single overall percentage.</p>
+  <ul id="m-dist" class="mt-3 space-y-2">
+    {MASTERY_LABEL.slice(1).map((l, i) => (
+      <li class="grid grid-cols-[1fr_3rem] items-center gap-3 text-sm sm:grid-cols-[22rem_1fr_3rem]">
+        <span class="text-body sm:order-1">{l}</span>
+        <progress class="bar sm:order-2" data-dist={String(i + 1)} value="0" max="1" aria-label={l}></progress>
+        <span class="font-mono text-bright sm:order-3" data-dist-n={String(i + 1)}>0</span>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Four separate measures for one path</h2>
+  <p class="mt-1 text-sm text-muted">Pick a domain. Exposure, understanding, practical ability and independent mastery are counted separately, so ticking a box never looks like mastery.</p>
+  <label class="mt-3 block text-sm text-muted">Domain
+    <select id="d-domain" class="ml-2 max-w-[20rem] rounded border border-line-hi bg-card px-2 py-1.5 text-body"></select>
+  </label>
+  <table class="mt-3 w-full max-w-xl text-sm">
+    <caption class="sr-only">Measures for the selected domain</caption>
+    <tbody id="d-rows"></tbody>
+  </table>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Practical assessment</h2>
+  <p id="p-summary" class="mt-1 text-sm text-muted">Practical checks come from each written topic's exercises.</p>
+  <ul id="l-prac" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Practical labs</h2>
+  <p id="lab-summary" class="mt-1 text-sm text-muted">Loading…</p>
+  <ul id="l-labs" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+  <p class="mt-2 text-sm"><a class="font-mono text-emerald-300 hover:underline" href={url('/admin/labs/')}>All labs</a></p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Backup</h2>
+  <p class="mt-1 text-sm text-muted">Your ratings, schedule, favourites, notes and lab evidence live only in this browser. Backup and restore, including an encrypted option, are on one page.</p>
+  <p class="mt-2"><a class="font-mono text-sm text-emerald-300 hover:underline" href={url('/admin/storage/')}>Backup and storage</a></p>
+</section>
+
+<script>
+  import { dueTopics, upcomingTopics, weakTopics, dimensions, masteryDistribution, labSummary, nextChallenge } from '../../lib/kms-learning.mjs';
+  import { loadTopics, loadLabs, today } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-revision]');
+  if (root) {
+    const base = root.dataset.base ?? '';
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    let topics: any[] = [];
+    let domains: Record<string, string> = {};
+    let quiz: any[] = [];
+    let labIdx: any[] = [];
+
+    const byId = () => new Map(topics.map((t) => [t.id, t]));
+
+    function fill(listId: string, emptyId: string, ids: string[], note: (id: string) => string) {
+      const list = $(listId);
+      const map = byId();
+      const items = ids.map((id) => map.get(id)).filter(Boolean);
+      list.replaceChildren(
+        ...items.map((t: any) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5';
+          const a = document.createElement('a');
+          a.href = base + t.url;
+          a.textContent = t.title;
+          a.className = 'text-bright hover:text-emerald-300';
+          const s = document.createElement('span');
+          s.className = 'font-mono text-xs text-muted';
+          s.textContent = note(t.id);
+          li.append(a, s);
+          return li;
+        }),
+      );
+      list.hidden = items.length === 0;
+      $(emptyId).hidden = items.length > 0;
+    }
+
+    function render() {
+      const progress = loadTopics();
+      const now = today();
+      const due = dueTopics(progress, now);
+      const weak = weakTopics(progress);
+      $('t-tracked').textContent = String(Object.keys(progress).filter((k) => progress[k].status || progress[k].mastery || progress[k].srs).length);
+      $('t-due').textContent = String(due.length);
+      $('t-weak').textContent = String(weak.length);
+      $('t-fav').textContent = String(Object.values(progress).filter((p) => p.fav).length);
+      fill('l-due', 'e-due', due, (id) => `due ${progress[id].srs!.due}`);
+      fill('l-up', 'e-up', upcomingTopics(progress, now, 7), (id) => `due ${progress[id].srs!.due}`);
+      fill('l-weak', 'e-weak', weak, (id) => {
+        const p = progress[id];
+        return [p.status === 'needs-revision' ? 'needs revision' : '', p.forgot ? `forgotten ${p.forgot}x` : '', p.lastRating ? `last: ${p.lastRating}` : ''].filter(Boolean).join(' · ');
+      });
+
+      const dist = masteryDistribution(progress);
+      const max = Math.max(1, ...dist.slice(1));
+      for (let l = 1; l <= 4; l++) {
+        const bar = root!.querySelector<HTMLProgressElement>(`progress[data-dist="${l}"]`)!;
+        bar.max = max;
+        bar.value = dist[l];
+        root!.querySelector<HTMLElement>(`[data-dist-n="${l}"]`)!.textContent = String(dist[l]);
+      }
+
+      // four measures for the chosen domain
+      const dom = ($('d-domain') as HTMLSelectElement).value;
+      const scope = topics.filter((t) => t.type === 'topic' && t.domain === dom).map((t) => t.id);
+      const d = dimensions(scope, progress);
+      const rows: [string, string, { count: number; pct: number }][] = [
+        ['Exposure', 'started or read', d.exposure],
+        ['Understanding', 'mastery 2 or higher', d.understanding],
+        ['Practical ability', 'mastery 3 or higher', d.practical],
+        ['Independent mastery', 'mastery 4', d.independent],
+      ];
+      $('d-rows').replaceChildren(
+        ...rows.map(([name, rule, v]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b border-line';
+          const th = document.createElement('th');
+          th.scope = 'row';
+          th.className = 'py-2 pr-3 text-left font-normal text-body';
+          th.textContent = `${name} (${rule})`;
+          const td = document.createElement('td');
+          td.className = 'py-2 pr-3';
+          const bar = document.createElement('progress');
+          bar.className = 'bar';
+          bar.max = Math.max(d.total, 1);
+          bar.value = v.count;
+          bar.setAttribute('aria-label', name);
+          td.append(bar);
+          const n = document.createElement('td');
+          n.className = 'py-2 font-mono text-bright';
+          n.textContent = `${v.count} of ${d.total}`;
+          tr.append(th, td, n);
+          return tr;
+        }),
+      );
+
+      // labs
+      const ls = loadLabs();
+      const lsum = labSummary(labIdx.map((l) => l.id), ls);
+      $('lab-summary').textContent = `${lsum.completed} of ${lsum.total} labs completed, ${lsum.unguided} of them without the steps, ${lsum.started - lsum.completed} in progress or needing a retry.`;
+      const nc = nextChallenge(labIdx.map((l) => l.id), ls);
+      const labOpen = labIdx.filter((l) => ls[l.id]?.status === 'needs-retry' || l.id === nc);
+      const ll = $('l-labs');
+      ll.replaceChildren(
+        ...labOpen.map((l) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5';
+          const a = document.createElement('a');
+          a.href = base + l.url + (l.id === nc ? '?challenge=1' : '');
+          a.textContent = l.title;
+          a.className = 'text-bright hover:text-emerald-300';
+          const sp = document.createElement('span');
+          sp.className = 'font-mono text-xs text-muted';
+          sp.textContent = ls[l.id]?.status === 'needs-retry' ? 'needs a retry' : 'repeat without the steps';
+          li.append(a, sp);
+          return li;
+        }),
+      );
+      ll.hidden = labOpen.length === 0;
+
+      // practical assessment
+      const rowsP = quiz
+        .filter((q) => q.practical.length)
+        .map((q) => ({ q, done: (progress[q.id]?.prac ?? []).filter((i: number) => i < q.practical.length).length }));
+      const totalDone = rowsP.reduce((n, r) => n + r.done, 0);
+      const total = rowsP.reduce((n, r) => n + r.q.practical.length, 0);
+      $('p-summary').textContent = `${totalDone} of ${total} practical checks done across ${rowsP.length} written topics.`;
+      const open = rowsP.filter((r) => r.done < r.q.practical.length);
+      const list = $('l-prac');
+      list.replaceChildren(
+        ...open.map((r) => {
+          const t = byId().get(r.q.id);
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5';
+          const a = document.createElement('a');
+          a.href = base + (t?.url ?? '');
+          a.textContent = r.q.title;
+          a.className = 'text-bright hover:text-emerald-300';
+          const s = document.createElement('span');
+          s.className = 'font-mono text-xs text-muted';
+          s.textContent = `${r.done} of ${r.q.practical.length} done`;
+          li.append(a, s);
+          return li;
+        }),
+      );
+      list.hidden = open.length === 0;
+    }
+
+    Promise.all([fetch($('rev-status').parentElement!.dataset.index!).then((r) => r.json()), fetch(root.dataset.quiz!).then((r) => r.json())])
+      .then(([idx, qz]) => {
+        topics = idx.index.filter((e: any) => e.type === 'topic');
+        domains = idx.domains;
+        labIdx = idx.index.filter((e: any) => e.type === 'lab');
+        quiz = qz.topics;
+        const dsel = $('d-domain') as HTMLSelectElement;
+        const kdoms = [...new Set(topics.map((t) => t.domain))].sort() as string[];
+        for (const id of kdoms) dsel.append(new Option(domains[id] ?? id, id));
+        const web = kdoms.find((k) => k.startsWith('b5-'));
+        if (web) dsel.value = web;
+        dsel.addEventListener('change', render);
+
+        const tsel = $('q-topic') as HTMLSelectElement;
+        for (const q of quiz.filter((x) => x.questions.length)) tsel.append(new Option(q.title, q.id));
+        const go = $('q-topic-go') as HTMLAnchorElement;
+        tsel.addEventListener('change', () => {
+          const on = !!tsel.value;
+          go.href = on ? `${root.dataset.quizPage}?mode=topic&topic=${encodeURIComponent(tsel.value)}` : '#';
+          go.setAttribute('aria-disabled', String(!on));
+          go.className = on
+            ? 'rounded-md border border-emerald-400/40 px-3 py-2 font-mono text-sm text-emerald-300 hover:border-emerald-400'
+            : 'pointer-events-none rounded-md border border-line px-3 py-2 font-mono text-sm text-muted';
+        });
+        $('rev-status').textContent = `${topics.length} topics indexed; ${quiz.filter((q) => q.questions.length).length} have revision questions.`;
+        render();
+      })
+      .catch(() => {
+        $('rev-status').textContent = 'The data could not be loaded. Rebuild the site and reload.';
+      });
+  }
+</script>

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "kubectl exec",
+  "platform": "kubectl",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Runs a command inside a container of a pod.",
+  "verification": {
+    "status": "unverified"
+  }
+}

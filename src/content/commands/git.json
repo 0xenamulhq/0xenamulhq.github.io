@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "git",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Distributed version control.",
+  "verification": {
+    "status": "unverified"
+  }
+}

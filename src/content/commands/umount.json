@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "umount",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Unmounts a filesystem.",
+  "verification": {
+    "status": "unverified"
+  }
+}

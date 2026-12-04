@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "dirb",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "An older web content scanner using wordlists.",
+  "verification": {
+    "status": "unverified"
+  }
+}

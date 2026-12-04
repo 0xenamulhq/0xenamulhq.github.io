@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "systeminfo",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Shows operating system and hardware configuration and installed hotfixes.",
+  "verification": {
+    "status": "unverified"
+  }
+}

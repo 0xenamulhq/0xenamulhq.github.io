@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "lsmod",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Lists loaded kernel modules.",
+  "verification": {
+    "status": "unverified"
+  }
+}

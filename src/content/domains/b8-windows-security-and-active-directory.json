@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B8",
+  "title": "Windows Security and Active Directory",
+  "summary": "Windows internals and enterprise identity, which dominate corporate networks.",
+  "order": 8,
+  "focus": null
+}

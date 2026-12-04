@@ -1,0 +1,120 @@
+{
+  "name": "Aircrack-ng",
+  "category": "Network, Traffic & Exploitation",
+  "aliases": ["Aircrack-ng suite"],
+  "tagline": "A suite of tools for assessing Wi-Fi network security, covering packet capture, deauthentication, and cracking WEP and WPA/WPA2 keys, used only against your own lab access point or an explicitly authorized wireless assessment.",
+  "levels": {
+    "basic": {
+      "goal": "Put a wireless adapter into monitor mode and capture traffic from your own access point.",
+      "concepts": [
+        "Monitor mode lets an adapter capture all wireless frames nearby, not just traffic addressed to it",
+        "A WPA/WPA2 handshake is a four-way exchange that must be captured to attempt an offline crack",
+        "Not every wireless adapter chipset supports monitor mode and packet injection"
+      ],
+      "commands": [
+        {"cmd": "airmon-ng start <interface>", "note": "Put the wireless adapter into monitor mode, usually creating a new interface like wlan0mon."},
+        {"cmd": "airodump-ng <interface>", "note": "List nearby access points and connected clients with their channels and signal strength."},
+        {"cmd": "airodump-ng -c <channel> --bssid <ap-mac> -w capture <interface>", "note": "Capture traffic for one specific access point you own, saving it to files prefixed with capture."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Capture a WPA handshake from your own lab access point and prepare it for cracking.",
+      "concepts": [
+        "A deauthentication frame can force a client to reconnect, which produces a fresh handshake to capture",
+        "The capture file must contain a full four-way handshake or cracking cannot succeed",
+        "A wordlist is required for dictionary based cracking against WPA/WPA2"
+      ],
+      "commands": [
+        {"cmd": "aireplay-ng --deauth 5 -a <ap-mac> -c <client-mac> <interface>", "note": "Send deauthentication frames to a client on your own lab network to force a reconnect and capture the handshake."},
+        {"cmd": "aircrack-ng capture-01.cap", "note": "Inspect a capture file and confirm whether a handshake was recorded."},
+        {"cmd": "aircrack-ng -w /usr/share/wordlists/rockyou.txt -b <ap-mac> capture-01.cap", "note": "Attempt a dictionary attack against the captured handshake for the given access point."}
+      ]
+    },
+    "advanced": {
+      "goal": "Speed up cracking and work with multiple captures or converted formats.",
+      "concepts": [
+        "Precomputing pairwise master keys for a fixed SSID can speed up repeated tests against the same network name",
+        "GPU-based crackers are far faster than CPU-based aircrack-ng for large wordlists",
+        "Capture files can be filtered or merged to isolate the relevant handshake"
+      ],
+      "commands": [
+        {"cmd": "airodump-ng-oui-update && airodump-ng --manufacturer <interface>", "note": "Update and show manufacturer information for detected devices, useful for identifying your own lab hardware."},
+        {"cmd": "hcxpcapngtool -o hash.hc22000 capture-01.cap", "note": "Convert a capture into hashcat format for GPU-accelerated cracking of your own handshake."},
+        {"cmd": "hashcat -m 22000 hash.hc22000 /usr/share/wordlists/rockyou.txt", "note": "Run a much faster GPU-based dictionary attack on the converted handshake."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand the cryptography involved and the practical limits of these attacks.",
+      "concepts": [
+        "WPA/WPA2-PSK security reduces to the strength of the passphrase, since the handshake only lets you verify a guess offline",
+        "WPA3 and SAE are designed to resist offline dictionary attacks because handshake capture alone is no longer enough",
+        "PMKID-based attacks can sometimes recover a handshake-equivalent hash without needing a connected client or deauthentication"
+      ],
+      "commands": [
+        {"cmd": "hcxdumptool -i <interface> -o pmkid.pcapng --enable_status=1", "note": "Attempt to capture a PMKID from a lab access point without needing to deauthenticate a client."},
+        {"cmd": "aircrack-ng -w /usr/share/wordlists/rockyou.txt -e <ssid> capture-01.cap", "note": "Crack by network name across multiple captures that include the same SSID, for your own lab network only."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Audit your own home lab access point for a weak passphrase",
+      "context": "You set up a WPA2 access point in your own home lab specifically to practice wireless auditing. You have full ownership and authorization over this device.",
+      "approach": [
+        "Put your adapter into monitor mode and identify your access point's channel and BSSID",
+        "Start a targeted capture on that channel and BSSID",
+        "Deauthenticate your own connected test client to force a handshake",
+        "Confirm the handshake was captured",
+        "Run a dictionary attack with a known wordlist to test passphrase strength"
+      ],
+      "outcome": "You confirm whether the configured passphrase withstands a common wordlist and recommend a stronger one if it does not."
+    },
+    {
+      "title": "Authorized wireless assessment for a client engagement",
+      "context": "A signed statement of work authorizes you to test the Wi-Fi networks at a client's office during a defined window. The scope explicitly names the SSIDs you may test.",
+      "approach": [
+        "Confirm the in-scope SSIDs and BSSIDs before starting any capture",
+        "Survey the area and capture traffic only for in-scope access points",
+        "Capture a handshake, minimizing deauthentication frames to reduce disruption",
+        "Attempt cracking offline with an approved wordlist",
+        "Report the passphrase strength and recommend WPA3 or stronger controls if weak"
+      ],
+      "outcome": "You produce a scoped finding on passphrase strength without disrupting out-of-scope networks."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Capture, convert and accelerate cracking",
+      "steps": [
+        {"tool": "Aircrack-ng", "cmd": "airodump-ng -c <channel> --bssid <ap-mac> -w capture <interface>", "why": "Captures raw wireless frames including the handshake for your own access point."},
+        {"tool": "Aircrack-ng", "cmd": "hcxpcapngtool -o hash.hc22000 capture-01.cap", "why": "Converts the capture into a format a GPU cracker can use."},
+        {"tool": "Hashcat", "cmd": "hashcat -m 22000 hash.hc22000 /usr/share/wordlists/rockyou.txt", "why": "Cracks the converted hash far faster than the CPU-based tool alone."}
+      ]
+    },
+    {
+      "title": "Discover the network, then assess it",
+      "steps": [
+        {"tool": "Aircrack-ng", "cmd": "airodump-ng <interface>", "why": "Surveys nearby access points to confirm your own lab SSID, channel and BSSID."},
+        {"tool": "Aircrack-ng", "cmd": "airodump-ng -c <channel> --bssid <ap-mac> -w capture <interface>", "why": "Captures focused traffic for the confirmed in-scope access point."},
+        {"tool": "Aircrack-ng", "cmd": "aircrack-ng -w /usr/share/wordlists/rockyou.txt -b <ap-mac> capture-01.cap", "why": "Tests the captured handshake against a wordlist to assess passphrase strength."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Wifite", "useWhen": "You want an automated wrapper that drives the aircrack-ng suite through common attack sequences."},
+    {"name": "hcxdumptool and hashcat", "useWhen": "You want PMKID-based capture and GPU-accelerated cracking instead of CPU-bound dictionary attacks."},
+    {"name": "Kismet", "useWhen": "You need passive, longer-term wireless monitoring and device tracking rather than a single targeted capture."},
+    {"name": "Wireshark", "useWhen": "You need deep protocol analysis of already-captured wireless frames beyond handshake extraction."}
+  ],
+  "pitfalls": [
+    "Attacking any access point or client you do not own and are not explicitly authorized to test is illegal in most jurisdictions, so scope must be confirmed in writing before any capture or deauthentication.",
+    "Sending deauthentication frames disrupts real users on the network, so avoid them outside your own isolated lab or a scope that explicitly permits disruption.",
+    "A weak wordlist or an unsupported adapter chipset will make a technically sound attack fail, so verify monitor mode and injection support before relying on results."
+  ],
+  "interviewQs": [
+    {"q": "What does a WPA2 four-way handshake actually give an attacker?", "a": "It gives enough information to test a candidate passphrase offline against the captured exchange. It does not reveal the passphrase directly, so success still depends on dictionary or brute-force guessing."},
+    {"q": "Why is PMKID-based capture notable compared to the traditional handshake attack?", "a": "It can sometimes recover a crackable hash directly from the access point without needing a connected client or sending deauthentication frames. This makes the attack quieter and does not require an active user session."},
+    {"q": "Why does WPA3 resist the attacks that work against WPA2-PSK?", "a": "WPA3 uses Simultaneous Authentication of Equals, which prevents an attacker from testing passphrase guesses purely offline against a captured exchange. Each guess instead requires live interaction with the access point."},
+    {"q": "Why is deauthentication considered a disruptive technique in an assessment?", "a": "It forcibly disconnects real clients from the network, which can interrupt legitimate business activity. For that reason it should be used sparingly and only when the scope explicitly allows it."}
+  ]
+}

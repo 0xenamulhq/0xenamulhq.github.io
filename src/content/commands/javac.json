@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "javac",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "The Java compiler.",
+  "verification": {
+    "status": "unverified"
+  }
+}

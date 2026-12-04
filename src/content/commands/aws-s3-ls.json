@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "aws s3 ls",
+  "platform": "aws",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists S3 buckets or objects.",
+  "verification": {
+    "status": "unverified"
+  }
+}

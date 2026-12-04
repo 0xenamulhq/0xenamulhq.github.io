@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "aws ec2 describe-instances",
+  "platform": "aws",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists EC2 instances and their details.",
+  "verification": {
+    "status": "unverified"
+  }
+}

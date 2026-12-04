@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "visudo",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Edits the sudoers file with syntax checking.",
+  "verification": {
+    "status": "unverified"
+  }
+}

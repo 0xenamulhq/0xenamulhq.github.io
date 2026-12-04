@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "readelf",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Displays information about ELF binary files.",
+  "verification": {
+    "status": "unverified"
+  }
+}

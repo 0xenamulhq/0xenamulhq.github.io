@@ -1,0 +1,54 @@
+{
+  "title": "Audit SUID and SGID files on your own VM",
+  "topics": [
+    "suid-sgid-and-sticky-bit"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 40,
+  "objective": "List the files with set-user-ID or set-group-ID bits on a Linux VM, explain why each is there, and decide which would worry you on a real system.",
+  "prerequisites": [
+    "A Linux VM you own.",
+    "You understand file modes."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Linux VM you own",
+    "setup": [
+      "Open a terminal. Searching the whole filesystem may take a minute."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "Search the filesystem for regular files with the set-user-ID bit and save the list.",
+    "Do the same for the set-group-ID bit.",
+    "For five entries, read the file details and identify the owner and the package that provides it.",
+    "Group the entries into expected system tools and anything unusual.",
+    "Create a test file in your home directory, set the bit on it, and compare how it is listed. Remove it afterwards."
+  ],
+  "observations": [
+    "Most entries are standard tools that need elevated rights to do one job, such as changing a password.",
+    "Files in a user-writable location with the bit set would be a finding.",
+    "Each entry shows an s in place of an x in the mode."
+  ],
+  "questions": [
+    "Why does passwd need the bit while ls does not?",
+    "What makes a set-user-ID file dangerous if a user can change what it runs?",
+    "How would you keep a record of the expected list and detect drift?"
+  ],
+  "evidence": "Save the list with your classification of five entries, and one paragraph on how you would monitor this list over time.",
+  "safety": "This is a read-only audit on your own VM. Do not modify system binaries.",
+  "commands": [
+    "find",
+    "stat"
+  ],
+  "references": [
+    {
+      "title": "credentials(7), Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/credentials.7.html",
+      "kind": "official"
+    }
+  ],
+  "domain": "b2-linux-fundamentals",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

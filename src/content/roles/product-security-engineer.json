@@ -1,0 +1,90 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Product Security Engineer",
+  "overview": "Owns the security of one product or product line from design to release and incident response.",
+  "does": "Works with product and engineering teams on threat models, security requirements, testing and the handling of reported vulnerabilities.",
+  "daily": [
+    "Join design discussions and flag risks",
+    "Define security requirements",
+    "Coordinate testing before release",
+    "Handle reports from users and researchers",
+    "Track fixes and metrics"
+  ],
+  "examples": [
+    "Led the security review before a payments feature launched.",
+    "Coordinated a coordinated disclosure with an outside researcher."
+  ],
+  "foundations": [
+    "Software engineering basics",
+    "Threat modelling",
+    "Authentication and data protection",
+    "Communication with product teams"
+  ],
+  "technical": [
+    "Secure design review",
+    "Vulnerability management",
+    "Incident handling",
+    "Security testing"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "JavaScript",
+      "need": "useful"
+    },
+    {
+      "name": "Java",
+      "need": "optional"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Issue trackers",
+    "CI systems"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Semgrep",
+    "Dependency scanners"
+  ],
+  "projects": [
+    "Write a threat model for a small web app",
+    "Create a security checklist for a feature launch"
+  ],
+  "certifications": [
+    "CSSLP",
+    "CISSP (later in a career)"
+  ],
+  "progression": {
+    "beginner": "Learn product development and basic threat modelling.",
+    "intermediate": "Own security for a feature area.",
+    "advanced": "Own a product's security programme and advise leadership."
+  },
+  "related": [
+    "application-security-engineer",
+    "software-security-architect",
+    "devsecops-engineer"
+  ],
+  "trends": [
+    "Regulation is pushing software makers to show security by design"
+  ],
+  "suits": "People who like owning an outcome and working with many teams.",
+  "lessSuited": "People who want to stay purely technical.",
+  "profile": {
+    "programming": 3,
+    "networking": 2,
+    "systems": 2,
+    "research": 2,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

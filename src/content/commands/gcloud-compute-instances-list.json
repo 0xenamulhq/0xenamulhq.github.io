@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gcloud compute instances list",
+  "platform": "gcp",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists Compute Engine virtual machines.",
+  "verification": {
+    "status": "unverified"
+  }
+}

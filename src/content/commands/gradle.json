@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gradle",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Gradle, a build automation tool for Java and other languages.",
+  "verification": {
+    "status": "unverified"
+  }
+}

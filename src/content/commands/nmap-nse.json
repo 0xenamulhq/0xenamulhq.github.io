@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "nmap NSE",
+  "platform": "tool",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b3-computer-networking"
+  ],
+  "what": "The Nmap Scripting Engine: scripts run by Nmap with --script for discovery and checks.",
+  "verification": {
+    "status": "unverified"
+  }
+}

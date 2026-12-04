@@ -1,0 +1,91 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Reverse Engineer",
+  "overview": "Analyses compiled software to understand what it does when source code is not available.",
+  "does": "Opens programs in disassemblers and debuggers, recovers their logic, documents behaviour and formats, and supports security analysis, malware work or compatibility.",
+  "daily": [
+    "Triage a sample and its file format",
+    "Disassemble and annotate functions",
+    "Debug to confirm behaviour",
+    "Document findings",
+    "Share notes and scripts"
+  ],
+  "examples": [
+    "Documented an undocumented file format so a tool could read it safely.",
+    "Explained what an unknown program did for an investigation team."
+  ],
+  "foundations": [
+    "Computer architecture and assembly",
+    "C and operating system concepts",
+    "Debugging",
+    "File formats"
+  ],
+  "technical": [
+    "Static analysis",
+    "Dynamic analysis",
+    "Disassembly and decompilation",
+    "Scripting analysis tools"
+  ],
+  "languages": [
+    {
+      "name": "C",
+      "need": "essential"
+    },
+    {
+      "name": "Assembly",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "C++",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Linux and Windows",
+    "Isolated analysis VMs",
+    "Debuggers"
+  ],
+  "tools": [
+    "Ghidra",
+    "IDA",
+    "x64dbg",
+    "GDB",
+    "Binwalk"
+  ],
+  "projects": [
+    "Solve beginner crackme challenges and write each solution up",
+    "Analyse a small program and document its structure"
+  ],
+  "certifications": [
+    "GREM (for malware focus)"
+  ],
+  "progression": {
+    "beginner": "Learn assembly and use a disassembler on small programs.",
+    "intermediate": "Analyse real programs and write scripts for repetitive work.",
+    "advanced": "Handle protected or large programs and teach others."
+  },
+  "related": [
+    "malware-analyst",
+    "binary-security-researcher",
+    "vulnerability-researcher"
+  ],
+  "trends": [
+    "Decompilers are improving, and AI assistance is entering analysis workflows"
+  ],
+  "suits": "People who enjoy puzzles and understanding how things are built.",
+  "lessSuited": "People who prefer to build rather than take apart.",
+  "profile": {
+    "programming": 5,
+    "networking": 2,
+    "systems": 5,
+    "research": 5,
+    "writing": 3,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

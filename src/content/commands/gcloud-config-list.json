@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gcloud config list",
+  "platform": "gcp",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Shows the active gcloud configuration.",
+  "verification": {
+    "status": "unverified"
+  }
+}

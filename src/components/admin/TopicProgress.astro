@@ -1,0 +1,116 @@
+---
+import { STATUS, STATUS_LABEL, MASTERY_LABEL } from '../../lib/kms-learning.mjs';
+import { listUnder } from '../../lib/kms-body';
+const { topic } = Astro.props as any;
+const practical = listUnder(topic.body ?? '', 'Practical exercises').slice(0, 19);
+---
+
+<section class="mt-8 rounded-xl border border-line bg-card p-5" data-progress data-practical-count={practical.length} aria-labelledby="progress-h">
+  <h2 id="progress-h" class="text-lg font-semibold text-bright">My progress</h2>
+  <p class="mt-1 text-sm text-muted">
+    Saved only in this browser. Status says where you are; mastery says what you can do. Reading a page does not make you
+    a master of it, so rate yourself by what you can do without the page.
+  </p>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm text-muted">Status
+      <select data-status class="mt-1 w-full rounded border border-line-hi bg-page px-2 py-1.5 text-body">
+        {STATUS.map((s) => <option value={s}>{STATUS_LABEL[s]}</option>)}
+      </select>
+    </label>
+    <label class="block text-sm text-muted">Mastery
+      <select data-mastery class="mt-1 w-full rounded border border-line-hi bg-page px-2 py-1.5 text-body">
+        {MASTERY_LABEL.map((l, i) => <option value={String(i)}>{l}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="mt-5">
+    <p class="text-sm text-bright">Spaced revision</p>
+    <p class="mt-1 font-mono text-xs text-muted" data-review-info aria-live="polite">Not scheduled yet.</p>
+    <p class="mt-2 text-sm text-muted">After you try to recall the topic without notes, say how it went. Reviews repeat after 1, 3, 7, 14 and 30 days.</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <button type="button" data-rate="easy" class="rounded-md border border-emerald-400/40 px-3 py-1.5 font-mono text-sm text-emerald-300 hover:border-emerald-400">Easy: next step</button>
+      <button type="button" data-rate="difficult" class="rounded-md border border-amber-400/40 px-3 py-1.5 font-mono text-sm text-amber-300 hover:border-amber-400">Difficult: one step back</button>
+      <button type="button" data-rate="forgotten" class="rounded-md border border-rose-400/40 px-3 py-1.5 font-mono text-sm text-rose-300 hover:border-rose-400">Forgotten: restart at 1 day</button>
+    </div>
+  </div>
+
+  <div class="mt-5">
+    <p class="text-sm text-bright">Practical check</p>
+    {
+      practical.length > 0 ? (
+        <>
+          <ul class="mt-2 space-y-2">
+            {practical.map((item, i) => (
+              <li class="flex gap-3 text-body">
+                <input type="checkbox" data-prac={String(i)} id={`prac-${i}`} class="mt-1.5 h-4 w-4 shrink-0 accent-emerald-400" />
+                <label for={`prac-${i}`}>{item}</label>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-2 font-mono text-xs text-muted" data-prac-hint aria-live="polite"></p>
+        </>
+      ) : (
+        <p class="mt-1 text-sm text-muted">No practical checklist for this topic yet. Use the notes box below to record what you tried.</p>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { getTopic, updateTopic, rateTopic, setPractical, today, type Rating } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-progress]');
+  const page = document.querySelector<HTMLElement>('[data-topic-page]');
+  if (root && page) {
+    const id = page.dataset.topic ?? '';
+    const status = root.querySelector<HTMLSelectElement>('[data-status]')!;
+    const mastery = root.querySelector<HTMLSelectElement>('[data-mastery]')!;
+    const info = root.querySelector<HTMLElement>('[data-review-info]')!;
+    const total = Number(root.dataset.practicalCount ?? 0);
+    const hint = root.querySelector<HTMLElement>('[data-prac-hint]');
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-prac]'));
+
+    function paint() {
+      const t = getTopic(id);
+      status.value = t.status ?? 'not-started';
+      mastery.value = String(t.mastery ?? 0);
+      if (t.srs) {
+        const due = t.srs.due <= today() ? 'due now' : `due ${t.srs.due}`;
+        info.textContent = `Last reviewed ${t.srs.last}. Next review: ${due}. Step ${t.srs.step + 1} of 5.${t.forgot ? ` Forgotten ${t.forgot} time${t.forgot === 1 ? '' : 's'}.` : ''}`;
+      } else {
+        info.textContent = 'Not scheduled yet. Rate your first recall to start the schedule.';
+      }
+      const done = new Set(t.prac ?? []);
+      boxes.forEach((b) => (b.checked = done.has(Number(b.dataset.prac))));
+      if (hint) {
+        const n = boxes.filter((b) => b.checked).length;
+        hint.textContent =
+          n === total && total > 0
+            ? (t.mastery ?? 0) < 3
+              ? 'All practical checks done. If you can do them again without the page, Level 3 is fair.'
+              : 'All practical checks done.'
+            : `${n} of ${total} done`;
+      }
+    }
+
+    status.addEventListener('change', () => {
+      updateTopic(id, { status: status.value === 'not-started' ? undefined : status.value });
+      paint();
+    });
+    mastery.addEventListener('change', () => {
+      const m = Number(mastery.value);
+      updateTopic(id, { mastery: m === 0 ? undefined : m });
+      paint();
+    });
+    root.querySelectorAll<HTMLButtonElement>('button[data-rate]').forEach((b) =>
+      b.addEventListener('click', () => {
+        rateTopic(id, b.dataset.rate as Rating);
+        paint();
+      }),
+    );
+    boxes.forEach((b) => b.addEventListener('change', () => { setPractical(id, Number(b.dataset.prac), b.checked); paint(); }));
+    paint();
+  }
+</script>

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "cmp",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Compares two files byte by byte.",
+  "verification": {
+    "status": "unverified"
+  }
+}

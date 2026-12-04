@@ -1,0 +1,89 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Web Security Specialist",
+  "overview": "Specialises in the security of websites and browsers: client-side and server-side flaws and their defences.",
+  "does": "Tests and hardens web applications, advises on browser security controls like cookies and content security policies, and keeps teams current on new attack techniques.",
+  "daily": [
+    "Review applications for web flaws",
+    "Advise on cookies, headers and policies",
+    "Track new attack techniques",
+    "Write guidance for developers",
+    "Verify fixes"
+  ],
+  "examples": [
+    "Found a cross-site scripting flaw that bypassed a weak content security policy.",
+    "Hardened cookie settings across a platform."
+  ],
+  "foundations": [
+    "HTTP, HTML, CSS, JavaScript",
+    "Browser security model",
+    "Authentication and sessions",
+    "TLS"
+  ],
+  "technical": [
+    "Cross-site scripting and request forgery",
+    "Content security policy and headers",
+    "Same-origin policy and CORS",
+    "Client-side security"
+  ],
+  "languages": [
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "PHP",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Burp Suite",
+    "Browser developer tools"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Browser DevTools",
+    "OWASP ZAP"
+  ],
+  "projects": [
+    "Write a secure-headers guide and test a site against it",
+    "Solve client-side labs and document the root cause"
+  ],
+  "certifications": [
+    "BSCP"
+  ],
+  "progression": {
+    "beginner": "Learn browsers, HTTP and the main web flaws.",
+    "intermediate": "Test applications and advise on defences.",
+    "advanced": "Research browser-level behaviour and set web standards for an organisation."
+  },
+  "related": [
+    "web-application-penetration-tester",
+    "application-security-engineer",
+    "api-security-specialist"
+  ],
+  "trends": [
+    "Browser features like trusted types and stricter cookies change client-side defences"
+  ],
+  "suits": "People who enjoy browsers and JavaScript detail.",
+  "lessSuited": "People who do not like front-end technology.",
+  "profile": {
+    "programming": 4,
+    "networking": 2,
+    "systems": 1,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

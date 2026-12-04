@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "xxd",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Makes a hex dump of a file or converts a hex dump back.",
+  "verification": {
+    "status": "unverified"
+  }
+}

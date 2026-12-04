@@ -1,0 +1,59 @@
+{
+  "title": "Read login activity in the system journal",
+  "topics": [
+    "logs-and-journald"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 40,
+  "objective": "Find successful and failed logins in the system logs of a Linux VM and reconstruct a short timeline.",
+  "prerequisites": [
+    "A Linux VM with SSH installed, or any VM that records logins.",
+    "Basic use of grep and pipes."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Linux VM you own",
+    "setup": [
+      "Make sure the log service is running.",
+      "Make sure you can log in to the VM locally or from your host."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "Log in successfully once and log out.",
+    "Make two deliberate failed login attempts with a wrong password on your own VM account.",
+    "Open the system journal and filter by the login service for the last hour.",
+    "List recent logins and failed logins with the dedicated listing commands.",
+    "Build a timeline with the time, user, source and outcome of each event.",
+    "Count failed attempts per source address in a longer period with a pipeline of text tools."
+  ],
+  "observations": [
+    "Each attempt produces entries with a time, a user name and a source.",
+    "Failed attempts record a reason such as a wrong password.",
+    "The login listing and the journal agree about when you logged in."
+  ],
+  "questions": [
+    "What would repeated failures from one address followed by a success look like in this data?",
+    "Which fields could an attacker forge, and which can they not?",
+    "Where else would you look to confirm what a user did after logging in?"
+  ],
+  "evidence": "Save the timeline table and the counting pipeline you used, with a sentence on what you concluded.",
+  "safety": "Generate failed logins only against your own VM. Do not test passwords against any other system.",
+  "commands": [
+    "journalctl",
+    "last",
+    "grep",
+    "sort",
+    "uniq"
+  ],
+  "references": [
+    {
+      "title": "Linux manual pages (man7.org)",
+      "url": "https://man7.org/linux/man-pages/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b2-linux-fundamentals",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

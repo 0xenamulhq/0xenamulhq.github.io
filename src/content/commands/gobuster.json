@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "gobuster",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Brute-forces directories, files and DNS names from wordlists.",
+  "tool": "gobuster",
+  "verification": {
+    "status": "unverified"
+  }
+}

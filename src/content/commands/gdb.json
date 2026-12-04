@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gdb",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "The GNU debugger for stepping through and inspecting programs.",
+  "verification": {
+    "status": "unverified"
+  }
+}

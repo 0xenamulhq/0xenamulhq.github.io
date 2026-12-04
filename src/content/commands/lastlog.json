@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "lastlog",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Shows the most recent login of each account.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "http-basics",
+    "domain": "web-security",
+    "subject": "HTTP",
+    "title": "HTTP requests and responses",
+    "difficulty": "beginner",
+    "importance": "core",
+    "tier": "full",
+    "prerequisites": [],
+    "subtopics": [
+      {
+        "id": "http-methods",
+        "title": "Methods"
+      },
+      {
+        "id": "http-headers",
+        "title": "Headers"
+      }
+    ],
+    "commands": [
+      "curl"
+    ],
+    "tools": [
+      "burp-suite"
+    ],
+    "labs": [],
+    "roles": [
+      "web-app-pentester"
+    ],
+    "related": [
+      "sql-injection"
+    ],
+    "references": [
+      {
+        "title": "HTTP semantics",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+        "kind": "official"
+      }
+    ],
+    "lastReviewed": "2026-12-03"
+  },
+  {
+    "id": "sql-injection",
+    "domain": "web-security",
+    "subject": "Injection",
+    "title": "SQL injection",
+    "difficulty": "intermediate",
+    "importance": "core",
+    "tier": "full",
+    "prerequisites": [
+      "http-basics"
+    ],
+    "subtopics": [],
+    "commands": [],
+    "tools": [
+      "sqlmap"
+    ],
+    "labs": [
+      "sqli-union-lab"
+    ],
+    "roles": [
+      "web-app-pentester"
+    ],
+    "related": [
+      "http-basics"
+    ],
+    "references": [
+      {
+        "title": "SQL injection",
+        "url": "https://portswigger.net/web-security/sql-injection",
+        "kind": "tutorial"
+      }
+    ],
+    "lastReviewed": "2026-12-03"
+  }
+]

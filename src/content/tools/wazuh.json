@@ -1,0 +1,170 @@
+{
+  "name": "Wazuh",
+  "category": "SOC & Detection",
+  "aliases": [
+    "wazuh"
+  ],
+  "tagline": "Open-source host-based detection platform with agents, rules, file integrity monitoring and a dashboard.",
+  "levels": {
+    "basic": {
+      "goal": "Understand the parts and see alerts.",
+      "concepts": [
+        "A Wazuh agent on each host sends events to the manager.",
+        "The manager decodes and matches events against rules.",
+        "The indexer stores alerts and the dashboard shows them."
+      ],
+      "commands": [
+        {
+          "cmd": "sudo systemctl status wazuh-manager",
+          "note": "Check that the manager is running on the server."
+        },
+        {
+          "cmd": "sudo tail -f /var/ossec/logs/alerts/alerts.json",
+          "note": "Watch alerts arrive as JSON."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Read rules and use built-in monitoring.",
+      "concepts": [
+        "Rules have an ID and a level from 0 to 15. Higher is more serious.",
+        "File integrity monitoring (syscheck) reports changes in chosen paths.",
+        "Security configuration assessment checks a host against a benchmark."
+      ],
+      "commands": [
+        {
+          "cmd": "sudo grep -r \"<rule id=\\\"5716\\\"\" /var/ossec/ruleset/rules/",
+          "note": "Find the rule for failed SSH logins."
+        },
+        {
+          "cmd": "sudo /var/ossec/bin/agent_control -l",
+          "note": "List connected agents."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Write and test a custom rule.",
+      "concepts": [
+        "Custom rules live in local_rules.xml so updates do not overwrite them.",
+        "wazuh-logtest shows how a log line is decoded and which rule fires.",
+        "Use an if_sid to build on an existing rule and a frequency setting to count repeats."
+      ],
+      "commands": [
+        {
+          "cmd": "sudo /var/ossec/bin/wazuh-logtest",
+          "note": "Paste a sample log line and see the decoder and rule that match."
+        },
+        {
+          "cmd": "sudoedit /var/ossec/etc/rules/local_rules.xml",
+          "note": "Add your rule with an ID of 100000 or higher."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Tune and map detections.",
+      "concepts": [
+        "Map rules to MITRE ATT&CK techniques so reports show coverage.",
+        "Lower noisy rules or write exceptions instead of turning detection off.",
+        "Use agent groups to apply different settings to different kinds of host."
+      ],
+      "commands": [
+        {
+          "cmd": "sudo /var/ossec/bin/wazuh-control restart",
+          "note": "Apply rule or configuration changes."
+        },
+        {
+          "cmd": "sudo /var/ossec/bin/wazuh-analysisd -t",
+          "note": "Test the configuration before restarting."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Detect failed SSH logins",
+      "context": "A lab Linux host is exposed to guessing attempts.",
+      "approach": [
+        "Install an agent and confirm it connects.",
+        "Generate failed logins from another lab machine.",
+        "Find the rule that fires and read its level.",
+        "Add a custom rule that raises the level after repeated failures."
+      ],
+      "outcome": "You see the alerts in the dashboard and can explain the rule that fired."
+    },
+    {
+      "title": "Watch a sensitive folder",
+      "context": "You need to know when a config directory changes.",
+      "approach": [
+        "Add the path to syscheck in the agent configuration.",
+        "Change a file in a lab.",
+        "Read the integrity alert and its before and after details."
+      ],
+      "outcome": "You show how change monitoring works and what a useful alert contains."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Build a detection",
+      "steps": [
+        {
+          "tool": "Wazuh",
+          "cmd": "sudo /var/ossec/bin/wazuh-logtest",
+          "why": "Test a sample log line from the target system."
+        },
+        {
+          "tool": "Wazuh",
+          "cmd": "sudoedit /var/ossec/etc/rules/local_rules.xml",
+          "why": "Write the rule with a frequency and a MITRE tag."
+        },
+        {
+          "tool": "Wazuh",
+          "cmd": "sudo /var/ossec/bin/wazuh-control restart",
+          "why": "Load the rule."
+        },
+        {
+          "tool": "Dashboard",
+          "cmd": "Review the alert and tune",
+          "why": "Check that it fires on bad events and not on normal ones."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Splunk",
+      "useWhen": "You want a commercial SIEM with a rich query language."
+    },
+    {
+      "name": "Elastic Security",
+      "useWhen": "You already use the Elastic stack."
+    },
+    {
+      "name": "OSSEC",
+      "useWhen": "You want the older project Wazuh started from."
+    }
+  ],
+  "pitfalls": [
+    "Editing the default rules; changes are lost on update. Use local_rules.xml.",
+    "A custom rule ID that clashes with another rule.",
+    "Not testing with logtest before a restart.",
+    "Leaving agents unmonitored; a disconnected agent hides attacks."
+  ],
+  "interviewQs": [
+    {
+      "q": "What are the main Wazuh components?",
+      "a": "Agents, a manager, an indexer and a dashboard."
+    },
+    {
+      "q": "What is file integrity monitoring?",
+      "a": "Checking chosen files and folders for changes and alerting on them."
+    },
+    {
+      "q": "Where do you write custom rules?",
+      "a": "In /var/ossec/etc/rules/local_rules.xml, with IDs of 100000 and above."
+    },
+    {
+      "q": "Why map alerts to MITRE ATT&CK?",
+      "a": "It labels detections with a common language of techniques and shows which behaviours you cover."
+    }
+  ]
+}

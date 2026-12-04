@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "touch",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Creates an empty file or updates a file's timestamps.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "groups",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Prints the groups a user belongs to.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B6",
+  "title": "API Security",
+  "summary": "Securing and testing REST, GraphQL and SOAP interfaces. Your current focus.",
+  "order": 6,
+  "focus": "current"
+}

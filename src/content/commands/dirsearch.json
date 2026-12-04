@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "dirsearch",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Web path discovery tool.",
+  "verification": {
+    "status": "unverified"
+  }
+}

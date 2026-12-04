@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "tee",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Copies standard input to a file and to standard output.",
+  "verification": {
+    "status": "unverified"
+  }
+}

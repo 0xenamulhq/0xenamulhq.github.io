@@ -1,0 +1,204 @@
+{
+  "name": "Burp Suite",
+  "category": "Web App & Recon",
+  "aliases": [
+    "Burp Suite (Community & Pro)"
+  ],
+  "tagline": "Burp Suite is an intercepting HTTP proxy and web testing toolkit used to inspect, modify, replay and attack web traffic.",
+  "levels": {
+    "basic": {
+      "goal": "Route a browser through Burp and understand the core tabs.",
+      "concepts": [
+        "Proxy intercepts requests between browser and server so you can read and edit them",
+        "Repeater resends one request again and again with manual changes",
+        "Scope limits Burp to in-scope hosts so you do not touch or log out-of-scope traffic"
+      ],
+      "commands": [
+        {
+          "cmd": "burpsuite",
+          "note": "Start Burp on Kali; the default proxy listener is 127.0.0.1:8080."
+        },
+        {
+          "cmd": "curl -x http://127.0.0.1:8080 http://burp/cert -o cacert.der",
+          "note": "Download the Burp CA certificate through the proxy so HTTPS can be intercepted."
+        },
+        {
+          "cmd": "curl -x http://127.0.0.1:8080 -k https://<target>/ -I",
+          "note": "Send a test request through Burp and confirm it appears in Proxy history."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Use the main tools in a normal testing session.",
+      "concepts": [
+        "Intruder automates payload substitution into marked positions",
+        "Target site map and Proxy history show everything the app exposed while you browsed",
+        "Match and replace rules and session handling rules adjust traffic automatically"
+      ],
+      "commands": [
+        {
+          "cmd": "openssl x509 -inform DER -in cacert.der -out burp-ca.pem",
+          "note": "Convert the CA to PEM so command line tools and system trust stores can use it."
+        },
+        {
+          "cmd": "curl -x http://127.0.0.1:8080 --cacert burp-ca.pem -H 'Cookie: session=<token>' https://<target>/api/me",
+          "note": "Replay a command line request through Burp with the CA trusted, so it lands in history."
+        },
+        {
+          "cmd": "burpsuite --project-file=/home/kali/engagement1.burp",
+          "note": "Open or create a named project file so work is saved per engagement (Pro feature for saved projects)."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Work faster and more accurately on large apps.",
+      "concepts": [
+        "Save a request from Proxy to a file and feed it to other tools such as sqlmap",
+        "Extensions from the BApp Store add scanners, decoders and workflow helpers",
+        "Collaborator detects out-of-band interactions such as blind SSRF or blind XXE"
+      ],
+      "commands": [
+        {
+          "cmd": "sqlmap -r /home/kali/request.txt --batch --proxy=http://127.0.0.1:8080",
+          "note": "Replay a saved Burp request in sqlmap and send sqlmap traffic back through Burp for review."
+        },
+        {
+          "cmd": "ffuf -u https://<target>/FUZZ -w /usr/share/wordlists/dirb/common.txt -replay-proxy http://127.0.0.1:8080 -mc 200",
+          "note": "Fuzz with ffuf but replay only the matches into Burp history."
+        },
+        {
+          "cmd": "java -Xmx4g -jar burpsuite_community.jar",
+          "note": "Start Burp with a larger heap when large projects run out of memory."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Understand limits, automate startup and extend Burp.",
+      "concepts": [
+        "Extensions use the Montoya API in Java, or the legacy Extender API with Jython for Python",
+        "Burp only sees what the browser sends, so client-side rendering and WebSocket logic need separate attention",
+        "Scanner results are leads that need manual confirmation, as detection logic produces false positives and gaps"
+      ],
+      "commands": [
+        {
+          "cmd": "java -Xmx4g -jar burpsuite_pro.jar --project-file=/home/kali/engagement1.burp --config-file=/home/kali/burp-config.json",
+          "note": "Start Burp with a fixed project and saved configuration for a repeatable setup."
+        },
+        {
+          "cmd": "java -jar burpsuite_pro.jar --disable-extensions",
+          "note": "Start Burp without extensions to rule them out when debugging crashes or odd behavior."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Testing an IDOR in an authorized lab app",
+      "context": "A TryHackMe style lab exposes /api/orders?id=1001 for logged in users. You must check whether one user can read another user's orders.",
+      "approach": [
+        "Add the lab host to Target scope",
+        "Log in as user A and browse so history fills",
+        "Send the orders request to Repeater",
+        "Change the id value and compare responses",
+        "Log in as user B and replay with A's id",
+        "Record the request pair as evidence"
+      ],
+      "outcome": "Confirmed that changing the id returns another user's data, with request and response saved for the report."
+    },
+    {
+      "title": "Mapping a new in-scope application",
+      "context": "A client has authorized testing of a web app and gave you a test account. You need to learn its pages, parameters and roles before choosing attacks.",
+      "approach": [
+        "Set scope and enable the option to drop out-of-scope traffic",
+        "Browse every feature with the proxy on",
+        "Review the site map for hidden paths and parameters",
+        "Search history for tokens, API keys and comments",
+        "Send interesting requests to Repeater and Intruder"
+      ],
+      "outcome": "A site map and a list of candidate injection points ready for manual testing."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Burp capture to sqlmap",
+      "steps": [
+        {
+          "tool": "Burp Suite",
+          "cmd": "burpsuite",
+          "why": "Capture the login or search request while browsing and save it as request.txt."
+        },
+        {
+          "tool": "sqlmap",
+          "cmd": "sqlmap -r /home/kali/request.txt --batch --level 3 --proxy=http://127.0.0.1:8080",
+          "why": "Test the saved request and show attempts in Burp history."
+        },
+        {
+          "tool": "sqlmap",
+          "cmd": "sqlmap -r /home/kali/request.txt --batch --dbs",
+          "why": "List databases once an injectable parameter is confirmed."
+        }
+      ]
+    },
+    {
+      "title": "Recon list to Burp history",
+      "steps": [
+        {
+          "tool": "Subfinder",
+          "cmd": "subfinder -d example.com -silent -o subs.txt",
+          "why": "Collect subdomains of the in-scope domain."
+        },
+        {
+          "tool": "httpx",
+          "cmd": "httpx -l subs.txt -silent -http-proxy http://127.0.0.1:8080",
+          "why": "Probe live hosts and push each request into Burp so the site map fills."
+        },
+        {
+          "tool": "Burp Suite",
+          "cmd": "burpsuite",
+          "why": "Review the site map, then pick hosts for manual testing."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "OWASP ZAP",
+      "useWhen": "you need a free, scriptable proxy with built in automation and an API."
+    },
+    {
+      "name": "Caido",
+      "useWhen": "you want a lighter proxy with a modern interface and a free tier."
+    },
+    {
+      "name": "mitmproxy",
+      "useWhen": "you need scripted traffic modification in Python or a command line proxy."
+    },
+    {
+      "name": "Fiddler",
+      "useWhen": "you are on Windows and need to debug desktop client HTTP traffic."
+    }
+  ],
+  "pitfalls": [
+    "Forgetting to install the Burp CA in the browser, which causes HTTPS errors and missed traffic.",
+    "Testing without checking scope and written authorization first, so you send traffic to hosts you are not allowed to touch.",
+    "Trusting Scanner or Intruder output without confirming findings manually in Repeater."
+  ],
+  "interviewQs": [
+    {
+      "q": "What is the difference between Repeater and Intruder?",
+      "a": "Repeater sends one request at a time so you can edit and study each response by hand. Intruder sends many requests by substituting payloads into chosen positions. Use Repeater to understand a bug and Intruder to test many values."
+    },
+    {
+      "q": "How does Burp intercept HTTPS traffic?",
+      "a": "The browser is set to use Burp as a proxy and trusts the Burp CA. Burp creates a certificate for each host signed by that CA, decrypts the traffic, then opens its own TLS connection to the real server. Without the CA the browser shows certificate errors."
+    },
+    {
+      "q": "What is Burp Collaborator used for?",
+      "a": "It gives you a unique domain that records DNS and HTTP interactions. It helps detect blind issues such as blind SSRF, blind XXE and blind command injection, where the response shows nothing. You put the domain in a payload and check for incoming interactions."
+    },
+    {
+      "q": "Why can a scanner miss bugs that a manual tester finds?",
+      "a": "Scanners follow generic patterns and cannot understand business logic such as who should see which order. Access control, workflow and multi step flaws usually need human reasoning. Manual testing also handles odd authentication and custom encodings."
+    }
+  ]
+}

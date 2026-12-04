@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ip route",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows and manages the routing table.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "basename",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Strips the directory part from a path and leaves the file name.",
+  "verification": {
+    "status": "unverified"
+  }
+}

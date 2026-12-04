@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "pkill",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Sends a signal to processes matched by name or other attributes.",
+  "verification": {
+    "status": "unverified"
+  }
+}

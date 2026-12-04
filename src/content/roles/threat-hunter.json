@@ -1,0 +1,89 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Threat Hunter",
+  "overview": "Searches through data for attackers that automated alerts missed.",
+  "does": "Forms hypotheses from threat reports and attacker behaviour, searches logs and endpoints for signs, and turns confirmed findings into detections.",
+  "daily": [
+    "Pick a hypothesis from threat intelligence",
+    "Search logs and endpoint data",
+    "Investigate anomalies",
+    "Document findings and negatives",
+    "Create detections from hunts"
+  ],
+  "examples": [
+    "Hunted for unusual scheduled tasks and found an unmanaged admin tool.",
+    "Recorded a hunt that found nothing, which still proved coverage."
+  ],
+  "foundations": [
+    "Operating system internals",
+    "Attacker techniques",
+    "Log analysis",
+    "Hypothesis-driven investigation"
+  ],
+  "technical": [
+    "Hunting methods",
+    "Endpoint and network telemetry",
+    "MITRE ATT&CK",
+    "Data analysis"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "SIEM and EDR",
+    "Jupyter-style analysis",
+    "Windows and Linux"
+  ],
+  "tools": [
+    "Splunk",
+    "Wazuh",
+    "Wireshark",
+    "MITRE ATT&CK"
+  ],
+  "projects": [
+    "Run a hunt in a detection lab and document the hypothesis, queries and result",
+    "Turn one hunt into a detection"
+  ],
+  "certifications": [
+    "GCFA",
+    "GCTD",
+    "BTL2"
+  ],
+  "progression": {
+    "beginner": "Learn analysis and log data first.",
+    "intermediate": "Run hunts from reports with senior review.",
+    "advanced": "Lead the hunting programme and train analysts."
+  },
+  "related": [
+    "soc-analyst",
+    "detection-engineer",
+    "incident-responder",
+    "threat-intelligence-analyst"
+  ],
+  "trends": [
+    "Hunting is moving toward data science and automation"
+  ],
+  "suits": "People who are curious and comfortable with ambiguity.",
+  "lessSuited": "People who need clear, finished tasks.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 4,
+    "research": 4,
+    "writing": 3,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

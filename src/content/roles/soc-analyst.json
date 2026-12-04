@@ -1,0 +1,92 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "SOC Analyst",
+  "overview": "Watches security alerts, decides which are real, and escalates or contains incidents. Usually the entry role in defence.",
+  "does": "Reviews alerts from monitoring tools, investigates them using logs and context, closes false alarms, escalates real incidents with clear notes, and follows playbooks.",
+  "daily": [
+    "Review the alert queue and prioritise",
+    "Investigate alerts using logs and threat data",
+    "Document findings and close or escalate",
+    "Follow response playbooks",
+    "Hand over to the next shift"
+  ],
+  "examples": [
+    "Identified a burst of failed logins followed by a success and escalated a compromised account.",
+    "Closed a flood of alerts as a known scanner and suggested a tuning change."
+  ],
+  "foundations": [
+    "Networking (TCP/IP, DNS, HTTP)",
+    "Windows and Linux logging",
+    "Common attack stages",
+    "Clear incident notes"
+  ],
+  "technical": [
+    "Alert triage",
+    "SIEM searching",
+    "MITRE ATT&CK",
+    "Basic incident response",
+    "Phishing analysis"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "optional"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "SIEM and EDR consoles",
+    "Ticketing systems",
+    "Windows and Linux"
+  ],
+  "tools": [
+    "Splunk",
+    "Wazuh",
+    "Wireshark",
+    "MITRE ATT&CK"
+  ],
+  "projects": [
+    "Triage practice alerts in a lab SIEM and write a short incident note for each",
+    "Complete a SOC-focused learning path"
+  ],
+  "certifications": [
+    "CompTIA Security+",
+    "CySA+",
+    "BTL1",
+    "TryHackMe SOC Level 1",
+    "SC-200"
+  ],
+  "progression": {
+    "beginner": "Learn logs, networking and triage in labs.",
+    "intermediate": "Handle shift work independently and tune detections.",
+    "advanced": "Move to threat hunting, detection engineering or incident response."
+  },
+  "related": [
+    "security-analyst",
+    "incident-responder",
+    "detection-engineer",
+    "threat-hunter"
+  ],
+  "trends": [
+    "Automation and AI assistants are taking routine triage, so judgement matters more"
+  ],
+  "suits": "People who like variety, teamwork and calm decision making under pressure.",
+  "lessSuited": "People who dislike shift work or interruptions.",
+  "profile": {
+    "programming": 2,
+    "networking": 4,
+    "systems": 3,
+    "research": 2,
+    "writing": 4,
+    "pressure": 4
+  },
+  "lastReviewed": "2026-12-03"
+}

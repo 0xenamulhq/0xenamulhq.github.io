@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B5",
+  "title": "Web Technologies and Web Security",
+  "summary": "How the web works and how web applications are attacked and defended. Your current focus.",
+  "order": 5,
+  "focus": "current"
+}

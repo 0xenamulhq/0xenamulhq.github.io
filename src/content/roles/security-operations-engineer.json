@@ -1,0 +1,91 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Security Operations Engineer",
+  "overview": "Builds and runs the systems the SOC depends on: log pipelines, automation and integrations.",
+  "does": "Keeps monitoring tools healthy, connects log sources, builds automation for repetitive work, and measures how well operations perform.",
+  "daily": [
+    "Onboard and check log sources",
+    "Maintain tools and integrations",
+    "Automate repetitive analyst tasks",
+    "Monitor system health",
+    "Report operational metrics"
+  ],
+  "examples": [
+    "Automated enrichment of alerts so analysts saved minutes per case.",
+    "Fixed a silent log source that had stopped sending data."
+  ],
+  "foundations": [
+    "Linux and networking",
+    "Scripting",
+    "Log formats",
+    "APIs"
+  ],
+  "technical": [
+    "SIEM and SOAR platforms",
+    "Automation",
+    "Log pipelines",
+    "Monitoring and reliability"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Bash",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "SIEM",
+    "Cloud platforms",
+    "Git"
+  ],
+  "tools": [
+    "Splunk",
+    "Wazuh",
+    "Docker"
+  ],
+  "projects": [
+    "Build an automation that enriches an alert with threat data",
+    "Set up a log pipeline for a lab"
+  ],
+  "certifications": [
+    "SC-200",
+    "Splunk certifications"
+  ],
+  "progression": {
+    "beginner": "Learn Linux, scripting and a SIEM.",
+    "intermediate": "Own pipelines and automation.",
+    "advanced": "Design the whole security operations platform."
+  },
+  "related": [
+    "siem-engineer",
+    "soc-analyst",
+    "detection-engineer"
+  ],
+  "trends": [
+    "Automation and security data lakes are replacing single-tool SIEMs"
+  ],
+  "suits": "People who like engineering for defenders.",
+  "lessSuited": "People who want investigation more than building.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 4,
+    "research": 2,
+    "writing": 3,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

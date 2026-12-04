@@ -1,0 +1,133 @@
+{
+  "name": "Binwalk",
+  "category": "Forensics & Binary Analysis",
+  "aliases": [],
+  "tagline": "Scans a file for embedded files and known signatures, and can extract what it finds.",
+  "levels": {
+    "basic": {
+      "goal": "Scan a file and see what is hidden inside it.",
+      "concepts": [
+        "Firmware images and CTF files often contain several files joined together.",
+        "Binwalk matches magic-byte signatures at every offset in the file.",
+        "Each result shows an offset in decimal and in hex, plus a short description."
+      ],
+      "commands": [
+        { "cmd": "file <file>", "note": "Identify the outer file type first, so you know what the scan results should look like." },
+        { "cmd": "binwalk <file>", "note": "Signature scan: lists every embedded file type with its offset." },
+        { "cmd": "binwalk -e <file>", "note": "Scan and extract known types into a folder named _<file>.extracted." }
+      ]
+    },
+    "intermediate": {
+      "goal": "Extract recursively and decide which results are real.",
+      "concepts": [
+        "Entropy shows compressed or encrypted regions that signatures cannot name.",
+        "Signature matches can be false positives, especially short magic bytes inside compressed data.",
+        "Recursive extraction follows archives inside archives."
+      ],
+      "commands": [
+        { "cmd": "binwalk -E <file>", "note": "Entropy analysis: high flat entropy suggests compression or encryption." },
+        { "cmd": "binwalk -e -M <file>", "note": "Extract recursively, so an archive inside an extracted archive is unpacked too." },
+        { "cmd": "strings -n 8 <file> | less", "note": "Look at readable strings around the offsets Binwalk reported." }
+      ]
+    },
+    "advanced": {
+      "goal": "Carve exactly the bytes you need instead of trusting auto-extract.",
+      "concepts": [
+        "Carving by offset with dd is more reliable than automatic extraction.",
+        "Filtering by signature name cuts noise on large images.",
+        "Extraction runs external utilities, so analyse unknown files inside an isolated VM."
+      ],
+      "commands": [
+        { "cmd": "dd if=<file> of=carved.bin bs=1 skip=<offset> count=<length>", "note": "Cut a region out by decimal offset and length taken from the Binwalk output." },
+        { "cmd": "binwalk -y squashfs <file>", "note": "Show only results whose description matches squashfs." },
+        { "cmd": "unsquashfs -d fs carved.squashfs", "note": "Unpack a carved SquashFS image into a folder you can browse." }
+      ]
+    },
+    "expert": {
+      "goal": "Know where the scan misleads you and automate the boring parts.",
+      "concepts": [
+        "A modified or stripped header hides a file from signature scanning, so entropy and structure still matter.",
+        "Automatic extraction depends on helper tools being installed; a missing helper can quietly produce nothing.",
+        "Wrapping scan and extract in a script makes results repeatable across many images."
+      ],
+      "commands": [
+        { "cmd": "binwalk -e -M -d 3 <file>", "note": "Recursive extraction limited to three levels, to avoid extraction bombs and endless nesting." },
+        { "cmd": "find _<file>.extracted -type f -exec file {} +", "note": "Classify everything that was extracted in one pass." }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Hidden archive in a CTF image",
+      "context": "A forensics challenge gives you a picture that is larger than it should be. You are allowed to analyse it because it is part of the competition.",
+      "approach": [
+        "Run file and note the reported image type.",
+        "Run binwalk on the file and look for results after the image data ends.",
+        "Carve the extra region with dd using the reported offset.",
+        "Run file on the carved bytes to confirm the type.",
+        "Open the archive and read the next clue."
+      ],
+      "outcome": "You recover the hidden archive and can explain which offset it started at."
+    },
+    {
+      "title": "Reading the filesystem of your own router firmware",
+      "context": "You downloaded the published firmware image for a router you own, to study how its web interface is built. You do this in a VM with no network access to the device.",
+      "approach": [
+        "Run binwalk -E to see which regions are compressed.",
+        "Extract with binwalk -e and list the extracted folder.",
+        "Find the root filesystem directory.",
+        "Review startup scripts and configuration files for insecure defaults.",
+        "Note findings for a report to the vendor."
+      ],
+      "outcome": "You can describe the device's startup flow and any insecure defaults you found."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Identify, scan, carve, verify",
+      "steps": [
+        { "tool": "file", "cmd": "file <file>", "why": "Confirms what the outer file claims to be." },
+        { "tool": "Binwalk", "cmd": "binwalk <file>", "why": "Finds embedded signatures and gives offsets." },
+        { "tool": "dd", "cmd": "dd if=<file> of=carved.bin bs=1 skip=<offset> count=<length>", "why": "Cuts the embedded region out cleanly." },
+        { "tool": "file", "cmd": "file carved.bin", "why": "Verifies that the carved bytes are what Binwalk said they were." }
+      ]
+    },
+    {
+      "title": "Firmware to configuration review",
+      "steps": [
+        { "tool": "Binwalk", "cmd": "binwalk -e <firmware.bin>", "why": "Unpacks the image and any nested filesystem." },
+        { "tool": "unsquashfs", "cmd": "unsquashfs -d fs <extracted.squashfs>", "why": "Gives a browsable root filesystem if auto-extract did not." },
+        { "tool": "grep", "cmd": "grep -ril \"password\" fs/etc", "why": "Finds configuration files that mention credentials, for review." }
+      ]
+    }
+  ],
+  "alternatives": [
+    { "name": "Foremost", "useWhen": "You want header and footer based carving of common file types from raw data." },
+    { "name": "Scalpel", "useWhen": "You need configurable carving rules for a specific format." },
+    { "name": "7z or unzip", "useWhen": "You already know the container is a standard archive and just need to open it." },
+    { "name": "Ghidra", "useWhen": "The embedded item is code and you need to read what it does." }
+  ],
+  "pitfalls": [
+    "Short magic bytes produce false positives inside compressed data, so confirm every result before relying on it.",
+    "Extraction runs external helper tools on untrusted input, so use an isolated VM for unknown files.",
+    "Only analyse files you are allowed to analyse: your own devices, public firmware, or competition files."
+  ],
+  "interviewQs": [
+    {
+      "q": "How does Binwalk find embedded files?",
+      "a": "It scans the whole file for known magic-byte signatures and reports each match with its offset. It can then extract matches using helper utilities."
+    },
+    {
+      "q": "What does high entropy in a region tell you?",
+      "a": "It suggests the data is compressed or encrypted, because both remove predictable patterns. Entropy cannot tell you which one it is."
+    },
+    {
+      "q": "Why carve with dd instead of relying on auto-extract?",
+      "a": "Auto-extract depends on signatures and helper tools that may be wrong or missing. Carving by offset gives you the exact bytes and is repeatable."
+    },
+    {
+      "q": "What is a safe way to handle unknown firmware?",
+      "a": "Work in an isolated VM without network access, treat extraction as running untrusted input, and keep the original file read-only."
+    }
+  ]
+}

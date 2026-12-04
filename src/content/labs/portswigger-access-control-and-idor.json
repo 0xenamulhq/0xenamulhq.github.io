@@ -1,0 +1,55 @@
+{
+  "title": "PortSwigger: access control and IDOR",
+  "topics": [
+    "idor",
+    "broken-access-control"
+  ],
+  "difficulty": "beginner",
+  "minutes": 90,
+  "objective": "Test whether the server enforces who may see or change an object, not just whether the user is logged in.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the access control topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Create or use two lab accounts so you have two identities.",
+    "Using the first account, record the requests that read and change that account's data and note any identifiers.",
+    "Replay the same requests with the second account's session and observe whether the server checks ownership.",
+    "Complete the beginner labs on vertical and horizontal access control.",
+    "For each issue write where the check must live on the server and why hiding a link is not enough."
+  ],
+  "observations": [
+    "The server returns data for an identifier the caller does not own when ownership is not checked.",
+    "Hidden interface elements are not access control.",
+    "Role checks must run on every request, not only on page load."
+  ],
+  "questions": [
+    "What is the difference between horizontal and vertical privilege escalation?",
+    "Why do random identifiers not fix broken access control?",
+    "How would you write an automated test that catches this class of bug?"
+  ],
+  "evidence": "A table of request, identity used, expected result and actual result for each test.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: access control",
+      "url": "https://portswigger.net/web-security/access-control",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

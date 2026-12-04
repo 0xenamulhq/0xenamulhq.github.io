@@ -1,0 +1,68 @@
+{
+  "name": "ipconfig",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Shows and manages Windows network configuration.",
+  "why": "Windows counterpart of ip addr; also clears the DNS cache.",
+  "syntax": "ipconfig [/all] [/release] [/renew] [/flushdns] [/displaydns]",
+  "flags": [
+    {
+      "flag": "/all",
+      "meaning": "Show full configuration including DNS servers, MAC and DHCP details."
+    },
+    {
+      "flag": "/release",
+      "meaning": "Release the DHCP lease of adapters."
+    },
+    {
+      "flag": "/renew",
+      "meaning": "Renew the DHCP lease."
+    },
+    {
+      "flag": "/flushdns",
+      "meaning": "Clear the DNS resolver cache."
+    },
+    {
+      "flag": "/displaydns",
+      "meaning": "Show the DNS resolver cache."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ipconfig",
+      "explain": "Show addresses of each adapter."
+    },
+    "intermediate": {
+      "cmd": "ipconfig /all",
+      "explain": "Full details including DNS servers and MAC address."
+    }
+  },
+  "sampleOutput": "Ethernet adapter Ethernet0:\n   IPv4 Address. . . . . : 192.168.56.20\n   Default Gateway . . . : 192.168.56.1",
+  "outputExplained": "The default gateway is where traffic to other networks goes.",
+  "commonErrors": [
+    {
+      "error": "The requested operation requires elevation",
+      "cause": "/release or /renew needs administrator rights.",
+      "fix": "Open an elevated prompt."
+    }
+  ],
+  "securityUses": [
+    "Confirm network placement; inspect the DNS cache during investigations."
+  ],
+  "related": [
+    "ping-cmd",
+    "nslookup",
+    "netstat"
+  ],
+  "exercise": "Compare ipconfig /all before and after /flushdns.",
+  "safety": "/release will drop your connection. Use a console or VM.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

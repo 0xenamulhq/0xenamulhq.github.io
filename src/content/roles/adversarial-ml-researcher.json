@@ -1,0 +1,70 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "Adversarial ML Researcher",
+  "overview": "Studies how small, deliberate changes to inputs can make models behave wrongly, and how to resist this.",
+  "does": "Designs and evaluates adversarial inputs and defences for models in vision, language and other areas.",
+  "daily": [
+    "Review research on adversarial robustness",
+    "Build experiments",
+    "Measure robustness",
+    "Compare defences",
+    "Write results"
+  ],
+  "examples": [
+    "Showed a classifier failing on small input changes and measured the defence's cost."
+  ],
+  "foundations": [
+    "Linear algebra and statistics",
+    "Machine learning",
+    "Experimental method",
+    "Security basics"
+  ],
+  "technical": [
+    "Robustness evaluation",
+    "Model behaviour analysis",
+    "Defence trade-offs"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    }
+  ],
+  "environments": [
+    "ML frameworks",
+    "GPU or cloud notebooks"
+  ],
+  "tools": [
+    "Python ML libraries"
+  ],
+  "projects": [
+    "Reproduce a robustness experiment and document limits of the defence"
+  ],
+  "certifications": [
+    "Academic routes"
+  ],
+  "progression": {
+    "beginner": "Learn ML foundations.",
+    "intermediate": "Publish and evaluate defences.",
+    "advanced": "Lead research direction."
+  },
+  "related": [
+    "machine-learning-security-researcher",
+    "ai-security-researcher"
+  ],
+  "trends": [
+    "Evaluation methods and benchmarks are evolving"
+  ],
+  "suits": "People strong in maths who like research.",
+  "lessSuited": "People who want applied product work.",
+  "profile": {
+    "programming": 5,
+    "networking": 1,
+    "systems": 2,
+    "research": 5,
+    "writing": 4,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

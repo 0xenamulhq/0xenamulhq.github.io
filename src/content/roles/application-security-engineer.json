@@ -1,0 +1,99 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Application Security Engineer",
+  "overview": "Works inside a company to keep its software secure through design reviews, testing, tools and developer support.",
+  "does": "Reviews designs and code, runs and tunes scanners, triages findings, fixes or guides fixes, and teaches developers secure habits.",
+  "daily": [
+    "Review new designs for security risks",
+    "Triage scanner and bug-bounty findings",
+    "Review risky code changes",
+    "Help developers fix issues",
+    "Improve checks in the build pipeline"
+  ],
+  "examples": [
+    "Found that a new feature trusted a client-supplied price and helped redesign it before release.",
+    "Reduced scanner noise so developers fixed real issues first."
+  ],
+  "foundations": [
+    "Software development and web basics",
+    "Authentication and authorisation",
+    "Threat modelling",
+    "Version control and code review"
+  ],
+  "technical": [
+    "Secure coding",
+    "Static and dynamic analysis",
+    "Dependency security",
+    "Threat modelling",
+    "Vulnerability triage"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "Java",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Git and CI systems",
+    "IDE and proxy tools"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Semgrep",
+    "OWASP ZAP",
+    "Trivy"
+  ],
+  "projects": [
+    "Review a small open-source project for a bug class and send a fix",
+    "Add a static scan to a project's pipeline"
+  ],
+  "certifications": [
+    "BSCP",
+    "CSSLP",
+    "GWEB"
+  ],
+  "progression": {
+    "beginner": "Learn secure coding and common web flaws.",
+    "intermediate": "Own security reviews for a product area.",
+    "advanced": "Design organisation-wide controls, lead the security champions programme."
+  },
+  "related": [
+    "product-security-engineer",
+    "secure-code-reviewer",
+    "devsecops-engineer",
+    "web-application-penetration-tester"
+  ],
+  "trends": [
+    "Security checks are moving earlier into the development process",
+    "AI-assisted coding adds new review needs"
+  ],
+  "suits": "People who enjoy both coding and security and like working with developers.",
+  "lessSuited": "People who want purely offensive work.",
+  "profile": {
+    "programming": 4,
+    "networking": 2,
+    "systems": 2,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

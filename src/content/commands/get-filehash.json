@@ -1,0 +1,62 @@
+{
+  "name": "Get-FileHash",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [
+    "C13"
+  ],
+  "domains": [
+    "b15-cryptography",
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "PowerShell cmdlet that computes a file hash.",
+  "why": "Verifies downloads and records evidence hashes on Windows.",
+  "syntax": "Get-FileHash [-Path] <string[]> [-Algorithm <string>]",
+  "flags": [
+    {
+      "flag": "-Path",
+      "meaning": "File path; wildcards allowed."
+    },
+    {
+      "flag": "-LiteralPath",
+      "meaning": "File path without wildcard expansion."
+    },
+    {
+      "flag": "-Algorithm",
+      "meaning": "SHA256 (default), SHA1, SHA384, SHA512, MD5 and others."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "Get-FileHash .\\setup.exe",
+      "explain": "SHA256 of a file (default algorithm)."
+    },
+    "intermediate": {
+      "cmd": "Get-FileHash -Algorithm SHA512 .\\setup.exe",
+      "explain": "Choose another algorithm."
+    }
+  },
+  "sampleOutput": "Algorithm  Hash                                          Path\nSHA256     E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855 C:\\temp\\empty.txt",
+  "outputExplained": "The hash is shown in upper case; compare ignoring case.",
+  "commonErrors": [
+    {
+      "error": "Cannot find path",
+      "cause": "Wrong path.",
+      "fix": "Check the path with Get-ChildItem."
+    }
+  ],
+  "securityUses": [
+    "Check downloads against vendor hashes."
+  ],
+  "related": [
+    "sha256sum",
+    "get-childitem",
+    "get-content"
+  ],
+  "exercise": "Hash the same file with SHA256 and SHA512 and compare lengths.",
+  "safety": "Safe. Do not rely on MD5 or SHA1 for security decisions.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

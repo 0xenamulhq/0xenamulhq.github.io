@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "java",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Runs Java programs.",
+  "verification": {
+    "status": "unverified"
+  }
+}

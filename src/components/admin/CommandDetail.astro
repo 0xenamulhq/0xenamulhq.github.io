@@ -1,0 +1,162 @@
+---
+import Crumbs from './Crumbs.astro';
+import PlatformBadge from './PlatformBadge.astro';
+import { COMMAND_CATEGORIES } from '../../data/command-categories.mjs';
+import { url } from '../../utils/url';
+const { command, related, domains, tool, usedIn = [] } = Astro.props as any;
+const d = command.data;
+const cat = COMMAND_CATEGORIES.find((c) => c.code === d.category)!;
+const full = d.depth === 'full';
+const levels = full
+  ? ([['Basic', d.examples.basic], ['Intermediate', d.examples.intermediate], ['Advanced', d.examples.advanced]] as const).filter(([, e]) => e)
+  : [];
+const shellLabel = d.platform === 'windows-cmd' ? 'cmd' : d.platform === 'powershell' ? 'PowerShell' : 'shell';
+---
+
+<section class="mx-auto max-w-3xl px-5 py-12 sm:px-8" data-command-page>
+  <Crumbs items={[{ label: 'Command library', href: url('/admin/commands/') }, { label: cat.title, href: url(`/admin/commands/category/${cat.code.toLowerCase()}/`) }, { label: d.name }]} />
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <h1 class="font-mono text-3xl font-semibold tracking-tight text-bright">{d.name}</h1>
+    <PlatformBadge platform={d.platform} />
+  </div>
+  <p class="mt-3 text-lg text-body">{d.what}</p>
+  <p class="mt-3 font-mono text-xs text-muted">
+    {cat.code} {cat.title}{d.alsoIn.length > 0 && ` · also in ${d.alsoIn.join(', ')}`}
+    {domains.length > 0 && ' · '}
+    {domains.map((x: any, i: number) => (<>{i > 0 && ', '}<a class="hover:text-emerald-300" href={url(`/admin/knowledge/${x.id}/`)}>{x.data.title}</a></>))}
+  </p>
+  <p class="mt-3">
+    <button type="button" id="learned-btn" data-command-id={command.id} aria-pressed="false" class="rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60">Mark as learned</button>
+    <span id="learned-note" class="ml-2 font-mono text-xs text-muted" aria-live="polite"></span>
+  </p>
+  <p class="mt-3 text-sm">
+    {
+      d.verification.status === 'verified' ? (
+        <span class="rounded border border-emerald-400/40 px-2 py-0.5 font-mono text-xs text-emerald-300">
+          Flags checked against installed help ({d.verification.tool}, {d.verification.checked})
+        </span>
+      ) : (
+        <span class="rounded border border-amber-400/40 px-2 py-0.5 font-mono text-xs text-amber-300">
+          Syntax not checked yet. Confirm with the official documentation before relying on it.
+        </span>
+      )
+    }
+  </p>
+  {
+    usedIn.length > 0 && (
+      <p class="mt-3 text-body">
+        <span class="text-bright">Used in topics:</span>
+        {usedIn.map((t: any, i: number) => (<>{i > 0 ? ', ' : ' '}<a class="text-emerald-300 hover:text-emerald-200" href={url(`/admin/topics/${t.id}/`)}>{t.data.title}</a></>))}
+      </p>
+    )
+  }
+  {tool && <p class="mt-3 text-body">Revision card: <a class="text-emerald-300 hover:text-emerald-200" href={url(`/admin/tools/${tool.id}/`)}>{tool.data.name}</a></p>}
+
+  {
+    !full && (
+      <p class="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100">
+        This entry is an outline. The full entry (syntax, flags, examples, sample output, common errors, safety) has not been written yet.
+      </p>
+    )
+  }
+
+  {
+    full && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Why it is used</h2>
+        <p class="mt-2 text-body">{d.why}</p>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Syntax</h2>
+        <div class="mt-2 flex items-start gap-2">
+          <pre class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-line bg-black/30 p-3 font-mono text-sm text-bright"><code>{d.syntax}</code></pre>
+        </div>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Flags and arguments</h2>
+        <dl class="mt-3 divide-y divide-line rounded-xl border border-line bg-card">
+          {d.flags.map((f: any) => (
+            <div class="grid gap-1 px-4 py-2.5 sm:grid-cols-[12rem_1fr] sm:gap-4">
+              <dt class="font-mono text-sm text-emerald-300">{f.flag}</dt>
+              <dd class="text-body">{f.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Examples</h2>
+        <p class="mt-1 text-sm text-muted">Run these only on your own lab machines or authorised systems. Syntax is for {shellLabel}.</p>
+        {levels.map(([label, ex]: any) => (
+          <div class="mt-4">
+            <p class="font-mono text-xs text-cyan-300">{label}</p>
+            <div class="mt-1 flex items-start gap-2">
+              <pre class="min-w-0 flex-1 overflow-x-auto rounded-lg border border-line bg-black/30 p-3 font-mono text-sm text-bright"><code>{ex.cmd}</code></pre>
+              <button type="button" data-copy={ex.cmd} class="shrink-0 rounded-md border border-line-hi px-2.5 py-1.5 font-mono text-xs text-body hover:border-emerald-400/60 hover:text-emerald-300">Copy</button>
+            </div>
+            <p class="mt-1 text-body">{ex.explain}</p>
+          </div>
+        ))}
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Sample output</h2>
+        <p class="mt-1 text-sm text-muted">Illustrative. Your values will differ.</p>
+        <pre class="mt-2 overflow-x-auto rounded-lg border border-line bg-black/30 p-3 font-mono text-sm text-body"><code>{d.sampleOutput}</code></pre>
+        <p class="mt-2 text-body">{d.outputExplained}</p>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Common errors</h2>
+        <ul class="mt-3 space-y-3">
+          {d.commonErrors.map((e: any) => (
+            <li class="rounded-xl border border-line bg-card p-4">
+              <p class="font-mono text-sm text-amber-300">{e.error}</p>
+              <p class="mt-1 text-body"><span class="text-bright">Cause:</span> {e.cause}</p>
+              <p class="text-body"><span class="text-bright">Fix:</span> {e.fix}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Security applications</h2>
+        <ul class="mt-3 space-y-1.5 text-body">{d.securityUses.map((x: string) => <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{x}</span></li>)}</ul>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Related commands</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {related.map((r: any) => (
+            <li><a href={url(`/admin/commands/${r.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{r.data.name}</a></li>
+          ))}
+          {related.length === 0 && <li class="text-muted">None listed.</li>}
+        </ul>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Practice exercise</h2>
+        <p class="mt-2 text-body">{d.exercise}</p>
+
+        <h2 class="mt-10 text-xl font-semibold text-bright">Safety</h2>
+        <p class="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100">{d.safety}</p>
+      </>
+    )
+  }
+</section>
+
+<script>
+  import { isLearned, setLearned, loadCmds } from '../../scripts/kms-store';
+  const lb = document.getElementById('learned-btn') as HTMLButtonElement | null;
+  if (lb) {
+    const id = lb.dataset.commandId!;
+    const paint = () => {
+      const on = isLearned(id);
+      lb.setAttribute('aria-pressed', String(on));
+      lb.textContent = on ? 'Learned (undo)' : 'Mark as learned';
+      lb.className = on
+        ? 'rounded-md border border-emerald-400/50 px-3 py-1.5 font-mono text-sm text-emerald-300'
+        : 'rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60';
+      document.getElementById('learned-note')!.textContent = on ? `since ${loadCmds()[id]?.on ?? ''}. Mark it only when you can use it without notes.` : '';
+    };
+    lb.addEventListener('click', () => { setLearned(id, !isLearned(id)); paint(); });
+    paint();
+  }
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = 'Copy failed';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+  });
+</script>

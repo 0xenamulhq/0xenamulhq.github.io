@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker logs",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Shows the logs of a container.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "cp",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Copies files and directories.",
+  "verification": {
+    "status": "unverified"
+  }
+}

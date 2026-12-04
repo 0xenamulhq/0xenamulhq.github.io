@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "rm",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Deletes files and directories. Deleted files are not sent to a trash.",
+  "verification": {
+    "status": "unverified"
+  }
+}

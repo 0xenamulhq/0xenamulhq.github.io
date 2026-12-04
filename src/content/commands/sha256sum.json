@@ -1,0 +1,76 @@
+{
+  "name": "sha256sum",
+  "platform": "linux",
+  "category": "C13",
+  "alsoIn": [
+    "C14"
+  ],
+  "domains": [
+    "b15-cryptography",
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Computes or checks SHA-256 checksums.",
+  "why": "Proves that a file has not changed and verifies downloads.",
+  "syntax": "sha256sum [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-c",
+      "meaning": "Check files against a list of sums."
+    },
+    {
+      "flag": "--tag",
+      "meaning": "Create BSD-style output."
+    },
+    {
+      "flag": "--quiet",
+      "meaning": "With -c, do not print OK lines."
+    },
+    {
+      "flag": "--status",
+      "meaning": "With -c, print nothing; use the exit code."
+    },
+    {
+      "flag": "--ignore-missing",
+      "meaning": "With -c, ignore missing files."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "sha256sum image.iso",
+      "explain": "Compute the hash."
+    },
+    "intermediate": {
+      "cmd": "sha256sum -c SHA256SUMS --ignore-missing",
+      "explain": "Check downloaded files against a published list."
+    }
+  },
+  "sampleOutput": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  empty.txt",
+  "outputExplained": "The first field is the digest; two spaces then the file name.",
+  "commonErrors": [
+    {
+      "error": "WARNING: 1 computed checksum did NOT match",
+      "cause": "The file changed or is corrupt.",
+      "fix": "Re-download and compare again."
+    }
+  ],
+  "securityUses": [
+    "Verify tool downloads; record the hash of evidence files."
+  ],
+  "related": [
+    "md5sum",
+    "openssl",
+    "gpg"
+  ],
+  "exercise": "Hash a file, change one character, and hash again.",
+  "safety": "Safe. MD5 and SHA-1 are not suitable for security decisions.",
+  "check": [
+    "sha256sum"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "sha256sum (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

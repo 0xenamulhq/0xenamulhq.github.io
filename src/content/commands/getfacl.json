@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "getfacl",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Shows file access control lists.",
+  "verification": {
+    "status": "unverified"
+  }
+}

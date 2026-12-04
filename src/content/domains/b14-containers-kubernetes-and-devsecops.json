@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B14",
+  "title": "Containers, Kubernetes and DevSecOps",
+  "summary": "Securing containers, clusters and the software delivery pipeline.",
+  "order": 14,
+  "focus": null
+}

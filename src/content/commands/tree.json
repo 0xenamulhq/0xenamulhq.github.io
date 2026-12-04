@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "tree",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints a directory tree, showing how folders nest.",
+  "verification": {
+    "status": "unverified"
+  }
+}

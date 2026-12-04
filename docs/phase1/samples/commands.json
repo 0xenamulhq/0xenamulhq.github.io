@@ -1,0 +1,102 @@
+[
+  {
+    "id": "ss",
+    "name": "ss",
+    "platform": "linux",
+    "category": "C6",
+    "domains": [
+      "networking"
+    ],
+    "what": "Shows socket statistics: which connections and listening ports exist on this machine.",
+    "why": "It tells you what a host is listening on and who is connected, which is the first step in checking exposure.",
+    "syntax": "ss [options] [state STATE] [EXPRESSION]",
+    "flags": [
+      {
+        "flag": "-t",
+        "meaning": "Display TCP sockets."
+      },
+      {
+        "flag": "-u",
+        "meaning": "Display UDP sockets."
+      },
+      {
+        "flag": "-l",
+        "meaning": "Show only listening sockets, which are omitted by default."
+      },
+      {
+        "flag": "-p",
+        "meaning": "Show the processes using each socket."
+      },
+      {
+        "flag": "-n",
+        "meaning": "Do not resolve service names."
+      }
+    ],
+    "examples": {
+      "basic": {
+        "cmd": "ss -tuln",
+        "explain": "List listening TCP and UDP sockets with numeric ports."
+      },
+      "intermediate": {
+        "cmd": "sudo ss -tulpn",
+        "explain": "Add the owning process; root is needed to see other users' processes."
+      }
+    },
+    "securityUses": [
+      "Find unexpected listening services during hardening or triage."
+    ],
+    "related": [],
+    "exercise": "Start a simple web server on a lab VM, find its port with ss, then stop it and confirm it disappears.",
+    "safety": "Read-only. Run it on machines you own or administer.",
+    "verification": {
+      "status": "verified",
+      "source": "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "checked": "2026-12-03"
+    }
+  },
+  {
+    "id": "curl",
+    "name": "curl",
+    "platform": "linux",
+    "category": "C8",
+    "domains": [
+      "web-security"
+    ],
+    "what": "Sends HTTP requests from the command line and prints the response.",
+    "why": "It lets you reproduce a request exactly and inspect headers without a browser.",
+    "syntax": "curl [options] <url>",
+    "flags": [
+      {
+        "flag": "-i",
+        "meaning": "Include response headers in the output."
+      },
+      {
+        "flag": "-X",
+        "meaning": "Set the request method."
+      },
+      {
+        "flag": "-H",
+        "meaning": "Add a request header."
+      },
+      {
+        "flag": "-d",
+        "meaning": "Send data in the request body."
+      }
+    ],
+    "examples": {
+      "basic": {
+        "cmd": "curl -i https://example.com/",
+        "explain": "Request a page and show the status line and headers."
+      }
+    },
+    "securityUses": [
+      "Reproduce a finding from a report with a single command."
+    ],
+    "related": [],
+    "exercise": "Request a page you host in a lab and list its response headers.",
+    "safety": "Only send requests to systems you are allowed to test.",
+    "verification": {
+      "status": "unverified"
+    }
+  }
+]

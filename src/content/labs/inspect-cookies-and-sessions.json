@@ -1,0 +1,64 @@
+{
+  "title": "Inspect cookies and session behaviour",
+  "topics": [
+    "cookies",
+    "sessions",
+    "session-management-vulnerabilities"
+  ],
+  "difficulty": "beginner",
+  "minutes": 45,
+  "objective": "Read the cookies a web application sets, judge their security attributes, and test whether the session identifier changes at login and logout.",
+  "prerequisites": [
+    "A browser with developer tools.",
+    "You know the difference between a cookie and a session."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "A training application, or a web app you build and run yourself",
+    "setup": [
+      "Use a Web Security Academy lab instance, or run your own small login-based project on your machine.",
+      "Open the browser developer tools on the storage or application tab."
+    ]
+  },
+  "authorisation": "Only inspect an application you wrote, or a training application provided for testing. Do not test the session handling of a real site you do not own.",
+  "steps": [
+    "Open the application logged out and list its cookies with their attributes.",
+    "Note the session cookie value, then log in and compare.",
+    "Check each cookie for the secure, HTTP-only and same-site attributes and for an expiry.",
+    "Log out and check whether the old session value still works if you send it again from the proxy.",
+    "Write what you would change about each cookie that lacks protection."
+  ],
+  "observations": [
+    "A well-built application issues a new session identifier at login.",
+    "Authentication cookies should not be readable from page scripts.",
+    "The old identifier should stop working after logout."
+  ],
+  "questions": [
+    "Why does a session identifier need to change at login?",
+    "Which attribute helps against cross-site request forgery, and which against script theft?",
+    "What does a long expiry on a session cookie risk?"
+  ],
+  "evidence": "A table of each cookie with its attributes, what you tested and what happened, plus your recommended changes.",
+  "safety": "Only test applications you own or that exist for training. Do not store real session values in your notes.",
+  "commands": [
+    "curl"
+  ],
+  "tools": [
+    "browser-devtools",
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "MDN: Using HTTP cookies",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies",
+      "kind": "official"
+    },
+    {
+      "title": "Web Security Academy: Authentication",
+      "url": "https://portswigger.net/web-security/authentication",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "subfinder",
+  "platform": "tool",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Finds subdomains using passive sources.",
+  "tool": "subfinder",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "type",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shell built-in that says how a name would be interpreted: alias, function, built-in or file.",
+  "verification": {
+    "status": "unverified"
+  }
+}

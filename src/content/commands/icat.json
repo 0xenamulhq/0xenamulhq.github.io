@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "icat",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Sleuth Kit tool that outputs the content of a file by inode.",
+  "verification": {
+    "status": "unverified"
+  }
+}

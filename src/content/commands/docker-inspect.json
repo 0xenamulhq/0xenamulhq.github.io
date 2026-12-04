@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker inspect",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Shows low-level details of a container or image as JSON.",
+  "verification": {
+    "status": "unverified"
+  }
+}

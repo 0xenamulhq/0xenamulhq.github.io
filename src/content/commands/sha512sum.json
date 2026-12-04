@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "sha512sum",
+  "platform": "linux",
+  "category": "C13",
+  "alsoIn": [],
+  "domains": [
+    "b15-cryptography"
+  ],
+  "what": "Computes or checks SHA-512 checksums.",
+  "verification": {
+    "status": "unverified"
+  }
+}

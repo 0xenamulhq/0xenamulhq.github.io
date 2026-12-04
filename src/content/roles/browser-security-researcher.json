@@ -1,0 +1,89 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Browser Security Researcher",
+  "overview": "Studies web browsers and their components for flaws and weaknesses in their security model.",
+  "does": "Audits browser code, JavaScript engines and web platform features, finds flaws through testing and fuzzing, and reports them through vendor programmes.",
+  "daily": [
+    "Study a browser component and its design",
+    "Fuzz and review code paths",
+    "Analyse crashes and policy bypasses",
+    "Write minimal reproductions",
+    "Report through vendor programmes"
+  ],
+  "examples": [
+    "Found a policy bypass between two browser components and reported it through the vendor programme.",
+    "Wrote a harness to fuzz a media parser."
+  ],
+  "foundations": [
+    "Web platform and JavaScript",
+    "C++ and memory safety",
+    "Browser architecture and sandboxing",
+    "Debugging"
+  ],
+  "technical": [
+    "Browser security architecture",
+    "Fuzzing",
+    "Memory safety",
+    "Web platform security policies"
+  ],
+  "languages": [
+    {
+      "name": "C++",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Rust",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Browser source builds",
+    "Debuggers"
+  ],
+  "tools": [
+    "GDB",
+    "Sanitizers",
+    "Fuzzers"
+  ],
+  "projects": [
+    "Read a browser vendor's security write-ups and reproduce one policy bypass in a test page",
+    "Study the sandbox design documents"
+  ],
+  "certifications": [
+    "None standard"
+  ],
+  "progression": {
+    "beginner": "Learn web platform security and C++.",
+    "intermediate": "Study public browser bugs and fuzz components.",
+    "advanced": "Specialise in a component and publish."
+  },
+  "related": [
+    "vulnerability-researcher",
+    "web-security-specialist",
+    "binary-security-researcher"
+  ],
+  "trends": [
+    "Browsers are adding memory-safe components and stricter site isolation"
+  ],
+  "suits": "People who love both the web and low-level code.",
+  "lessSuited": "People who dislike large codebases.",
+  "profile": {
+    "programming": 5,
+    "networking": 3,
+    "systems": 4,
+    "research": 5,
+    "writing": 4,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

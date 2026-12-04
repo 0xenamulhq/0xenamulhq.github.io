@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "objdump",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Displays information and disassembly of object files.",
+  "verification": {
+    "status": "unverified"
+  }
+}

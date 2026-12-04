@@ -1,0 +1,8 @@
+{
+  "kind": "career",
+  "code": "A5",
+  "title": "Cloud Security",
+  "summary": "Protecting workloads, data and identities running on cloud platforms such as AWS, Azure and Google Cloud.",
+  "order": 5,
+  "focus": null
+}

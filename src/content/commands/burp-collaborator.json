@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Collaborator",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Burp service that detects out-of-band interactions.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "az account show",
+  "platform": "azure",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Shows the current Azure subscription.",
+  "verification": {
+    "status": "unverified"
+  }
+}

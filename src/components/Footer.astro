@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const contacts = [
+  { label: site.email, href: `mailto:${site.email}`, icon: 'mail' },
+  ...site.socials.map((s) => ({ label: s.label, href: s.href, icon: s.icon })),
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-[#080b13]">
+  <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+    <blockquote class="max-w-2xl border-l-2 border-emerald-400 pl-5 text-xl leading-snug text-bright sm:text-2xl">
+      {site.quote}
+    </blockquote>
+
+    <div class="mt-12 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <h2 class="font-mono text-2xl font-semibold text-bright">
+          <span class="text-cyan-400">GetInTouch</span><span class="text-muted">();</span>
+        </h2>
+        <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+          {
+            contacts.map((c) => (
+              <li>
+                <a
+                  href={c.href}
+                  {...(c.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener noreferrer me' })}
+                  class="inline-flex items-center gap-2 text-body transition-colors hover:text-emerald-300"
+                >
+                  <Icon name={c.icon} />
+                  {c.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <button
+        type="button"
+        data-back-to-top
+        class="inline-flex items-center gap-2 self-start rounded-md border border-line-hi px-4 py-2 font-mono text-sm text-bright transition-colors hover:border-emerald-400/60 hover:text-emerald-300 md:self-end"
+      >
+        <Icon name="arrow-up" />
+        Back to top
+      </button>
+    </div>
+
+    <p class="mt-14 border-t border-line pt-6 text-sm text-muted">
+      © {year} {site.name}. Built with Astro and Tailwind CSS.
+    </p>
+  </div>
+</footer>
+
+<script>
+  document.querySelector('[data-back-to-top]')?.addEventListener('click', () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+</script>

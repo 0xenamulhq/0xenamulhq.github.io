@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B16",
+  "title": "Identity and Access Management",
+  "summary": "Who users are, what they may do, and how that is proven and enforced.",
+  "order": 16,
+  "focus": null
+}

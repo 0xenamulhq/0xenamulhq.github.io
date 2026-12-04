@@ -1,0 +1,90 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Firmware Security Researcher",
+  "overview": "Analyses the software inside devices to find weaknesses in how they boot, update and protect data.",
+  "does": "Extracts and analyses firmware, studies boot and update chains, tests hardware interfaces in a lab, and reports weaknesses and fixes.",
+  "daily": [
+    "Obtain and unpack firmware",
+    "Analyse file systems and binaries",
+    "Study boot and update mechanisms",
+    "Test hardware interfaces in a lab",
+    "Report findings"
+  ],
+  "examples": [
+    "Found a hard-coded credential in a router firmware image.",
+    "Found an update mechanism that did not verify signatures."
+  ],
+  "foundations": [
+    "Embedded systems basics",
+    "Operating systems and Linux",
+    "Reverse engineering",
+    "Basic electronics"
+  ],
+  "technical": [
+    "Firmware analysis",
+    "Secure boot and updates",
+    "Hardware interfaces (UART, SPI, JTAG)",
+    "Reverse engineering"
+  ],
+  "languages": [
+    {
+      "name": "C",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Assembly",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Lab hardware tools",
+    "Emulators"
+  ],
+  "tools": [
+    "Binwalk",
+    "Ghidra",
+    "QEMU",
+    "Hexedit"
+  ],
+  "projects": [
+    "Unpack a public firmware image and list its components",
+    "Document the update chain of a device you own"
+  ],
+  "certifications": [
+    "None standard"
+  ],
+  "progression": {
+    "beginner": "Learn Linux, C and firmware unpacking.",
+    "intermediate": "Analyse real device firmware and test interfaces.",
+    "advanced": "Specialise in a device class and hardware attacks."
+  },
+  "related": [
+    "reverse-engineer",
+    "iot-security-researcher",
+    "embedded-systems-security-engineer"
+  ],
+  "trends": [
+    "Regulation of connected devices is raising firmware security expectations"
+  ],
+  "suits": "People who like tinkering with hardware and software together.",
+  "lessSuited": "People who prefer purely software work.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 5,
+    "research": 5,
+    "writing": 3,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

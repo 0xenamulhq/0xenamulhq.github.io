@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "airmon-ng",
+  "platform": "tool",
+  "category": "C18",
+  "alsoIn": [],
+  "domains": [
+    "b10-network-and-wireless-security"
+  ],
+  "what": "Puts a wireless card into monitor mode, for authorised wireless testing.",
+  "tool": "aircrack-ng",
+  "verification": {
+    "status": "unverified"
+  }
+}

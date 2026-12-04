@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B13",
+  "title": "Cloud Security",
+  "summary": "Securing workloads and identities on AWS, Azure and Google Cloud.",
+  "order": 13,
+  "focus": null
+}

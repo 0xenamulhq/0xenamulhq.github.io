@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Crunch",
+  "platform": "tool",
+  "category": "C12",
+  "alsoIn": [],
+  "domains": [
+    "b16-identity-and-access-management",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Generates wordlists from character sets, for authorised password audits.",
+  "verification": {
+    "status": "unverified"
+  }
+}

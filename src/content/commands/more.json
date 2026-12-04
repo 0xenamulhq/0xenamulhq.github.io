@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "more",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "A basic pager that shows a file one screen at a time.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "userdel",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Deletes a user account.",
+  "verification": {
+    "status": "unverified"
+  }
+}

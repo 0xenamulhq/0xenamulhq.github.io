@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "nice",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Starts a command with an adjusted scheduling priority.",
+  "verification": {
+    "status": "unverified"
+  }
+}

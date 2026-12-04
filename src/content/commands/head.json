@@ -1,0 +1,61 @@
+{
+  "name": "head",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints the first lines of a file or stream.",
+  "why": "Previews large files and trims command output.",
+  "syntax": "head [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-n N",
+      "meaning": "Print the first N lines (default 10). -n -N prints all but the last N."
+    },
+    {
+      "flag": "-c N",
+      "meaning": "Print the first N bytes."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "head -n 5 access.log",
+      "explain": "First five log lines."
+    },
+    "intermediate": {
+      "cmd": "ls -lt | head -n 3",
+      "explain": "Keep only the top of another command's output."
+    }
+  },
+  "sampleOutput": "10.0.0.5 - - [01/Dec/2026:09:58:12 +0000] \"GET / HTTP/1.1\" 200 512",
+  "outputExplained": "Same as the file's own first lines.",
+  "commonErrors": [
+    {
+      "error": "head: cannot open 'x'",
+      "cause": "Wrong path or no permission.",
+      "fix": "Check the path."
+    }
+  ],
+  "securityUses": [
+    "Peek at big files such as logs or wordlists safely."
+  ],
+  "related": [
+    "tail",
+    "cat",
+    "less"
+  ],
+  "exercise": "Print the first line of five different files in one command.",
+  "safety": "Safe.",
+  "check": [
+    "head"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "head (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

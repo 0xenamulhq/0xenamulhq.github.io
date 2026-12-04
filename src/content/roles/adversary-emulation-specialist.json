@@ -1,0 +1,88 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Adversary Emulation Specialist",
+  "overview": "Reproduces the known behaviour of real threat groups in a controlled way so defences can be tested against it.",
+  "does": "Studies published threat reports, turns them into step-by-step test plans mapped to the MITRE ATT&CK framework, and checks whether controls detect or block each step.",
+  "daily": [
+    "Read threat reports and extract behaviours",
+    "Write an emulation plan mapped to ATT&CK",
+    "Run agreed steps in a test environment",
+    "Record what was detected or missed",
+    "Share results and detection ideas"
+  ],
+  "examples": [
+    "Built a plan that tested whether a SOC detected the credential access steps used by a known group.",
+    "Helped defenders write a rule for a technique that had gone unnoticed."
+  ],
+  "foundations": [
+    "MITRE ATT&CK and threat reporting",
+    "Windows and Linux internals",
+    "Logging and detection basics",
+    "Scripting"
+  ],
+  "technical": [
+    "Adversary tactics and techniques",
+    "Detection engineering concepts",
+    "Active Directory basics",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "essential"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Isolated test environment",
+    "Windows domain lab",
+    "SIEM or log collection in the lab"
+  ],
+  "tools": [
+    "MITRE ATT&CK",
+    "Wazuh",
+    "Splunk",
+    "Wireshark"
+  ],
+  "projects": [
+    "Pick one published threat report and map its steps to ATT&CK",
+    "Test whether your home SIEM detects three of those steps"
+  ],
+  "certifications": [
+    "OSCP",
+    "GCTI",
+    "CRTO"
+  ],
+  "progression": {
+    "beginner": "Learn ATT&CK and basic detection. Read threat reports.",
+    "intermediate": "Build and run emulation plans with a team.",
+    "advanced": "Lead purple-team programmes and measure detection coverage."
+  },
+  "related": [
+    "red-team-operator",
+    "detection-engineer",
+    "threat-intelligence-analyst"
+  ],
+  "trends": [
+    "Measuring detection coverage with ATT&CK is becoming a standard way to report security value"
+  ],
+  "suits": "People who like both attacking and helping defenders improve.",
+  "lessSuited": "People who want pure research without team interaction.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 4,
+    "research": 4,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

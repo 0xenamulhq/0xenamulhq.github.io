@@ -1,0 +1,129 @@
+{
+  "name": "curl",
+  "platform": "linux",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Transfers data to or from a server using URLs, mostly HTTP and HTTPS.",
+  "why": "The standard way to send exact HTTP requests from a terminal.",
+  "syntax": "curl [options] URL",
+  "flags": [
+    {
+      "flag": "-i",
+      "meaning": "Include response headers in the output."
+    },
+    {
+      "flag": "-I",
+      "meaning": "Fetch headers only (HEAD request)."
+    },
+    {
+      "flag": "-X METHOD",
+      "meaning": "Set the HTTP method."
+    },
+    {
+      "flag": "-H \"Name: value\"",
+      "meaning": "Add a request header."
+    },
+    {
+      "flag": "-d DATA",
+      "meaning": "Send data in a POST body."
+    },
+    {
+      "flag": "-L",
+      "meaning": "Follow redirects."
+    },
+    {
+      "flag": "-s",
+      "meaning": "Silent: hide progress."
+    },
+    {
+      "flag": "-o FILE",
+      "meaning": "Write output to a file."
+    },
+    {
+      "flag": "-O",
+      "meaning": "Save with the remote file name."
+    },
+    {
+      "flag": "-k",
+      "meaning": "Skip TLS certificate checks (testing only)."
+    },
+    {
+      "flag": "-u USER:PASS",
+      "meaning": "Basic authentication."
+    },
+    {
+      "flag": "-b DATA",
+      "meaning": "Send cookies (string or file)."
+    },
+    {
+      "flag": "-c FILE",
+      "meaning": "Save cookies to a file."
+    },
+    {
+      "flag": "-v",
+      "meaning": "Verbose: show request and response details."
+    },
+    {
+      "flag": "-w FORMAT",
+      "meaning": "Print selected values after the transfer, e.g. %{http_code}."
+    },
+    {
+      "flag": "--json DATA",
+      "meaning": "Send JSON with the right headers (curl 7.82 and newer)."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "curl -i https://example.test/",
+      "explain": "Fetch a page with headers."
+    },
+    "intermediate": {
+      "cmd": "curl -s -X POST -H 'Content-Type: application/json' -d '{\"user\":\"a\"}' https://api.example.test/login",
+      "explain": "POST a JSON body."
+    },
+    "advanced": {
+      "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' https://example.test/",
+      "explain": "Print only the status code."
+    }
+  },
+  "sampleOutput": "HTTP/2 200\ncontent-type: text/html; charset=utf-8\nserver: nginx\n\n<!doctype html>...",
+  "outputExplained": "Status line, then headers, then the body. Headers like server and set-cookie are useful in recon and review.",
+  "commonErrors": [
+    {
+      "error": "curl: (60) SSL certificate problem",
+      "cause": "Certificate not trusted.",
+      "fix": "Fix the trust chain; use -k only in a throwaway lab."
+    },
+    {
+      "error": "curl: (6) Could not resolve host",
+      "cause": "DNS failure.",
+      "fix": "Check the name and DNS."
+    }
+  ],
+  "securityUses": [
+    "Reproduce requests from Burp, inspect headers and cookies, and test API behaviour on your own targets."
+  ],
+  "related": [
+    "wget",
+    "openssl",
+    "jq",
+    "http"
+  ],
+  "exercise": "Request a lab application with -i and -v and identify its cookies and security headers.",
+  "safety": "-k disables certificate verification; never use it against real systems. Only test targets you own or are authorised to test.",
+  "check": [
+    "curl",
+    "--help",
+    "all"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3.1.zlib-ng",
+    "checked": "2026-12-03"
+  }
+}

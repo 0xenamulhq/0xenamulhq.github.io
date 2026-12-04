@@ -1,0 +1,93 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Detection Engineer",
+  "overview": "Designs, tests and maintains the rules and analytics that turn raw logs into useful security alerts.",
+  "does": "Studies attacker techniques, writes detection logic, tests it against real and simulated behaviour, measures false alarms, and keeps rules current.",
+  "daily": [
+    "Study a technique and the logs it produces",
+    "Write and test detection logic",
+    "Measure false positives and gaps",
+    "Tune and document rules",
+    "Work with analysts on feedback"
+  ],
+  "examples": [
+    "Wrote a rule that caught repeated failed logins followed by a success and cut its false alarms by half.",
+    "Mapped existing rules to ATT&CK and found uncovered techniques."
+  ],
+  "foundations": [
+    "Logging and how systems produce events",
+    "Attacker techniques (MITRE ATT&CK)",
+    "Query languages",
+    "Testing"
+  ],
+  "technical": [
+    "Detection logic (Sigma, SPL, KQL)",
+    "Log sources and normalisation",
+    "Adversary emulation for testing",
+    "Metrics and tuning"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "YAML",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "SIEM platform",
+    "Test lab",
+    "Git"
+  ],
+  "tools": [
+    "Splunk",
+    "Wazuh",
+    "Sigma rules",
+    "MITRE ATT&CK"
+  ],
+  "projects": [
+    "Write and test five detections in a home SIEM",
+    "Create a coverage table mapped to ATT&CK"
+  ],
+  "certifications": [
+    "SC-200",
+    "GIAC detection certifications",
+    "BTL2"
+  ],
+  "progression": {
+    "beginner": "Learn logs, a SIEM and basic rule writing.",
+    "intermediate": "Own detections for a data source and measure quality.",
+    "advanced": "Lead detection programmes and coverage strategy."
+  },
+  "related": [
+    "threat-hunter",
+    "soc-analyst",
+    "adversary-emulation-specialist",
+    "siem-engineer"
+  ],
+  "trends": [
+    "Detection as code and automated testing are becoming normal"
+  ],
+  "suits": "People who like building precise logic and testing ideas.",
+  "lessSuited": "People who prefer live response work.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 4,
+    "research": 3,
+    "writing": 3,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

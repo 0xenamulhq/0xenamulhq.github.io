@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "dpkg -i",
+  "platform": "linux",
+  "category": "C5",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Installs a local .deb package file without resolving dependencies.",
+  "verification": {
+    "status": "unverified"
+  }
+}

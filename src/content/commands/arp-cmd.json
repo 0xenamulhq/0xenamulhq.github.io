@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "arp",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Shows or edits the ARP cache on Windows.",
+  "verification": {
+    "status": "unverified"
+  }
+}

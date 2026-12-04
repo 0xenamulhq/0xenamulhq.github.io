@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "uname",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints system information such as kernel name and version.",
+  "verification": {
+    "status": "unverified"
+  }
+}

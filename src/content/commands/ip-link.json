@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ip link",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows and manages network interfaces at the link layer.",
+  "verification": {
+    "status": "unverified"
+  }
+}

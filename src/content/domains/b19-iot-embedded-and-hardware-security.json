@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B19",
+  "title": "IoT, Embedded and Hardware Security",
+  "summary": "Security of devices, firmware and the hardware under them.",
+  "order": 19,
+  "focus": null
+}

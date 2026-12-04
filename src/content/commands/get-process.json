@@ -1,0 +1,68 @@
+{
+  "name": "Get-Process",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "PowerShell cmdlet that lists running processes as objects.",
+  "why": "Objects can be filtered and sorted by property, unlike plain text.",
+  "syntax": "Get-Process [[-Name] <string[]>] [-Id <int[]>] [-IncludeUserName]",
+  "flags": [
+    {
+      "flag": "-Name",
+      "meaning": "Select processes by name; wildcards allowed."
+    },
+    {
+      "flag": "-Id",
+      "meaning": "Select processes by process ID."
+    },
+    {
+      "flag": "-IncludeUserName",
+      "meaning": "Add the owner of each process (requires elevation)."
+    },
+    {
+      "flag": "-FileVersionInfo",
+      "meaning": "Show file version information of the main module."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "Get-Process",
+      "explain": "All processes."
+    },
+    "intermediate": {
+      "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, Id, CPU",
+      "explain": "Five processes with most CPU time."
+    },
+    "advanced": {
+      "cmd": "Get-Process -Name powershell | Format-List *",
+      "explain": "All properties of a process."
+    }
+  },
+  "sampleOutput": "Handles  NPM(K)  PM(K)  WS(K)  CPU(s)   Id  ProcessName\n    512      25  60480  72000    4.12 4812  powershell",
+  "outputExplained": "Each row is a process object; columns are properties.",
+  "commonErrors": [
+    {
+      "error": "Cannot find a process with the name \"x\"",
+      "cause": "No process with that name.",
+      "fix": "Check with Get-Process | Select Name."
+    }
+  ],
+  "securityUses": [
+    "Triage running processes on your own Windows lab hosts."
+  ],
+  "related": [
+    "get-service",
+    "get-winevent",
+    "tasklist"
+  ],
+  "exercise": "List the five processes using the most memory and explain each.",
+  "safety": "Read-only.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "jq",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Filters and transforms JSON on the command line.",
+  "verification": {
+    "status": "unverified"
+  }
+}

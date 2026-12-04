@@ -1,0 +1,353 @@
+---
+import { url } from '../../utils/url';
+import { MASTERY_LABEL } from '../../lib/kms-learning.mjs';
+---
+
+<section data-learn class="mb-14" data-base={import.meta.env.BASE_URL.replace(/\/$/, '')} data-index={url('/admin/data/search-index.json')} aria-labelledby="learn-h">
+  <h2 id="learn-h" class="text-2xl font-semibold tracking-tight text-bright">Learning overview</h2>
+  <p class="mt-2 max-w-2xl text-muted">
+    Built from your own ratings, labs and logged time, stored in this browser. Exposure, understanding, practical ability and
+    independent mastery are shown separately on purpose: there is no overall percentage, because ticking boxes is not mastery.
+  </p>
+  <p id="l-status" class="mt-2 font-mono text-xs text-muted" aria-live="polite">Loading…</p>
+  <p id="l-backup" class="mt-2 rounded-lg border border-rose-400/40 bg-card px-3 py-2 text-sm text-rose-300" hidden>Your progress exists only in this browser and is not backed up. <a class="underline" href={url('/admin/storage/')}>Back it up</a>.</p>
+
+  <div class="mt-5 flex flex-wrap items-end gap-x-6 gap-y-3">
+    <label class="text-sm text-muted">Current learning path
+      <select id="l-path" class="ml-2 max-w-[22rem] rounded border border-line-hi bg-card px-2 py-1.5 text-body"><option value="">All domains</option></select>
+    </label>
+    <p class="text-xs text-muted">Pick one path at a time. Suggestions and the four measures follow it.</p>
+  </div>
+
+  <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Studying now</p><p id="k-now" class="mt-1 text-2xl font-semibold text-cyan-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Marked understood+</p><p id="k-done" class="mt-1 text-2xl font-semibold text-emerald-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Revision due</p><p id="k-due" class="mt-1 text-2xl font-semibold text-amber-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Weak topics</p><p id="k-weak" class="mt-1 text-2xl font-semibold text-rose-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Labs completed</p><p id="k-labs" class="mt-1 text-2xl font-semibold text-emerald-300">0</p></div>
+    <div class="rounded-xl border border-line bg-card p-4"><p class="font-mono text-xs text-muted">Commands learned</p><p id="k-cmds" class="mt-1 text-2xl font-semibold text-cyan-300">0</p></div>
+  </div>
+
+  <div id="next" class="mt-6 rounded-xl border border-emerald-400/30 bg-card p-5" hidden>
+    <p class="font-mono text-xs text-muted">Suggested next topic</p>
+    <p class="mt-1 text-lg"><a id="next-link" href="#" class="text-bright hover:text-emerald-300"></a></p>
+    <p id="next-why" class="mt-1 text-sm text-muted"></p>
+    <p id="next-due" class="mt-1 text-sm text-amber-300" hidden></p>
+  </div>
+  <p id="next-none" class="mt-6 text-muted" hidden>Nothing left to suggest in this path. Pick another path or revise what is due.</p>
+
+  <h3 class="mt-8 text-lg font-semibold text-bright">Four separate measures</h3>
+  <table class="mt-2 w-full max-w-2xl text-sm">
+    <caption class="sr-only">Exposure, understanding, practical ability and independent mastery for the path and for all topics</caption>
+    <thead><tr class="text-left font-mono text-xs text-muted"><th class="py-1 pr-3 font-normal">Measure</th><th class="py-1 pr-3 font-normal" id="m-path-h">Path</th><th class="py-1 font-normal" id="m-all-h">All topics</th></tr></thead>
+    <tbody id="m-rows"></tbody>
+  </table>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Current study topics</h3>
+      <ul id="l-now" class="mt-2 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+      <p id="e-now" class="mt-2 text-muted">Nothing marked Reading, Learning or Practicing.</p>
+    </div>
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Needs revision</h3>
+      <ul id="l-rev" class="mt-2 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+      <p id="e-rev" class="mt-2 text-muted">Nothing due and no weak topics. <a class="text-emerald-300 hover:underline" href={url('/admin/revision/')}>Open Study revision</a></p>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Mastery levels</h3>
+      <ul class="mt-2 space-y-2" id="dist">
+        {MASTERY_LABEL.slice(1).map((l, i) => (
+          <li class="grid grid-cols-[1fr_2.5rem] items-center gap-3 text-sm sm:grid-cols-[16rem_1fr_2.5rem]">
+            <span class="text-body sm:order-1">{l.split(':')[0].split(' ')[0] === 'Level' ? l : l}</span>
+            <progress class="bar sm:order-2" data-d={String(i + 1)} value="0" max="1" aria-label={l}></progress>
+            <span class="font-mono text-bright sm:order-3" data-dn={String(i + 1)}>0</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Weakest subjects</h3>
+      <ul id="l-weak" class="mt-2 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+      <p id="e-weak" class="mt-2 text-muted">No weak topics recorded yet.</p>
+    </div>
+  </div>
+
+  <div class="mt-8 grid gap-8 lg:grid-cols-2">
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Study time and streak</h3>
+      <p class="mt-1 text-sm text-muted">Hours are only what you log here. Nothing is measured from page views. The streak counts any day with a rating, lab, command or logged time.</p>
+      <p class="mt-3 text-body"><span id="w-min" class="font-mono text-bright">0</span> of <label class="sr-only" for="w-target">Weekly target in hours</label><input id="w-target" type="number" min="1" max="80" class="w-16 rounded border border-line-hi bg-card px-2 py-0.5 text-body" /> hours target this week</p>
+      <progress id="w-bar" class="bar mt-2" value="0" max="1" aria-label="Logged time against weekly target"></progress>
+      <p class="mt-3 text-body">Streak: <span id="s-cur" class="font-mono text-bright">0</span> <span id="s-cur-u">days</span>, longest <span id="s-long" class="font-mono text-bright">0</span> <span id="s-long-u">days</span></p>
+      <ul id="w-days" class="mt-3 space-y-1 font-mono text-xs text-muted"></ul>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <label class="text-sm text-muted">Log minutes <input id="log-min" type="number" min="1" max="600" class="ml-1 w-20 rounded border border-line-hi bg-card px-2 py-1 text-body" /></label>
+        <button type="button" id="log-btn" class="rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60">Log study time</button>
+        <span id="log-msg" class="font-mono text-xs text-muted" aria-live="polite"></span>
+      </div>
+    </div>
+    <div>
+      <h3 class="text-lg font-semibold text-bright">Current goals</h3>
+      <ul id="goals" class="mt-2 space-y-2"></ul>
+      <p id="e-goals" class="mt-2 text-muted">No goals yet. Keep them concrete, for example "finish the SQL injection labs by Friday".</p>
+      <form id="goal-form" class="mt-3 flex flex-wrap items-center gap-2" autocomplete="off">
+        <label class="sr-only" for="goal-text">New goal</label>
+        <input id="goal-text" maxlength="120" class="min-w-[12rem] flex-1 rounded border border-line-hi bg-card px-2 py-1.5 text-body" placeholder="Add a goal (up to 10)" />
+        <button type="submit" class="rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60">Add</button>
+      </form>
+    </div>
+  </div>
+
+  <h3 class="mt-8 text-lg font-semibold text-bright">Recent activity</h3>
+  <ul id="l-act" class="mt-2 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+  <p id="e-act" class="mt-2 text-muted">No activity yet. Rate a topic, tick a lab step or mark a command learned.</p>
+</section>
+
+<script>
+  import { dueTopics, weakTopics, dimensions, masteryDistribution, labSummary } from '../../lib/kms-learning.mjs';
+  import { streak, weekMinutes, weekSeries, suggestNext, weakestSubjects, currentTopics, completedTopics } from '../../lib/kms-analytics.mjs';
+  import { backupDue } from '../../scripts/kms-backup-io';
+  import { loadTopics, loadLabs, loadCmds, loadPlan, savePlan, loadActivity, logStudy, addGoal, toggleGoal, removeGoal, today } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-learn]');
+  if (root) {
+    const base = root.dataset.base ?? '';
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    let all: any[] = [];
+    let topics: any[] = [];
+    let labsIdx: any[] = [];
+    let cmdIdx: any[] = [];
+    let domains: Record<string, string> = {};
+    const find = (type: string, id: string) => all.find((e) => e.type === type && e.id === id);
+
+    const link = (e: any, extra = '') => {
+      const a = document.createElement('a');
+      a.href = base + e.url;
+      a.textContent = e.title;
+      a.className = 'text-bright hover:text-emerald-300';
+      return a;
+    };
+    function fill(listId: string, emptyId: string, rows: { el: HTMLElement; note?: string }[]) {
+      const list = $(listId);
+      list.replaceChildren(
+        ...rows.map((r) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-baseline justify-between gap-x-4 px-4 py-2.5';
+          li.append(r.el);
+          if (r.note) {
+            const s = document.createElement('span');
+            s.className = 'font-mono text-xs text-muted';
+            s.textContent = r.note;
+            li.append(s);
+          }
+          return li;
+        }),
+      );
+      list.hidden = rows.length === 0;
+      $(emptyId).hidden = rows.length > 0;
+    }
+
+    const KIND: Record<string, string> = { status: 'Changed status of', mastery: 'Set mastery of', review: 'Reviewed', lab: 'Worked on lab', command: 'Marked learned', study: 'Logged study time', goal: 'Completed a goal' };
+
+    function render() {
+      const progress = loadTopics();
+      const plan = loadPlan();
+      const act = loadActivity();
+      const t0 = today();
+      const labs = loadLabs();
+      const path = plan.path;
+      $('l-backup').hidden = !backupDue();
+      const inPath = (id: string) => !path || find('topic', id)?.domain === path;
+
+      const due = dueTopics(progress, t0);
+      const weak = weakTopics(progress);
+      const now = currentTopics(progress).filter(inPath);
+      const done = completedTopics(progress);
+      $('k-now').textContent = String(now.length);
+      $('k-done').textContent = String(done.length);
+      $('k-due').textContent = String(due.length);
+      $('k-weak').textContent = String(weak.length);
+      const ls = labSummary(labsIdx.map((l) => l.id), labs);
+      $('k-labs').textContent = `${ls.completed} / ${ls.total}`;
+      $('k-cmds').textContent = `${Object.keys(loadCmds()).filter((id) => cmdIdx.some((c) => c.id === id)).length} / ${cmdIdx.length}`;
+
+      // suggestion
+      const sug = suggestNext(topics, progress, path);
+      $('next').hidden = !sug;
+      $('next-none').hidden = !!sug;
+      if (sug) {
+        const t = find('topic', sug.id);
+        const a = $('next-link') as HTMLAnchorElement;
+        a.textContent = t.title;
+        a.href = base + t.url;
+        const f = sug.forTopic ? find('topic', sug.forTopic) : null;
+        $('next-why').textContent = f ? `${sug.reason} It leads to ${f.title}.` : sug.reason;
+        const dd = $('next-due');
+        dd.hidden = due.length === 0;
+        dd.textContent = `${due.length} topic${due.length === 1 ? ' is' : 's are'} due for revision. Review those first.`;
+      }
+
+      // four measures: path and all
+      const pathIds = topics.filter((t) => !path || t.domain === path).map((t) => t.id);
+      const allIds = topics.map((t) => t.id);
+      const dp = dimensions(pathIds, progress);
+      const da = dimensions(allIds, progress);
+      $('m-path-h').textContent = path ? (domains[path] ?? 'Path') : 'All domains';
+      $('m-all-h').textContent = 'All topics';
+      const defs: [string, string, 'exposure' | 'understanding' | 'practical' | 'independent'][] = [
+        ['Exposure', 'started or read', 'exposure'],
+        ['Understanding', 'mastery 2+', 'understanding'],
+        ['Practical ability', 'mastery 3+', 'practical'],
+        ['Independent mastery', 'mastery 4', 'independent'],
+      ];
+      $('m-rows').replaceChildren(
+        ...defs.map(([name, rule, key]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t border-line';
+          const th = document.createElement('th');
+          th.scope = 'row';
+          th.className = 'py-2 pr-3 text-left font-normal text-body';
+          th.textContent = `${name} (${rule})`;
+          const mk = (d: any) => {
+            const td = document.createElement('td');
+            td.className = 'py-2 pr-3 font-mono text-bright';
+            td.textContent = `${d[key].count} of ${d.total}`;
+            return td;
+          };
+          tr.append(th, mk(dp), mk(da));
+          return tr;
+        }),
+      );
+
+      // lists
+      fill('l-now', 'e-now', now.slice(0, 8).map((id) => ({ el: link(find('topic', id)), note: progress[id].status })));
+      const revIds = [...new Set([...due, ...weak])].filter((id) => find('topic', id));
+      fill('l-rev', 'e-rev', revIds.slice(0, 8).map((id) => ({ el: link(find('topic', id)), note: due.includes(id) ? `due ${progress[id].srs!.due}` : 'weak' })));
+
+      const dist = masteryDistribution(progress);
+      const max = Math.max(1, ...dist.slice(1));
+      for (let l = 1; l <= 4; l++) {
+        const bar = root!.querySelector<HTMLProgressElement>(`progress[data-d="${l}"]`)!;
+        bar.max = max;
+        bar.value = dist[l];
+        root!.querySelector<HTMLElement>(`[data-dn="${l}"]`)!.textContent = String(dist[l]);
+      }
+      fill(
+        'l-weak',
+        'e-weak',
+        weakestSubjects(weak, topics).map((w: any) => {
+          const sp = document.createElement('span');
+          sp.className = 'text-bright';
+          sp.textContent = w.subject;
+          return { el: sp, note: `${w.count} weak · ${domains[w.domain] ?? ''}` };
+        }),
+      );
+
+      // study time and streak
+      const wm = weekMinutes(act.days, t0);
+      const targetMin = plan.weeklyMinutes;
+      $('w-min').textContent = (wm / 60).toFixed(1);
+      ($('w-target') as HTMLInputElement).value = String(Math.round(targetMin / 60));
+      const bar = $('w-bar') as HTMLProgressElement;
+      bar.max = targetMin;
+      bar.value = Math.min(wm, targetMin);
+      const st = streak(act.days, t0);
+      $('s-cur').textContent = String(st.current);
+      $('s-long').textContent = String(st.longest);
+      $('s-cur-u').textContent = st.current === 1 ? 'day' : 'days';
+      $('s-long-u').textContent = st.longest === 1 ? 'day' : 'days';
+      $('w-days').replaceChildren(
+        ...weekSeries(act.days, t0).map((d: any) => {
+          const li = document.createElement('li');
+          li.textContent = `${d.date}  ${d.minutes} min  ${d.events} action${d.events === 1 ? '' : 's'}`;
+          return li;
+        }),
+      );
+
+      // goals
+      const goals = $('goals');
+      goals.replaceChildren(
+        ...plan.goals.map((g) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-3 rounded-lg border border-line bg-card px-3 py-2';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = g.done;
+          cb.className = 'mt-1 accent-emerald-400';
+          cb.setAttribute('aria-label', `Done: ${g.text}`);
+          cb.addEventListener('change', () => { toggleGoal(g.id, cb.checked); render(); });
+          const tx = document.createElement('span');
+          tx.className = g.done ? 'flex-1 text-muted line-through' : 'flex-1 text-body';
+          tx.textContent = g.text;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = 'Remove';
+          rm.className = 'font-mono text-xs text-muted hover:text-rose-300';
+          rm.setAttribute('aria-label', `Remove goal: ${g.text}`);
+          rm.addEventListener('click', () => { removeGoal(g.id); render(); });
+          li.append(cb, tx, rm);
+          return li;
+        }),
+      );
+      $('e-goals').hidden = plan.goals.length > 0;
+
+      // recent activity
+      fill(
+        'l-act',
+        'e-act',
+        act.recent.slice(0, 10).map((r: any) => {
+          const e = r.k === 'lab' ? find('lab', r.id) : r.k === 'command' ? find('command', r.id) : r.id ? find('topic', r.id) : null;
+          const el = document.createElement('span');
+          if (e) {
+            el.append(document.createTextNode(`${KIND[r.k] ?? r.k} `), link(e));
+          } else {
+            el.className = 'text-body';
+            el.textContent = KIND[r.k] ?? r.k;
+          }
+          return { el, note: r.d };
+        }),
+      );
+    }
+
+    fetch(root.dataset.index!)
+      .then((r) => r.json())
+      .then((idx) => {
+        all = idx.index;
+        topics = all.filter((e) => e.type === 'topic');
+        labsIdx = all.filter((e) => e.type === 'lab');
+        cmdIdx = all.filter((e) => e.type === 'command');
+        domains = idx.domains;
+        const sel = $('l-path') as HTMLSelectElement;
+        for (const id of [...new Set(topics.map((t) => t.domain))].sort() as string[]) sel.append(new Option(domains[id] ?? id, id));
+        const plan = loadPlan();
+        sel.value = [...sel.options].some((o) => o.value === plan.path) ? plan.path : '';
+        sel.addEventListener('change', () => { savePlan({ ...loadPlan(), path: sel.value }); render(); });
+        $('l-status').textContent = `${topics.length} topics, ${labsIdx.length} labs and ${cmdIdx.length} commands indexed.`;
+        render();
+      })
+      .catch(() => {
+        $('l-status').textContent = 'The data could not be loaded. Rebuild the site and reload.';
+      });
+
+    $('w-target').addEventListener('change', (e) => {
+      const h = Number((e.target as HTMLInputElement).value);
+      if (Number.isFinite(h) && h >= 1 && h <= 80) savePlan({ ...loadPlan(), weeklyMinutes: Math.round(h * 60) });
+      render();
+    });
+    $('log-btn').addEventListener('click', () => {
+      const m = Number(($('log-min') as HTMLInputElement).value);
+      const ok = logStudy(m);
+      $('log-msg').textContent = ok ? `Logged ${m} minutes.` : 'Enter a whole number from 1 to 600.';
+      if (ok) { ($('log-min') as HTMLInputElement).value = ''; render(); }
+    });
+    $('goal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = $('goal-text') as HTMLInputElement;
+      if (addGoal(inp.value)) { inp.value = ''; render(); }
+    });
+  }
+</script>

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Semgrep",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Static analysis tool that matches code patterns and rules.",
+  "verification": {
+    "status": "unverified"
+  }
+}

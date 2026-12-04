@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "apt autoremove",
+  "platform": "linux",
+  "category": "C5",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Removes dependencies that are no longer needed.",
+  "verification": {
+    "status": "unverified"
+  }
+}

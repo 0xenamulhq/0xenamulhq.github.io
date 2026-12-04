@@ -1,0 +1,86 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Security Analyst",
+  "overview": "Monitors and improves an organisation's security posture across alerts, vulnerabilities and policies.",
+  "does": "Combines alert handling, vulnerability follow-up, reviews and small improvements, and reports risk to management.",
+  "daily": [
+    "Review security alerts and reports",
+    "Follow up on vulnerabilities",
+    "Review access and configuration",
+    "Update procedures and documentation",
+    "Report on security status"
+  ],
+  "examples": [
+    "Found stale admin accounts during a review and had them removed.",
+    "Tracked a critical patch to completion."
+  ],
+  "foundations": [
+    "Networking and operating systems",
+    "Security principles and frameworks",
+    "Logging",
+    "Communication"
+  ],
+  "technical": [
+    "Vulnerability management",
+    "Log analysis",
+    "Security controls review",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "optional"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Windows and Linux",
+    "Security tools",
+    "Ticketing"
+  ],
+  "tools": [
+    "Splunk",
+    "Nessus or OpenVAS",
+    "Wireshark"
+  ],
+  "projects": [
+    "Write a short security review of a small lab environment",
+    "Run a vulnerability scan on your lab and prioritise the results"
+  ],
+  "certifications": [
+    "CompTIA Security+",
+    "CySA+"
+  ],
+  "progression": {
+    "beginner": "Learn core security concepts and tools.",
+    "intermediate": "Own a part of the security programme.",
+    "advanced": "Specialise or move into engineering or management."
+  },
+  "related": [
+    "soc-analyst",
+    "software-vulnerability-analyst",
+    "grc-analyst"
+  ],
+  "trends": [
+    "Roles are splitting into more specific specialisations"
+  ],
+  "suits": "People who like a broad view and steady improvement.",
+  "lessSuited": "People who want deep specialisation early.",
+  "profile": {
+    "programming": 2,
+    "networking": 3,
+    "systems": 3,
+    "research": 2,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

@@ -1,0 +1,75 @@
+{
+  "name": "cat",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints the contents of files to standard output, or joins several files.",
+  "why": "The quickest way to read short text files and feed them into pipes.",
+  "syntax": "cat [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-n",
+      "meaning": "Number every output line."
+    },
+    {
+      "flag": "-A",
+      "meaning": "Show non-printing characters: $ at line ends, ^I for tabs."
+    },
+    {
+      "flag": "-s",
+      "meaning": "Squeeze multiple blank lines into one."
+    },
+    {
+      "flag": "-b",
+      "meaning": "Number non-empty lines only."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "cat /etc/hostname",
+      "explain": "Print a small file."
+    },
+    "intermediate": {
+      "cmd": "cat -A script.sh",
+      "explain": "Reveal hidden characters such as Windows line endings (^M)."
+    }
+  },
+  "sampleOutput": "lab-vm",
+  "outputExplained": "Whatever is in the file is printed as is.",
+  "commonErrors": [
+    {
+      "error": "cat: x: Is a directory",
+      "cause": "The argument is a directory.",
+      "fix": "Use ls or cat on a file inside it."
+    },
+    {
+      "error": "cat: x: Permission denied",
+      "cause": "No read permission.",
+      "fix": "Use an account with read access."
+    }
+  ],
+  "securityUses": [
+    "Read configuration files in your own lab.",
+    "Diagnose broken scripts caused by hidden characters."
+  ],
+  "related": [
+    "less",
+    "head",
+    "tail"
+  ],
+  "exercise": "Use cat -A to find a carriage return in a file created on Windows.",
+  "safety": "Avoid cat on binary files, which can scramble the terminal. Use file first.",
+  "check": [
+    "cat"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "cat (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

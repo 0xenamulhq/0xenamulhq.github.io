@@ -1,0 +1,85 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "SIEM Engineer",
+  "overview": "Specialises in the SIEM platform: data onboarding, parsing, searches, dashboards and performance.",
+  "does": "Brings log sources into the SIEM, writes parsers, builds dashboards and searches, and keeps the platform fast and reliable.",
+  "daily": [
+    "Onboard new log sources",
+    "Write and test parsers",
+    "Build dashboards and reports",
+    "Tune performance and storage",
+    "Support analysts and engineers"
+  ],
+  "examples": [
+    "Built a parser for a new application's logs so analysts could search by user.",
+    "Reduced search time by fixing a heavy query."
+  ],
+  "foundations": [
+    "Logging and log formats",
+    "Linux and networking",
+    "Query languages",
+    "Data modelling"
+  ],
+  "technical": [
+    "SIEM administration",
+    "Parsing and normalisation",
+    "Query optimisation",
+    "Dashboards"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "SQL",
+      "need": "useful"
+    },
+    {
+      "name": "Regular expressions",
+      "need": "essential"
+    }
+  ],
+  "environments": [
+    "SIEM platform",
+    "Linux",
+    "Cloud services"
+  ],
+  "tools": [
+    "Splunk",
+    "Wazuh"
+  ],
+  "projects": [
+    "Onboard three different log sources into a lab SIEM and normalise them",
+    "Build a dashboard for failed logins"
+  ],
+  "certifications": [
+    "Splunk certifications",
+    "SC-200"
+  ],
+  "progression": {
+    "beginner": "Learn a SIEM and log formats.",
+    "intermediate": "Own onboarding and parsing for many sources.",
+    "advanced": "Design the architecture and retention strategy."
+  },
+  "related": [
+    "security-operations-engineer",
+    "detection-engineer",
+    "soc-analyst"
+  ],
+  "trends": [
+    "Cloud-native SIEMs and data lakes are changing the work"
+  ],
+  "suits": "People who like organising data and making tools reliable.",
+  "lessSuited": "People who prefer hands-on attacks.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 4,
+    "research": 2,
+    "writing": 3,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

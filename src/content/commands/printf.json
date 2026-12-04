@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "printf",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints formatted text with predictable behaviour.",
+  "verification": {
+    "status": "unverified"
+  }
+}

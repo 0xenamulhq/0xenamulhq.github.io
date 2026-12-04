@@ -1,0 +1,65 @@
+{
+  "name": "tr",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Translates, squeezes or deletes characters from standard input.",
+  "why": "Fast character-level cleanup.",
+  "syntax": "tr [OPTION]... SET1 [SET2]",
+  "flags": [
+    {
+      "flag": "-d",
+      "meaning": "Delete characters in SET1."
+    },
+    {
+      "flag": "-s",
+      "meaning": "Squeeze repeated characters in SET1 into one."
+    },
+    {
+      "flag": "-c",
+      "meaning": "Use the complement of SET1."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "echo Hello | tr 'a-z' 'A-Z'",
+      "explain": "Convert to upper case."
+    },
+    "intermediate": {
+      "cmd": "tr -d '\\r' < dos.txt > unix.txt",
+      "explain": "Remove Windows carriage returns."
+    }
+  },
+  "sampleOutput": "HELLO",
+  "outputExplained": "Characters are mapped one to one in order.",
+  "commonErrors": [
+    {
+      "error": "tr: when not truncating set1, string2 must be non-empty",
+      "cause": "SET2 missing.",
+      "fix": "Supply SET2 or use -d."
+    }
+  ],
+  "securityUses": [
+    "Clean captured text before further processing."
+  ],
+  "related": [
+    "sed",
+    "cut",
+    "cat"
+  ],
+  "exercise": "Convert a file of mixed case words to lowercase.",
+  "safety": "Safe.",
+  "check": [
+    "tr"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "tr (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

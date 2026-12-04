@@ -1,0 +1,57 @@
+---
+const parts = [
+  { n: 'Definition and core mechanism', d: 'Say why the flaw exists in the design: which component trusts which input, and what the parser or framework assumes. One short paragraph a developer would nod at.' },
+  { n: 'Initial recon and detection signals', d: 'The exact headers, endpoints, parameters or error messages that tipped you off. A reader should be able to spot the same signal on their next test.' },
+  { n: 'Exploitation and chaining', d: 'The raw request and response from Burp Repeater, trimmed to what matters. If a low-impact bug becomes high impact, show each link of the chain in order.' },
+  { n: 'Whitebox: source to sink', d: 'Five to ten lines of the vulnerable code. Mark where untrusted input enters and the dangerous call it reaches.' },
+  { n: 'Report and remediation', d: 'A four-line impact summary a manager can read, then the patched code a developer can paste.' },
+];
+const lab = [
+  'Title, platform, difficulty and date, with the scope you were allowed to test',
+  'Goal in one sentence',
+  'Recon: what you ran and what stood out',
+  'Dead ends you ruled out, briefly. This shows your reasoning.',
+  'The working path with commands and output',
+  'Root cause and the fix',
+  'What you would do differently next time',
+];
+---
+
+<section class="mx-auto max-w-3xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Write-up guide</h1>
+  <p class="mt-2 text-muted">Write like an engineer handing over a runbook. Create files with <code class="font-mono text-body">npm run new -- kb "Title"</code> or <code class="font-mono text-body">npm run new -- writeup "Title"</code>.</p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Knowledge-base note: five parts</h2>
+  <ol class="mt-4 space-y-4">
+    {
+      parts.map((p, i) => (
+        <li class="flex gap-4 rounded-xl border border-line bg-card p-4">
+          <span class="font-mono text-emerald-400" aria-hidden="true">{i + 1}</span>
+          <div>
+            <h3 class="font-semibold text-bright">{p.n}</h3>
+            <p class="mt-1 text-body">{p.d}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Lab write-up</h2>
+  <ul class="mt-4 space-y-2 text-body">
+    {lab.map((l) => (
+      <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{l}</span></li>
+    ))}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Before you publish</h2>
+  <ul class="mt-4 space-y-2 text-body">
+    {
+      [
+        'Remove flags, tokens, real credentials and any target that is not a lab or authorised.',
+        'Platform rules: many platforms ban publishing solutions to active or retired paid content. Check before posting.',
+        'Write the steps in your own words. Credit any walkthrough you used.',
+        'Set draft: false only when it is finished.',
+      ].map((l) => <li class="flex gap-3"><span class="font-mono text-amber-300" aria-hidden="true">!</span><span>{l}</span></li>)
+    }
+  </ul>
+</section>

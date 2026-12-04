@@ -1,0 +1,70 @@
+{
+  "name": "awk",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "A small language for processing text split into fields.",
+  "why": "Selects and calculates on columns, which most logs and tool outputs have.",
+  "syntax": "awk [-F fs] [-v var=value] 'program' [file...]",
+  "flags": [
+    {
+      "flag": "-F fs",
+      "meaning": "Set the field separator (default: whitespace)."
+    },
+    {
+      "flag": "-v var=value",
+      "meaning": "Set an awk variable before the program runs."
+    },
+    {
+      "flag": "-f progfile",
+      "meaning": "Read the program from a file."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "awk '{print $1}' access.log",
+      "explain": "Print the first column of each line."
+    },
+    "intermediate": {
+      "cmd": "awk -F: '$3 == 0 {print $1}' /etc/passwd",
+      "explain": "Print user names whose UID is 0."
+    },
+    "advanced": {
+      "cmd": "awk '{c[$1]++} END {for (i in c) print c[i], i}' access.log | sort -nr | head",
+      "explain": "Count requests per first column and show the top ones."
+    }
+  },
+  "sampleOutput": "root",
+  "outputExplained": "Only fields that satisfied the condition are printed.",
+  "commonErrors": [
+    {
+      "error": "awk: syntax error",
+      "cause": "Unbalanced quotes or braces.",
+      "fix": "Wrap the program in single quotes and check braces."
+    }
+  ],
+  "securityUses": [
+    "Summarise logs, find accounts with UID 0."
+  ],
+  "related": [
+    "cut",
+    "sed",
+    "sort",
+    "uniq"
+  ],
+  "exercise": "Print the usernames and shells from /etc/passwd using awk.",
+  "safety": "Safe. Programs can run other commands, so do not paste unknown awk code.",
+  "check": [
+    "awk"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "mawk 1.3.4 20240123",
+    "checked": "2026-12-03"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "make",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Builds programs by following rules in a Makefile.",
+  "verification": {
+    "status": "unverified"
+  }
+}

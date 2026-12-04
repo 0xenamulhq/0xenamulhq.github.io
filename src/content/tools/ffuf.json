@@ -1,0 +1,122 @@
+{
+  "name": "FFuF",
+  "category": "Web App & Recon",
+  "aliases": ["ffuf"],
+  "tagline": "FFuF is a fast web fuzzer that replaces the FUZZ keyword in a URL, header or body with wordlist entries to find content, parameters, virtual hosts and weak inputs.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first content discovery scan and read the results.",
+      "concepts": [
+        "The FUZZ keyword marks the spot where each wordlist entry is inserted",
+        "Matchers (-mc) choose which responses to show and filters (-fc, -fs) hide noise",
+        "Every response is judged by status code, size, word count and line count"
+      ],
+      "commands": [
+        {"cmd": "ffuf -u http://<target-ip>/FUZZ -w /usr/share/wordlists/dirb/common.txt", "note": "Basic directory and file discovery. Shows hits with the default matcher set."},
+        {"cmd": "ffuf -u http://<target-ip>/FUZZ -w /usr/share/wordlists/dirb/common.txt -mc 200,301,302,403", "note": "Limits output to the status codes you care about."},
+        {"cmd": "ffuf -u http://<target-ip>/FUZZ -w /usr/share/wordlists/dirb/common.txt -e .php,.txt,.bak", "note": "Appends each extension to every word so files are tested as well as directories."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Use filters, multiple positions and saved output in real tasks.",
+      "concepts": [
+        "Filters such as -fs, -fw, -fl and -fc remove the repeated default response",
+        "Named keywords (-w list:KEYWORD) allow several fuzz positions in one run",
+        "Output formats (-of json, csv, html) let other tools consume results"
+      ],
+      "commands": [
+        {"cmd": "ffuf -u http://<target-ip>/FUZZ -w /usr/share/wordlists/dirb/common.txt -fs 4242", "note": "Hides responses with a fixed size, which is common for custom 404 pages that return 200."},
+        {"cmd": "ffuf -u http://<target-ip>/ -H 'Host: FUZZ.example.com' -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-5000.txt -fs 4242", "note": "Virtual host discovery by fuzzing the Host header. Set -fs to the size of the default response."},
+        {"cmd": "ffuf -u http://<target-ip>/login -X POST -d 'username=admin&password=FUZZ' -H 'Content-Type: application/x-www-form-urlencoded' -w /usr/share/wordlists/rockyou.txt -fr 'Invalid'", "note": "Tests passwords against your own lab login form. Filters out responses that contain the failure message."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune speed and accuracy, and combine several wordlists.",
+      "concepts": [
+        "Auto calibration (-ac) learns the baseline response and filters it automatically",
+        "Modes clusterbomb and pitchfork control how multiple wordlists are combined",
+        "Rate and thread options protect fragile targets and keep scans inside the rules of engagement"
+      ],
+      "commands": [
+        {"cmd": "ffuf -u https://<domain>/FUZZ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt -ac -t 40 -rate 100 -o ffuf.json -of json", "note": "Auto calibrated scan with a request rate cap and JSON output."},
+        {"cmd": "ffuf -u 'https://<domain>/api/FUZZ1/FUZZ2' -w endpoints.txt:FUZZ1 -w ids.txt:FUZZ2 -mode clusterbomb -ac", "note": "Tests every combination of endpoint and identifier. Use pitchfork instead to pair lines one to one."},
+        {"cmd": "ffuf -request req.txt -request-proto https -w /usr/share/seclists/Fuzzing/special-chars.txt -ac", "note": "Fuzzes a raw request saved from Burp, with FUZZ placed inside the file."}
+      ]
+    },
+    "expert": {
+      "goal": "Automate at scale and understand where ffuf output misleads.",
+      "concepts": [
+        "ffuf sends requests concurrently with Go goroutines, so a high thread count can overload a target and produce false results",
+        "Calibration compares responses to a baseline, so dynamic pages with changing sizes can defeat it",
+        "Matching on one property such as size is brittle, so combine status, words and regex filters"
+      ],
+      "commands": [
+        {"cmd": "ffuf -u https://<domain>/FUZZ -w wordlist.txt -ac -replay-proxy http://127.0.0.1:8080 -o hits.json -of json", "note": "Sends only matched requests to Burp so you can review real hits without flooding the proxy history."},
+        {"cmd": "jq -r '.results[] | [.status, .length, .url] | @tsv' hits.json", "note": "Extracts status, length and URL from ffuf JSON output for triage or the next tool."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Hidden admin panel on a lab web server",
+      "context": "You are testing a TryHackMe machine and the main site shows only a landing page. You need to find unlinked paths that could expose an admin area.",
+      "approach": [
+        "Request a missing page by hand and note the baseline size and status",
+        "Run ffuf with a common wordlist and the -ac option",
+        "Add extensions like .php and .bak for the same wordlist",
+        "Review hits with 301, 302 and 403 codes since they often mark real directories",
+        "Open the hits in the browser and record them in your notes"
+      ],
+      "outcome": "You locate an unlinked admin path and a backup file to report as an information disclosure finding."
+    },
+    {
+      "title": "Virtual host discovery on an in-scope server",
+      "context": "An authorized engagement gives you one IP address that hosts several applications. The client confirmed that all subdomains of example.com are in scope.",
+      "approach": [
+        "Request the IP directly and record the default response size",
+        "Fuzz the Host header with a subdomain wordlist",
+        "Filter by the default size so only distinct vhosts remain",
+        "Add each new hostname to /etc/hosts",
+        "Verify each hit in the browser before testing it"
+      ],
+      "outcome": "You find an internal staging virtual host that was not in DNS and add it to the test plan."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Subdomains to live hosts to content discovery",
+      "steps": [
+        {"tool": "Subfinder", "cmd": "subfinder -d example.com -silent -o subs.txt", "why": "Builds the list of subdomains that feed the probe step."},
+        {"tool": "httpx", "cmd": "httpx -l subs.txt -silent -o live.txt", "why": "Keeps only hosts that answer over HTTP or HTTPS so ffuf does not waste requests."},
+        {"tool": "FFuF", "cmd": "ffuf -u HOST/FUZZ -w /usr/share/wordlists/dirb/common.txt -ac -mc 200,301,302,403 -o ffuf.json -of json", "why": "Run once per host from live.txt, replacing HOST with the URL, to find paths on each live host."},
+        {"tool": "jq", "cmd": "jq -r '.results[].url' ffuf.json", "why": "Pulls the discovered URLs into a list for manual review or Burp."}
+      ]
+    },
+    {
+      "title": "Fuzz, then replay interesting hits in Burp",
+      "steps": [
+        {"tool": "FFuF", "cmd": "ffuf -u https://<domain>/FUZZ -w /usr/share/seclists/Discovery/Web-Content/raft-small-words.txt -ac -o hits.json -of json", "why": "Finds candidate paths quickly without proxy overhead."},
+        {"tool": "jq", "cmd": "jq -r '.results[].url' hits.json > hits.txt", "why": "Turns the JSON results into a plain URL list."},
+        {"tool": "curl", "cmd": "while read u; do curl -s -o /dev/null -x http://127.0.0.1:8080 -k \"$u\"; done < hits.txt", "why": "Pushes only the hits through Burp so they appear in the site map."},
+        {"tool": "Burp Suite", "cmd": "burpsuite", "why": "Review the site map and send the interesting requests to Repeater."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Gobuster", "useWhen": "You want a simple directory, DNS or vhost brute forcer and do not need multiple fuzz positions."},
+    {"name": "Feroxbuster", "useWhen": "You need automatic recursion into discovered directories."},
+    {"name": "wfuzz", "useWhen": "You prefer its payload and encoder system or are working from existing wfuzz notes."},
+    {"name": "Burp Intruder", "useWhen": "You need to fuzz inside a request you are already inspecting in Burp."}
+  ],
+  "pitfalls": [
+    "Running without a filter on a site that returns 200 for everything produces thousands of false hits, so always check the baseline or use -ac",
+    "High thread counts and rates can crash fragile hosts or break rules of engagement, so confirm authorization and scope before any scan",
+    "Forgetting to place FUZZ in the right spot, or fuzzing the wrong Host header, silently gives empty or misleading results"
+  ],
+  "interviewQs": [
+    {"q": "What is the FUZZ keyword in ffuf?", "a": "It is the placeholder that ffuf replaces with each wordlist entry. It can appear in the URL, headers or body."},
+    {"q": "How do you deal with a server that returns 200 for every path?", "a": "Check the baseline response and filter by size, word count or line count, or use -ac for auto calibration. Then confirm any hit manually."},
+    {"q": "What is the difference between clusterbomb and pitchfork mode?", "a": "Clusterbomb tries every combination of entries across the wordlists. Pitchfork pairs entries by position, so line one of each list is used together."},
+    {"q": "How would you find virtual hosts with ffuf?", "a": "Fuzz the Host header with a subdomain wordlist against the server IP and filter out the default response size. The remaining responses are likely distinct virtual hosts."}
+  ]
+}

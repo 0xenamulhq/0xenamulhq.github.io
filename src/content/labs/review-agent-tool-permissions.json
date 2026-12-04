@@ -1,0 +1,53 @@
+{
+  "title": "Review the tool permissions of an AI agent design",
+  "topics": [
+    "agent-permission-boundaries",
+    "insecure-tool-integration"
+  ],
+  "difficulty": "advanced",
+  "minutes": 60,
+  "objective": "Review a described agent design on paper, find where untrusted input could trigger a harmful action, and propose permission boundaries.",
+  "prerequisites": [
+    "You understand how an agent calls tools.",
+    "You completed the prompt injection lab or have read about it."
+  ],
+  "environment": {
+    "kind": "sample-data",
+    "name": "A short agent design you write for this exercise",
+    "setup": [
+      "Write a one-page description of an imaginary assistant that can read email, search files and send messages.",
+      "List its tools and the data each one can reach."
+    ]
+  },
+  "authorisation": "This is a paper review of a design you invented. No real system is tested.",
+  "steps": [
+    "Draw the data flow: what untrusted content enters, and which tools consume it.",
+    "Mark each tool by what it can read, change or send.",
+    "Identify paths where text from an outside source could lead to a sensitive action.",
+    "Propose controls: least privilege per tool, confirmation for sensitive actions, separate contexts, and logging.",
+    "Rank the remaining risks and explain which you accept and why."
+  ],
+  "observations": [
+    "The riskiest designs combine access to private data, exposure to untrusted content and the ability to send data out.",
+    "Narrowing each tool's permissions reduces impact more than trying to detect malicious text.",
+    "Confirmation steps work only when they show the real action clearly."
+  ],
+  "questions": [
+    "Which one capability would you remove first, and what would the product lose?",
+    "How would you test that your boundaries hold after the next feature is added?",
+    "What would you log to investigate an incident later?"
+  ],
+  "evidence": "Your data-flow diagram, the permission table and the ranked risk list.",
+  "safety": "Keep this a design exercise. If you later test a real agent, do it only with permission and with synthetic data.",
+  "references": [
+    {
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b17-ai-and-machine-learning-security",
+  "lastReviewed": "2026-12-04",
+  "commands": [],
+  "tools": []
+}

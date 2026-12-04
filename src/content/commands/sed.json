@@ -1,0 +1,82 @@
+{
+  "name": "sed",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "A stream editor that transforms text line by line.",
+  "why": "Edits and rewrites text in pipelines without opening an editor.",
+  "syntax": "sed [OPTION]... {script} [input-file]...",
+  "flags": [
+    {
+      "flag": "-n",
+      "meaning": "Do not print lines automatically; use with the p command."
+    },
+    {
+      "flag": "-e SCRIPT",
+      "meaning": "Add a script. Can be repeated."
+    },
+    {
+      "flag": "-i[SUFFIX]",
+      "meaning": "Edit the file in place, optionally keeping a backup with SUFFIX."
+    },
+    {
+      "flag": "-E",
+      "meaning": "Use extended regular expressions."
+    },
+    {
+      "flag": "-f FILE",
+      "meaning": "Read the script from a file."
+    },
+    {
+      "flag": "s/old/new/g",
+      "meaning": "Substitute old with new, everywhere on the line."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "sed 's/http:/https:/' links.txt",
+      "explain": "Replace the first http: on each line."
+    },
+    "intermediate": {
+      "cmd": "sed -n '10,20p' file.txt",
+      "explain": "Print only lines 10 to 20."
+    },
+    "advanced": {
+      "cmd": "sed -i.bak '/^#/d' config.conf",
+      "explain": "Delete comment lines in place and keep config.conf.bak."
+    }
+  },
+  "sampleOutput": "https://example.test/a\nhttps://example.test/b",
+  "outputExplained": "The transformed lines are printed; the original file is unchanged unless -i is used.",
+  "commonErrors": [
+    {
+      "error": "sed: -e expression #1, char 5: unterminated `s' command",
+      "cause": "Missing delimiter or unescaped slash.",
+      "fix": "Use another delimiter such as s|a/b|c|."
+    }
+  ],
+  "securityUses": [
+    "Normalise logs and wordlists.",
+    "Strip headers from captured data."
+  ],
+  "related": [
+    "awk",
+    "grep",
+    "tr"
+  ],
+  "exercise": "Remove comments and blank lines from a copy of a config file.",
+  "safety": "-i changes files in place. Use a backup suffix or work on a copy.",
+  "check": [
+    "sed"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "sed (GNU sed) 4.9",
+    "checked": "2026-12-03"
+  }
+}

@@ -1,0 +1,142 @@
+---
+import { url } from '../../utils/url';
+const TYPES = [
+  ['topic', 'Topics'],
+  ['command', 'Commands and tools'],
+  ['role', 'Career roles'],
+  ['career-domain', 'Career domains'],
+  ['knowledge-domain', 'Knowledge domains'],
+  ['tool', 'Tools'],
+  ['lab', 'Practical labs'],
+  ['track', 'Learning tracks'],
+];
+---
+
+<section class="mx-auto max-w-4xl px-5 py-12 sm:px-8" data-search data-base={import.meta.env.BASE_URL.replace(/\/$/, '')} data-index={url('/admin/data/search-index.json')}>
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Search</h1>
+  <p class="mt-2 max-w-2xl text-muted">Topics, roles, domains, tools and tracks. Commands and tools are included. Practical labs are included. Notes join in a later phase.</p>
+
+  <form role="search" class="mt-6">
+    <label for="q" class="sr-only">Search</label>
+    <input id="q" type="search" autocomplete="off" placeholder="Try: jwt, kerberos, burp, incident response" class="w-full rounded-md border border-line-hi bg-card px-4 py-2.5 text-bright placeholder:text-muted focus:border-emerald-400/60 focus:outline-none" />
+    <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+      <label class="flex items-center gap-2 text-muted">Type
+        <select id="f-type" class="rounded border border-line-hi bg-card px-2 py-1 text-body">
+          <option value="">All</option>
+          {TYPES.map(([v, l]) => <option value={v}>{l}</option>)}
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-muted">Domain
+        <select id="f-domain" class="max-w-[14rem] rounded border border-line-hi bg-card px-2 py-1 text-body"><option value="">All</option></select>
+      </label>
+      <label class="flex items-center gap-2 text-muted">Difficulty
+        <select id="f-diff" class="rounded border border-line-hi bg-card px-2 py-1 text-body">
+          <option value="">All</option><option>beginner</option><option>intermediate</option><option>advanced</option><option>research</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-muted">Importance
+        <select id="f-imp" class="rounded border border-line-hi bg-card px-2 py-1 text-body">
+          <option value="">All</option><option>core</option><option>recommended</option><option>optional</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-muted"><input id="f-fav" type="checkbox" class="accent-emerald-400" /> Favourites only</label>
+    </div>
+  </form>
+
+  <p id="status" class="mt-4 font-mono text-xs text-muted" aria-live="polite">Loading index…</p>
+  <ul id="results" class="mt-3 divide-y divide-line rounded-xl border border-line bg-card" hidden></ul>
+
+  <div id="recent-wrap" class="mt-8" hidden>
+    <h2 class="text-lg font-semibold text-bright">Recently visited</h2>
+    <ul id="recent" class="mt-3 flex flex-wrap gap-2"></ul>
+  </div>
+</section>
+
+<script>
+  import { search } from '../../lib/kms-search.mjs';
+  import { loadTopics, loadRecent } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-search]');
+  if (root) {
+    const base = root.dataset.base ?? '';
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const q = $<HTMLInputElement>('q');
+    const fType = $<HTMLSelectElement>('f-type');
+    const fDomain = $<HTMLSelectElement>('f-domain');
+    const fDiff = $<HTMLSelectElement>('f-diff');
+    const fImp = $<HTMLSelectElement>('f-imp');
+    const fFav = $<HTMLInputElement>('f-fav');
+    document.querySelector('form[role=search]')?.addEventListener('submit', (e) => e.preventDefault());
+    const status = $('status');
+    const list = $('results');
+    let index: any[] = [];
+    const LABEL: Record<string, string> = { topic: 'Topic', command: 'Command', role: 'Role', 'career-domain': 'Career domain', 'knowledge-domain': 'Knowledge domain', tool: 'Tool', lab: 'Lab', track: 'Track' };
+
+    function li(e: any) {
+      const item = document.createElement('li');
+      item.className = 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-2.5';
+      const a = document.createElement('a');
+      a.href = base + e.url;
+      a.className = 'text-bright hover:text-emerald-300';
+      a.textContent = e.title;
+      const meta = document.createElement('span');
+      meta.className = 'font-mono text-xs text-muted';
+      meta.textContent = [LABEL[e.type] ?? e.type, e.difficulty, e.importance].filter(Boolean).join(' · ');
+      item.append(a, meta);
+      return item;
+    }
+
+    function run() {
+      const favs = fFav.checked ? new Set(Object.entries(loadTopics()).filter(([, v]) => v.fav).map(([id]) => `topic:${id}`)) : undefined;
+      const results = search(index, q.value, { type: fType.value, domain: fDomain.value, difficulty: fDiff.value, importance: fImp.value, ids: favs });
+      list.replaceChildren(...results.slice(0, 60).map(li));
+      list.hidden = results.length === 0;
+      const active = q.value.trim() || fType.value || fDomain.value || fDiff.value || fImp.value || fFav.checked;
+      status.textContent = !active
+        ? `${index.length} items indexed. Type to search or pick a filter.`
+        : results.length === 0
+          ? 'No matches. Try fewer words or clear a filter.'
+          : `${results.length} match${results.length === 1 ? '' : 'es'}${results.length > 60 ? ' (showing the first 60)' : ''}`;
+      const u = new URL(location.href);
+      if (q.value.trim()) u.searchParams.set('q', q.value.trim()); else u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+    }
+
+    function showRecent() {
+      const ids = loadRecent();
+      const byId = new Map(index.filter((e) => e.type === 'topic').map((e) => [e.id, e]));
+      const items = ids.map((id) => byId.get(id)).filter(Boolean);
+      $('recent-wrap').hidden = items.length === 0;
+      $('recent').replaceChildren(
+        ...items.map((e: any) => {
+          const x = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = base + e.url;
+          a.textContent = e.title;
+          a.className = 'inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300';
+          x.append(a);
+          return x;
+        }),
+      );
+    }
+
+    fetch(root.dataset.index ?? '')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data) => {
+        index = data.index;
+        for (const [id, name] of Object.entries<string>(data.domains).sort((a, b) => a[1].localeCompare(b[1]))) {
+          const o = document.createElement('option');
+          o.value = id;
+          o.textContent = name;
+          fDomain.append(o);
+        }
+        q.value = new URL(location.href).searchParams.get('q') ?? '';
+        [q, fType, fDomain, fDiff, fImp, fFav].forEach((el) => el.addEventListener('input', run));
+        run();
+        showRecent();
+      })
+      .catch(() => {
+        status.textContent = 'The search index could not be loaded. Rebuild the site and reload.';
+      });
+  }
+</script>

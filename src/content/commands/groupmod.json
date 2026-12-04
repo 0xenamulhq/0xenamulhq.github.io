@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "groupmod",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Modifies a group.",
+  "verification": {
+    "status": "unverified"
+  }
+}

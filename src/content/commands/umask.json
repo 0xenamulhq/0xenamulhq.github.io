@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "umask",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Sets the default permissions removed from newly created files.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "name": "chmod",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Changes the permission bits of files and directories.",
+  "why": "Permissions are the basic access-control layer; wrong values are a common cause of leaks and failures.",
+  "syntax": "chmod [OPTION]... MODE[,MODE]... FILE...",
+  "flags": [
+    {
+      "flag": "-R",
+      "meaning": "Apply recursively to directories and their contents."
+    },
+    {
+      "flag": "-v",
+      "meaning": "Verbosely report each change."
+    },
+    {
+      "flag": "-c",
+      "meaning": "Report only when a change is made."
+    },
+    {
+      "flag": "--reference=RFILE",
+      "meaning": "Copy the mode from another file."
+    },
+    {
+      "flag": "u+x / g-w / o=r",
+      "meaning": "Symbolic modes: who (u,g,o,a), operator (+,-,=), permission (r,w,x)."
+    },
+    {
+      "flag": "640",
+      "meaning": "Octal mode: 4 read, 2 write, 1 execute for owner, group and other."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "chmod u+x script.sh",
+      "explain": "Let the owner execute the script."
+    },
+    "intermediate": {
+      "cmd": "chmod 640 secrets.txt",
+      "explain": "Owner read/write, group read, others nothing."
+    },
+    "advanced": {
+      "cmd": "chmod -R g-w,o-rwx /srv/app",
+      "explain": "Remove group write and all other access recursively."
+    }
+  },
+  "sampleOutput": "mode of 'secrets.txt' changed from 0644 (rw-r--r--) to 0640 (rw-r-----)",
+  "outputExplained": "With -c or -v, chmod reports old and new modes.",
+  "commonErrors": [
+    {
+      "error": "chmod: changing permissions of 'x': Operation not permitted",
+      "cause": "You do not own the file.",
+      "fix": "Use the owner or sudo where appropriate."
+    },
+    {
+      "error": "chmod: invalid mode",
+      "cause": "Mode string not understood.",
+      "fix": "Use e.g. 640 or u+rwx."
+    }
+  ],
+  "securityUses": [
+    "Fix over-permissive files such as world-writable scripts or private keys found during review.",
+    "Understand setuid/setgid bits (4000, 2000) that matter in privilege escalation."
+  ],
+  "related": [
+    "chown",
+    "ls",
+    "umask",
+    "getfacl"
+  ],
+  "exercise": "Create a file, set it to 777, then correct it to the least permission that still works.",
+  "safety": "Never use chmod -R 777. Recursive changes on system directories can break the system and weaken security.",
+  "check": [
+    "chmod"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "chmod (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

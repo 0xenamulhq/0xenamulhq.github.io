@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "cmake",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Generates build files for C and C++ projects.",
+  "verification": {
+    "status": "unverified"
+  }
+}

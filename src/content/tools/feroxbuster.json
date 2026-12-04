@@ -1,0 +1,122 @@
+{
+  "name": "Feroxbuster",
+  "category": "Web App & Recon",
+  "aliases": [],
+  "tagline": "Feroxbuster is a fast, recursive content discovery tool written in Rust that finds hidden files and directories on web servers.",
+  "levels": {
+    "basic": {
+      "goal": "Run a first recursive scan and read the output.",
+      "concepts": [
+        "Recursion means that when a directory is found, Feroxbuster scans inside it automatically",
+        "A wordlist supplies the names to try and extensions add file variants",
+        "Each result line shows status code, size and URL"
+      ],
+      "commands": [
+        {"cmd": "feroxbuster -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt", "note": "Basic recursive scan with the chosen wordlist."},
+        {"cmd": "feroxbuster -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -x php,txt,html", "note": "Adds file extensions to every word."},
+        {"cmd": "feroxbuster -u http://<target-ip> -w /usr/share/wordlists/dirb/common.txt -o ferox.txt", "note": "Saves results to a file for later review."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Control depth, filters and authentication in day to day scans.",
+      "concepts": [
+        "Depth (-d) limits how many levels of recursion are followed",
+        "Status code filters (-C) and size filters (-S) cut noise from wildcard responses",
+        "Headers and cookies let you scan areas behind a login in your own test account"
+      ],
+      "commands": [
+        {"cmd": "feroxbuster -u https://<domain> -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt -d 2 -t 30", "note": "Limits recursion to two levels with 30 threads."},
+        {"cmd": "feroxbuster -u https://<domain> -w /usr/share/wordlists/dirb/common.txt -C 404,403 -S 1024", "note": "Filters out 404 and 403 status codes and responses of 1024 bytes."},
+        {"cmd": "feroxbuster -u https://<domain> -w /usr/share/wordlists/dirb/common.txt -H 'Authorization: Bearer <token>' -k", "note": "Scans with an auth header and skips TLS verification for lab certificates."}
+      ]
+    },
+    "advanced": {
+      "goal": "Tune for speed and accuracy and handle several targets.",
+      "concepts": [
+        "Auto tuning (--auto-tune) slows the scan when the server errors and speeds up when it is healthy",
+        "Collection options (--collect-extensions, --collect-backups) look for backup variants of discovered files",
+        "Reading targets from stdin allows several hosts to be scanned in one run"
+      ],
+      "commands": [
+        {"cmd": "feroxbuster -u https://<domain> -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt --auto-tune --rate-limit 100", "note": "Adaptive scan with a hard request rate cap."},
+        {"cmd": "feroxbuster -u https://<domain> -w /usr/share/wordlists/dirb/common.txt --collect-backups --collect-extensions", "note": "Requests backup variants and learns extensions from found files."},
+        {"cmd": "cat live.txt | feroxbuster --stdin -w /usr/share/wordlists/dirb/common.txt --parallel 2 -q", "note": "Scans a list of URLs from stdin, two at a time, with quiet output."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand internals, automate results and know the limits.",
+      "concepts": [
+        "Feroxbuster uses asynchronous Rust tasks and a scan state file, which lets interrupted scans be resumed",
+        "Link extraction parses response bodies for new paths, which finds content a wordlist would miss but can add out of scope URLs",
+        "Wildcard detection compares responses to random paths, so dynamic pages can still cause false positives"
+      ],
+      "commands": [
+        {"cmd": "feroxbuster -u https://<domain> -w wordlist.txt --json -o ferox.json -q", "note": "Writes machine readable JSON lines for post processing."},
+        {"cmd": "jq -r 'select(.type==\"response\") | .url' ferox.json", "note": "Extracts discovered URLs from the JSON lines output."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Recursive discovery on a CTF web server",
+      "context": "You are on a TryHackMe room where the home page shows nothing useful. The room allows directory enumeration.",
+      "approach": [
+        "Run Feroxbuster with common.txt and a depth of 2",
+        "Add php and txt extensions",
+        "Watch for directories that contain more directories",
+        "Open interesting hits such as admin, backup or config paths",
+        "Note findings for the write up"
+      ],
+      "outcome": "Recursion reveals a nested upload directory that a flat scan would have missed."
+    },
+    {
+      "title": "Scanning behind a login on an authorized test",
+      "context": "A client gave you a test account for a staging application. You need to map pages only visible to logged in users.",
+      "approach": [
+        "Log in with the test account and copy the session cookie",
+        "Pass the cookie with -b and a rate limit with --rate-limit",
+        "Filter the logged out redirect response by size",
+        "Review authenticated paths",
+        "Compare them against the logged out scan"
+      ],
+      "outcome": "You identify authenticated paths that need access control testing."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Live hosts to recursive discovery",
+      "steps": [
+        {"tool": "Subfinder", "cmd": "subfinder -d example.com -silent -o subs.txt", "why": "Collects subdomains that are in scope."},
+        {"tool": "httpx", "cmd": "httpx -l subs.txt -silent -o live.txt", "why": "Filters the list to hosts that answer over HTTP or HTTPS."},
+        {"tool": "Feroxbuster", "cmd": "cat live.txt | feroxbuster --stdin -w /usr/share/wordlists/dirb/common.txt --parallel 2 -q -o ferox.txt", "why": "Recursively scans every live host and saves the output."},
+        {"tool": "grep", "cmd": "grep -E '^(200|301|302)' ferox.txt", "why": "Keeps the successful and redirect results for manual review."}
+      ]
+    },
+    {
+      "title": "Discovery to manual testing in Burp",
+      "steps": [
+        {"tool": "Feroxbuster", "cmd": "feroxbuster -u https://<domain> -w /usr/share/wordlists/dirb/common.txt -x php --json -o ferox.json -q", "why": "Produces a structured list of discovered paths."},
+        {"tool": "jq", "cmd": "jq -r 'select(.type==\"response\") | .url' ferox.json > urls.txt", "why": "Converts results to a plain URL list."},
+        {"tool": "curl", "cmd": "while read u; do curl -s -o /dev/null -x http://127.0.0.1:8080 -k \"$u\"; done < urls.txt", "why": "Sends each discovered URL through Burp so it appears in the site map."},
+        {"tool": "Burp Suite", "cmd": "burpsuite", "why": "Review the site map and test interesting endpoints in Repeater."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Gobuster", "useWhen": "You want a simple non recursive scanner or its DNS and vhost modes."},
+    {"name": "FFuF", "useWhen": "You need to fuzz several positions or place the keyword outside the path."},
+    {"name": "dirsearch", "useWhen": "You prefer a Python tool with built in extension handling and reports."},
+    {"name": "Burp Suite content discovery", "useWhen": "You work in Burp Pro and want results inside the site map."}
+  ],
+  "pitfalls": [
+    "Recursion can create thousands of requests, so set a depth and rate limit and confirm the scan is authorized and in scope",
+    "Link extraction may follow URLs to other hosts or out of scope areas, so review what was requested",
+    "A custom 404 page that returns 200 produces many false hits unless you filter by size, words or status code"
+  ],
+  "interviewQs": [
+    {"q": "How does Feroxbuster differ from Gobuster?", "a": "Feroxbuster recurses into discovered directories automatically and can extract links from responses. Gobuster does not recurse by default."},
+    {"q": "How do you control the load Feroxbuster puts on a target?", "a": "Use -t for threads, --rate-limit for requests per second, -d for depth and --auto-tune to back off on errors."},
+    {"q": "What do you do about wildcard responses?", "a": "Filter by status code, size, words or lines, and compare to a random path. Always verify hits manually."},
+    {"q": "Why might you resume a scan?", "a": "Large recursive scans can take a long time and may be interrupted. Feroxbuster stores scan state and can resume from a state file with --resume-from."}
+  ]
+}

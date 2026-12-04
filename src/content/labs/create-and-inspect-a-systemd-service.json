@@ -1,0 +1,56 @@
+{
+  "title": "Create and inspect a systemd service",
+  "topics": [
+    "services-and-systemd"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 45,
+  "objective": "Write a simple service unit, start it, read its logs and status, and explain how the unit controls the process.",
+  "prerequisites": [
+    "A Linux VM using systemd with administrator rights.",
+    "You can write a short shell script."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A throwaway Linux VM",
+    "setup": [
+      "Use a disposable VM with a snapshot.",
+      "Prepare a harmless script that prints a line every few seconds."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "Write the script and make it executable.",
+    "Write a unit file that runs it as an unprivileged user.",
+    "Reload the service manager, start the service and check its status.",
+    "Read the service logs with the journal tool.",
+    "Kill the process and observe whether the unit restarts it, then change the restart policy and repeat.",
+    "Stop and disable the service and delete the unit file."
+  ],
+  "observations": [
+    "The status output shows the main process, its state and recent log lines.",
+    "The restart behaviour follows the policy in the unit.",
+    "Running as an unprivileged user limits what the script can touch."
+  ],
+  "questions": [
+    "Why is it better to run a service as its own unprivileged user?",
+    "Which unit settings reduce what a compromised service could do?",
+    "How could an attacker abuse a writable unit file or script?"
+  ],
+  "evidence": "Save the unit file, the status output and the log lines, and note one hardening setting you would add.",
+  "safety": "Do this on a throwaway VM. Do not leave a test service enabled on a machine you use.",
+  "commands": [
+    "systemctl",
+    "journalctl"
+  ],
+  "references": [
+    {
+      "title": "Linux manual pages (man7.org)",
+      "url": "https://man7.org/linux/man-pages/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b2-linux-fundamentals",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

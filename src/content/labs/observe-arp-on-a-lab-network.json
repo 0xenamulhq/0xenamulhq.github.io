@@ -1,0 +1,67 @@
+{
+  "title": "Observe ARP on a lab network",
+  "topics": [
+    "arp",
+    "ethernet"
+  ],
+  "difficulty": "beginner",
+  "minutes": 40,
+  "objective": "See how a host learns the MAC address of a neighbour with ARP, and read the request and reply in a packet capture.",
+  "prerequisites": [
+    "You can open a terminal on two Linux machines or one Linux VM plus your host.",
+    "You know what an IPv4 address and a MAC address are."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "Two VMs on one host-only network (or one VM and your host)",
+    "setup": [
+      "Create two virtual machines, or one VM and the host, attached to the same host-only network.",
+      "Note the IPv4 address of each with the address command. Both must be on the same subnet.",
+      "Install a packet capture tool in one VM (tcpdump, or Wireshark if you prefer a window)."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "On machine A, list the neighbour (ARP) table and note which entries exist before you start.",
+    "Start a capture on machine A, filtering for ARP only.",
+    "From machine A, ping machine B once. Stop the capture.",
+    "List the neighbour table again and compare it with the first listing.",
+    "Open the capture and find the ARP request and the ARP reply. Write down the sender and target addresses in each.",
+    "Wait a few minutes and check whether the entry changes state (for example from reachable to stale)."
+  ],
+  "observations": [
+    "The request is sent as a broadcast and asks who has the target IP address.",
+    "The reply is sent directly back to the asker and carries the target MAC address.",
+    "A new neighbour entry appears after the ping and later moves to another state if it is not used."
+  ],
+  "questions": [
+    "Why is the ARP request a broadcast but the reply is not?",
+    "What would an attacker on this segment have to do to make A believe a different MAC address belongs to B, and which of your observations would reveal it?",
+    "Why does ARP not cross a router?"
+  ],
+  "evidence": "Save the two neighbour-table listings and the two ARP packet lines (or a screenshot), then write three sentences explaining the exchange in your own words.",
+  "safety": "Do this only on the isolated lab network. Do not send crafted ARP packets: this lab is for observation.",
+  "commands": [
+    "ip-neigh",
+    "arp",
+    "tcpdump",
+    "ping"
+  ],
+  "tools": [
+    "wireshark"
+  ],
+  "references": [
+    {
+      "title": "RFC 826: An Ethernet Address Resolution Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc826",
+      "kind": "standard"
+    },
+    {
+      "title": "arp(7), Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/arp.7.html",
+      "kind": "official"
+    }
+  ],
+  "domain": "b3-computer-networking",
+  "lastReviewed": "2026-12-04"
+}

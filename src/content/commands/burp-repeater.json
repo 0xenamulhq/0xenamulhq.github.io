@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Repeater",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Burp tool for editing and resending individual requests.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

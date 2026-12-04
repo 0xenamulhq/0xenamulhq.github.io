@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "npx",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Runs a package binary from the npm registry or local project.",
+  "verification": {
+    "status": "unverified"
+  }
+}

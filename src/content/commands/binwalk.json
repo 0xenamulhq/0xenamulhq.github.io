@@ -1,0 +1,18 @@
+{
+  "depth": "outline",
+  "name": "Binwalk",
+  "platform": "tool",
+  "category": "C22",
+  "alsoIn": [
+    "C19"
+  ],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis",
+    "b22-security-research-methodology"
+  ],
+  "what": "Scans firmware images for embedded files and signatures.",
+  "tool": "binwalk",
+  "verification": {
+    "status": "unverified"
+  }
+}

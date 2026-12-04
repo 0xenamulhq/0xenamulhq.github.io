@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B15",
+  "title": "Cryptography",
+  "summary": "The ideas behind encryption, hashing, signatures and key management, and how implementations fail.",
+  "order": 15,
+  "focus": null
+}

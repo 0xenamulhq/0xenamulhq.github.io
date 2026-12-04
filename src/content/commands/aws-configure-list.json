@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "aws configure list",
+  "platform": "aws",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Shows which credentials and region the AWS CLI is using.",
+  "verification": {
+    "status": "unverified"
+  }
+}

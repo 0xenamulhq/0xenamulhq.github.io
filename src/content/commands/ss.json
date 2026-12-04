@@ -1,0 +1,77 @@
+{
+  "name": "ss",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Shows network sockets: listening ports and connections.",
+  "why": "Reveals what is listening and who is connected on a machine.",
+  "syntax": "ss [OPTIONS] [FILTER]",
+  "flags": [
+    {
+      "flag": "-t",
+      "meaning": "TCP sockets."
+    },
+    {
+      "flag": "-u",
+      "meaning": "UDP sockets."
+    },
+    {
+      "flag": "-l",
+      "meaning": "Listening sockets only."
+    },
+    {
+      "flag": "-n",
+      "meaning": "Numeric ports and addresses, no name lookups."
+    },
+    {
+      "flag": "-p",
+      "meaning": "Show the process using each socket (may need root)."
+    },
+    {
+      "flag": "-a",
+      "meaning": "All sockets."
+    },
+    {
+      "flag": "-4 / -6",
+      "meaning": "IPv4 or IPv6 only."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ss -tulnp",
+      "explain": "Listening TCP and UDP ports with processes."
+    },
+    "intermediate": {
+      "cmd": "ss -tn state established '( dport = :443 )'",
+      "explain": "Established TCP connections to port 443."
+    }
+  },
+  "sampleOutput": "Netid State  Local Address:Port  Peer Address:Port Process\ntcp   LISTEN 0.0.0.0:22         0.0.0.0:*         users:((\"sshd\",pid=512,fd=3))",
+  "outputExplained": "0.0.0.0 means all interfaces; a listener on 127.0.0.1 is local only.",
+  "commonErrors": [
+    {
+      "error": "Process column empty",
+      "cause": "Not enough privileges.",
+      "fix": "Run with sudo."
+    }
+  ],
+  "securityUses": [
+    "Find unexpected listeners on your own hosts during hardening or triage."
+  ],
+  "related": [
+    "netstat",
+    "ps",
+    "nmap",
+    "ip-addr"
+  ],
+  "exercise": "List listening ports on a lab VM and justify each one.",
+  "safety": "Read-only.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

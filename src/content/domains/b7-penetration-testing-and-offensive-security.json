@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B7",
+  "title": "Penetration Testing and Offensive Security",
+  "summary": "The structured process of testing systems with permission, from scoping to retesting. Your current focus.",
+  "order": 7,
+  "focus": "current"
+}

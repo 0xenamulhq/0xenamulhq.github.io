@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "echo",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints text to standard output.",
+  "verification": {
+    "status": "unverified"
+  }
+}

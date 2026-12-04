@@ -1,0 +1,33 @@
+[
+  {
+    "id": "sqli-union-lab",
+    "title": "SQL injection UNION attack: retrieve data from other tables",
+    "domain": "web-security",
+    "topics": [
+      "sql-injection"
+    ],
+    "difficulty": "intermediate",
+    "objective": "Retrieve data from a second table using a UNION query in a deliberately vulnerable lab.",
+    "prerequisites": [
+      "Understand basic SELECT statements"
+    ],
+    "environment": {
+      "kind": "portswigger",
+      "note": "Free PortSwigger Web Security Academy lab."
+    },
+    "authorizedEnvironmentOnly": true,
+    "steps": [
+      "Find the injectable parameter.",
+      "Work out the number of columns.",
+      "Find which columns accept text.",
+      "Retrieve the target data."
+    ],
+    "expectedObservations": [
+      "The response shows data from a table the page does not normally display."
+    ],
+    "questions": [
+      "Why must the column counts match?"
+    ],
+    "evidenceGuidance": "Keep the request, the response excerpt and one sentence on the root cause."
+  }
+]

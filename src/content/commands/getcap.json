@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "getcap",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Shows file capabilities, which grant specific privileges to programs.",
+  "verification": {
+    "status": "unverified"
+  }
+}

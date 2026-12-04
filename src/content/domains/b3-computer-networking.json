@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B3",
+  "title": "Computer Networking",
+  "summary": "How data moves between machines, from cables and addresses to protocols and troubleshooting.",
+  "order": 3,
+  "focus": null
+}

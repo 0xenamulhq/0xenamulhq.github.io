@@ -1,0 +1,87 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Software Supply Chain Security Specialist",
+  "overview": "Protects the code, dependencies and build systems that software is made from.",
+  "does": "Tracks what goes into each build, checks dependencies and build systems for tampering or known flaws, and sets policies for signing and trust.",
+  "daily": [
+    "Maintain inventories of dependencies",
+    "Monitor advisories for used packages",
+    "Harden and verify build systems",
+    "Define signing and provenance rules",
+    "Respond to compromised dependencies"
+  ],
+  "examples": [
+    "Found a build step that downloaded an unpinned script and pinned it by hash.",
+    "Generated a software bill of materials for each release."
+  ],
+  "foundations": [
+    "Package managers and build tools",
+    "Git and CI",
+    "Cryptographic signatures",
+    "Vulnerability databases"
+  ],
+  "technical": [
+    "Software composition analysis",
+    "SBOM and provenance",
+    "Artifact signing",
+    "Dependency risk management"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "CI systems",
+    "Container registries",
+    "Linux"
+  ],
+  "tools": [
+    "Syft",
+    "Grype",
+    "Trivy",
+    "Gitleaks"
+  ],
+  "projects": [
+    "Create an SBOM for a sample project and scan it",
+    "Pin and verify dependencies in a build"
+  ],
+  "certifications": [
+    "OpenSSF courses",
+    "CKS"
+  ],
+  "progression": {
+    "beginner": "Learn how packages and builds work and scan them.",
+    "intermediate": "Own supply chain controls for several teams.",
+    "advanced": "Design organisation-wide provenance and signing."
+  },
+  "related": [
+    "devsecops-engineer",
+    "application-security-engineer",
+    "cloud-security-engineer"
+  ],
+  "trends": [
+    "Regulation is starting to require software bills of materials"
+  ],
+  "suits": "People who like process, verification and automation.",
+  "lessSuited": "People who prefer finding new bugs.",
+  "profile": {
+    "programming": 3,
+    "networking": 2,
+    "systems": 3,
+    "research": 3,
+    "writing": 3,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

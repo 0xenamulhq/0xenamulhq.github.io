@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Trivy",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Scans container images, file systems and IaC for vulnerabilities and misconfigurations.",
+  "verification": {
+    "status": "unverified"
+  }
+}

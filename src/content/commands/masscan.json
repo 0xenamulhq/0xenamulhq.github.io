@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "masscan",
+  "platform": "tool",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b3-computer-networking"
+  ],
+  "what": "A very fast port scanner. It can overwhelm networks, so use low rates.",
+  "verification": {
+    "status": "unverified"
+  }
+}

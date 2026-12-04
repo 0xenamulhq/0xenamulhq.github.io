@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "pip install",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Installs Python packages.",
+  "verification": {
+    "status": "unverified"
+  }
+}

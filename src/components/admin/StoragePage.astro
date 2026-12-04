@@ -1,0 +1,260 @@
+---
+import { url } from '../../utils/url';
+import { STORE_LABEL, STORES, MIN_PASSPHRASE } from '../../lib/kms-backup.mjs';
+import Crumbs from './Crumbs.astro';
+const KEY_NOTES: Record<string, string> = {
+  'portfolio:kms:topics:v2': 'Topic status, mastery, review schedule, favourites',
+  'portfolio:kms:notes:v2': 'Your topic notes',
+  'portfolio:kms:nav:v2': 'Recently visited topics',
+  'portfolio:kms:labs:v1': 'Lab progress and evidence',
+  'portfolio:kms:plan:v1': 'Learning path, weekly target, goals',
+  'portfolio:kms:activity:v1': 'Activity log and logged study minutes',
+  'portfolio:kms:cmds:v1': 'Commands marked as learned',
+  'portfolio:rev:v1': 'Revision hub levels',
+  'portfolio:trk:v1': 'Learning track ticks',
+  'portfolio:rpt:v1': 'Report builder saved sections',
+  'portfolio:kms:snapshot:v1': 'Safety copy taken before the last restore',
+  'portfolio:kms:meta:v1': 'Date of your last export',
+};
+---
+
+<section class="mx-auto max-w-4xl px-5 py-12 sm:px-8" data-storage>
+  <Crumbs items={[{ label: 'Admin', href: url('/admin/') }, { label: 'Backup and storage' }]} />
+  <h1 class="mt-3 text-3xl font-semibold tracking-tight text-bright">Backup and storage</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Everything you record here lives in this browser only. There is no account and no server copy, so a backup is the only
+    protection against clearing site data, switching browser or losing the computer.
+  </p>
+
+  <div id="site-warning" class="mt-5 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4 text-sm" hidden>
+    <p class="text-amber-200">This workspace has no login</p>
+    <p class="mt-1 text-body">
+      The address is unlisted, which is not the same as private. Anyone who has the link can open the pages, which contain public content only.
+      Your progress and notes are not on the server, but they are not protected from someone using this browser either.
+      Browser storage belongs to the whole site address, so any other page served from the same address can read it.
+    </p>
+  </div>
+
+  <div id="due" class="mt-5 rounded-xl border border-rose-400/40 bg-card p-4" hidden>
+    <p class="text-rose-300" id="due-text"></p>
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">What is stored</h2>
+  <div class="mt-3 overflow-x-auto">
+  <table class="w-full text-sm">
+    <caption class="sr-only">Browser storage used by this workspace</caption>
+    <thead><tr class="text-left font-mono text-xs text-muted"><th class="py-1 pr-3 font-normal">Key</th><th class="py-1 pr-3 font-normal">Holds</th><th class="py-1 pr-3 text-right font-normal">Entries</th><th class="py-1 text-right font-normal">Characters</th></tr></thead>
+    <tbody id="inv" data-notes={JSON.stringify(KEY_NOTES)}></tbody>
+  </table>
+  </div>
+  <p id="health" class="mt-3 font-mono text-xs text-muted" aria-live="polite"></p>
+  <button type="button" id="persist" class="mt-2 rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60" hidden>Ask the browser to keep this data</button>
+  <p id="persist-msg" class="mt-1 font-mono text-xs text-muted" aria-live="polite"></p>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Back up</h2>
+  <p class="mt-1 text-sm text-muted">
+    One file covers: {STORES.map((s) => STORE_LABEL[s as keyof typeof STORE_LABEL].toLowerCase()).join('; ')}. It carries a checksum so damage or hand edits are noticed on restore.
+  </p>
+  <p id="last" class="mt-2 font-mono text-xs text-muted"></p>
+  <div class="mt-3 flex flex-wrap gap-3">
+    <button type="button" id="exp-plain" class="rounded-md border border-line-hi px-4 py-2 font-mono text-sm text-bright hover:border-emerald-400/60">Download backup</button>
+  </div>
+  <p class="mt-1 text-sm text-muted">A plain backup is readable by anyone who gets the file, including your notes and lab evidence. Keep it out of the repository and out of shared folders, or encrypt it.</p>
+
+  <form id="enc-form" class="mt-5 rounded-xl border border-line bg-card p-4" autocomplete="off">
+    <p class="text-bright">Encrypted backup</p>
+    <p class="mt-1 text-sm text-muted">
+      Encrypted in your browser with a passphrase (AES-256-GCM, key derived with PBKDF2). The passphrase is never stored or sent anywhere.
+      If you forget it, the file cannot be opened by anyone, including me. Use at least {MIN_PASSPHRASE} characters.
+    </p>
+    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+      <label class="block text-sm text-muted">Passphrase<input id="enc-pass" type="password" autocomplete="new-password" class="mt-1 w-full rounded border border-line-hi bg-page px-2 py-1.5 text-body" /></label>
+      <label class="block text-sm text-muted">Repeat passphrase<input id="enc-pass2" type="password" autocomplete="new-password" class="mt-1 w-full rounded border border-line-hi bg-page px-2 py-1.5 text-body" /></label>
+    </div>
+    <button type="submit" class="mt-3 rounded-md border border-emerald-400/40 px-4 py-2 font-mono text-sm text-emerald-300 hover:border-emerald-400">Download encrypted backup</button>
+    <span id="enc-msg" class="ml-3 font-mono text-xs text-muted" aria-live="polite"></span>
+  </form>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Restore</h2>
+  <p class="mt-1 text-sm text-muted">Choose a backup file. Nothing changes until you review the preview and confirm. Older backups from earlier phases are accepted.</p>
+  <label class="mt-3 block text-sm text-muted">Backup file
+    <input id="imp-file" type="file" accept="application/json,.json" class="ml-2 text-sm text-body" />
+  </label>
+  <div id="imp-pass" class="mt-3" hidden>
+    <label class="block text-sm text-muted">This file is encrypted. Passphrase
+      <input id="imp-pass-in" type="password" autocomplete="off" class="ml-2 rounded border border-line-hi bg-page px-2 py-1.5 text-body" />
+    </label>
+    <button type="button" id="imp-decrypt" class="mt-2 rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60">Decrypt and preview</button>
+  </div>
+  <p id="imp-msg" class="mt-2 font-mono text-xs text-muted" aria-live="polite"></p>
+
+  <div id="preview" class="mt-4 rounded-xl border border-line bg-card p-4" hidden>
+    <p class="text-bright">Preview</p>
+    <p id="pv-meta" class="mt-1 font-mono text-xs text-muted"></p>
+    <p id="pv-warn" class="mt-2 text-sm text-amber-300" hidden></p>
+    <div class="mt-3 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead><tr class="text-left font-mono text-xs text-muted"><th class="py-1 pr-3 font-normal">Store</th><th class="py-1 pr-3 text-right font-normal">In the file</th><th class="py-1 text-right font-normal">Here now</th></tr></thead>
+      <tbody id="pv-rows"></tbody>
+    </table>
+    </div>
+    <fieldset class="mt-4">
+      <legend class="text-sm text-muted">How to apply it</legend>
+      <label class="mt-1 flex items-start gap-2 text-sm text-body"><input type="radio" name="mode" value="merge" checked class="mt-1 accent-emerald-400" />Merge: keep everything I have and add what is missing. Nothing I have is overwritten.</label>
+      <label class="mt-1 flex items-start gap-2 text-sm text-body"><input type="radio" name="mode" value="replace" class="mt-1 accent-emerald-400" />Replace: use the file's version of every store it contains.</label>
+    </fieldset>
+    <button type="button" id="imp-apply" class="mt-4 rounded-md border border-emerald-400/40 px-4 py-2 font-mono text-sm text-emerald-300 hover:border-emerald-400">Apply</button>
+  </div>
+  <div id="undo-box" class="mt-3" hidden>
+    <p class="text-sm text-muted" id="undo-text"></p>
+    <button type="button" id="undo" class="mt-1 rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-amber-400/60">Undo last restore</button>
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Delete everything stored here</h2>
+  <p class="mt-1 text-sm text-muted">Removes all of the keys above from this browser. Back up first. Type <span class="font-mono text-bright">delete</span> to enable the button.</p>
+  <div class="mt-2 flex flex-wrap items-center gap-3">
+    <label class="sr-only" for="wipe-in">Type delete to confirm</label>
+    <input id="wipe-in" class="w-28 rounded border border-line-hi bg-page px-2 py-1.5 text-body" autocomplete="off" />
+    <button type="button" id="wipe" disabled class="rounded-md border border-rose-400/40 px-4 py-2 font-mono text-sm text-rose-300 disabled:opacity-40">Delete all my data</button>
+    <span id="wipe-msg" class="font-mono text-xs text-muted" aria-live="polite"></span>
+  </div>
+
+  <p class="mt-10 text-sm text-muted">Adding real access control (a login in front of this workspace) cannot be done inside a static site. The options and steps are in <span class="font-mono text-body">docs/phase9/ACCESS-CONTROL.md</span> in the project.</p>
+</section>
+
+<script>
+  import { STORE_LABEL, STORES } from '../../lib/kms-backup.mjs';
+  import { collect, backupDue, daysSinceExport, loadMeta, exportPlain, exportEncrypted, previewImport, applyImport, snapshotInfo, undoImport, inventory, storageHealth, requestPersistence, wipeAll, hasData } from '../../scripts/kms-backup-io';
+  import { today } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-storage]');
+  if (root) {
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const notes: Record<string, string> = JSON.parse($('inv').dataset.notes ?? '{}');
+    const fmt = (n: number | null) => (n === null ? 'unknown' : n > 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
+
+    function paint() {
+      $('inv').replaceChildren(
+        ...inventory().map((k) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t border-line';
+          const cells: [string, string][] = [[k.key, 'py-1.5 pr-3 font-mono text-xs text-bright break-all'], [notes[k.key] ?? '', 'py-1.5 pr-3 text-body'], [String(k.entries), 'py-1.5 pr-3 text-right font-mono text-xs text-bright'], [String(k.chars), 'py-1.5 text-right font-mono text-xs text-bright']];
+          for (const [t, c] of cells) { const td = document.createElement('td'); td.className = c; td.textContent = t; tr.append(td); }
+          return tr;
+        }),
+      );
+      const d = daysSinceExport();
+      const m = loadMeta();
+      $('last').textContent = m.lastExport ? `Last backup: ${m.lastExport} (${d === 0 ? 'today' : d + ' days ago'}, ${m.kind}).` : 'No backup has been downloaded from this browser yet.';
+      const due = backupDue();
+      $('due').hidden = !due;
+      $('due-text').textContent = d === null ? 'You have data here and no backup yet. Download one now.' : `Your last backup is ${d} days old. Download a new one.`;
+      const snap = snapshotInfo();
+      $('undo-box').hidden = !snap;
+      if (snap) $('undo-text').textContent = `A safety copy from ${snap.taken}, taken just before your last restore, is available.`;
+    }
+
+    const download = (text: string, name: string) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+
+    $('site-warning').hidden = !/\.github\.io$|\.pages\.dev$|\.netlify\.app$/.test(location.hostname);
+    storageHealth().then((h) => {
+      $('health').textContent = `Browser storage: ${fmt(h.usage)} used of about ${fmt(h.quota)}. Persistent: ${h.persisted === null ? 'not reported' : h.persisted ? 'yes' : 'no, the browser may clear it under pressure'}.`;
+      $('persist').hidden = h.persisted !== false;
+    });
+    $('persist').addEventListener('click', async () => {
+      $('persist-msg').textContent = (await requestPersistence()) ? 'The browser agreed to keep this data.' : 'The browser declined. Back up regularly instead.';
+      storageHealth().then((h) => { $('persist').hidden = h.persisted === true; });
+    });
+
+    $('exp-plain').addEventListener('click', async () => {
+      download(await exportPlain(), `study-backup-${today()}.json`);
+      paint();
+    });
+    $('enc-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const a = ($('enc-pass') as HTMLInputElement).value;
+      const b = ($('enc-pass2') as HTMLInputElement).value;
+      const msg = $('enc-msg');
+      if (a !== b) { msg.textContent = 'The two passphrases differ.'; return; }
+      try {
+        msg.textContent = 'Encrypting…';
+        download(await exportEncrypted(a), `study-backup-${today()}.enc.json`);
+        msg.textContent = 'Downloaded. Keep the passphrase somewhere safe, it cannot be recovered.';
+        ($('enc-pass') as HTMLInputElement).value = '';
+        ($('enc-pass2') as HTMLInputElement).value = '';
+        paint();
+      } catch (err) {
+        msg.textContent = (err as Error).message;
+      }
+    });
+
+    // ---- restore ----
+    let fileText = '';
+    let current: any = null;
+    async function preview(pass = '') {
+      const r: any = await previewImport(fileText, pass);
+      $('preview').hidden = true;
+      if (r.needsPassphrase) { $('imp-pass').hidden = false; $('imp-msg').textContent = 'Enter the passphrase to read this file.'; return; }
+      if (!r.ok) { $('imp-msg').textContent = r.message; return; }
+      $('imp-pass').hidden = true;
+      ($('imp-pass-in') as HTMLInputElement).value = '';
+      $('imp-msg').textContent = '';
+      current = r;
+      $('pv-meta').textContent = `Format ${r.source}${r.exported ? `, exported ${r.exported}` : ''}. Checksum: ${r.checksum === 'ok' ? 'matches' : r.checksum === 'none' ? 'none in this older format' : 'DOES NOT MATCH'}.`;
+      const w = $('pv-warn');
+      w.hidden = r.checksum !== 'mismatch';
+      w.textContent = 'The file was changed or damaged after it was exported. Every value is still validated, but check the counts before applying.';
+      $('pv-rows').replaceChildren(
+        ...STORES.filter((s: string) => r.present.includes(s)).map((s: string) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t border-line';
+          const mk = (t: string, c: string) => { const td = document.createElement('td'); td.className = c; td.textContent = t; return td; };
+          tr.append(mk(STORE_LABEL[s as keyof typeof STORE_LABEL], 'py-1.5 pr-3 text-body'), mk(String(r.incoming[s]), 'py-1.5 pr-3 text-right font-mono text-bright'), mk(String(r.current[s]), 'py-1.5 text-right font-mono text-muted'));
+          return tr;
+        }),
+      );
+      $('preview').hidden = false;
+    }
+    $('imp-file').addEventListener('change', async (e) => {
+      const f = (e.target as HTMLInputElement).files?.[0];
+      $('preview').hidden = true;
+      $('imp-pass').hidden = true;
+      if (!f) return;
+      if (f.size > 5_000_000 * 1.4) { $('imp-msg').textContent = 'That file is too large to be a backup.'; return; }
+      fileText = await f.text();
+      await preview();
+    });
+    $('imp-decrypt').addEventListener('click', () => preview(($('imp-pass-in') as HTMLInputElement).value));
+    $('imp-apply').addEventListener('click', () => {
+      if (!current) return;
+      const mode = (root.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value ?? 'merge') as 'merge' | 'replace';
+      if (mode === 'replace' && !window.confirm('Replace the stores contained in this file with the file\'s version? A safety copy is kept so you can undo.')) return;
+      const r = applyImport(current, mode);
+      $('imp-msg').textContent = r.message;
+      if (r.ok) { $('preview').hidden = true; current = null; (($('imp-file')) as HTMLInputElement).value = ''; }
+      paint();
+    });
+    $('undo').addEventListener('click', () => {
+      $('imp-msg').textContent = undoImport() ? 'Restored the data you had before the last restore.' : 'The safety copy could not be restored.';
+      paint();
+    });
+
+    // ---- delete ----
+    $('wipe-in').addEventListener('input', () => { ($('wipe') as HTMLButtonElement).disabled = ($('wipe-in') as HTMLInputElement).value.trim().toLowerCase() !== 'delete'; });
+    $('wipe').addEventListener('click', () => {
+      if (!window.confirm('Delete everything this workspace stores in this browser? This cannot be undone.')) return;
+      wipeAll();
+      ($('wipe-in') as HTMLInputElement).value = '';
+      ($('wipe') as HTMLButtonElement).disabled = true;
+      $('wipe-msg').textContent = hasData() ? 'Some data could not be removed.' : 'Deleted.';
+      paint();
+    });
+    paint();
+  }
+</script>

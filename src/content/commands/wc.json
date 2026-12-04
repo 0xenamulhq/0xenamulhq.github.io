@@ -1,0 +1,69 @@
+{
+  "name": "wc",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Counts lines, words, characters or bytes.",
+  "why": "Quick size check on outputs and match counts.",
+  "syntax": "wc [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-l",
+      "meaning": "Count lines."
+    },
+    {
+      "flag": "-w",
+      "meaning": "Count words."
+    },
+    {
+      "flag": "-c",
+      "meaning": "Count bytes."
+    },
+    {
+      "flag": "-m",
+      "meaning": "Count characters."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "wc -l access.log",
+      "explain": "Number of log lines."
+    },
+    "intermediate": {
+      "cmd": "grep -c \"404\" access.log",
+      "explain": "Alternative: count matches directly."
+    }
+  },
+  "sampleOutput": "1284 access.log",
+  "outputExplained": "Number of lines, then the file name.",
+  "commonErrors": [
+    {
+      "error": "wc: x: No such file or directory",
+      "cause": "Wrong path.",
+      "fix": "Check the path."
+    }
+  ],
+  "securityUses": [
+    "Count matches or entries during analysis."
+  ],
+  "related": [
+    "grep",
+    "sort",
+    "uniq"
+  ],
+  "exercise": "Count the number of users in /etc/passwd.",
+  "safety": "Safe.",
+  "check": [
+    "wc"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "wc (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

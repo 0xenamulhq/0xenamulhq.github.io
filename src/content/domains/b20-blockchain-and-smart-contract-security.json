@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B20",
+  "title": "Blockchain and Smart Contract Security",
+  "summary": "Security of blockchains, wallets and smart contracts.",
+  "order": 20,
+  "focus": null
+}

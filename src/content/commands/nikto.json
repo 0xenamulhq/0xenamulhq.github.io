@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "nikto",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A web server scanner that checks for known issues and misconfigurations.",
+  "verification": {
+    "status": "unverified"
+  }
+}

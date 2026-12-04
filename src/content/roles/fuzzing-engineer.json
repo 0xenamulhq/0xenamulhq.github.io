@@ -1,0 +1,90 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Fuzzing Engineer",
+  "overview": "Builds and runs automated testing systems that feed unexpected input to software to find crashes and flaws.",
+  "does": "Writes harnesses, designs input corpora, runs fuzzers at scale, triages results, and helps developers fix what is found.",
+  "daily": [
+    "Write or improve a fuzz harness",
+    "Prepare input corpora",
+    "Run and monitor fuzzing jobs",
+    "Triage and deduplicate crashes",
+    "Report and verify fixes"
+  ],
+  "examples": [
+    "Added a harness to a project's tests so each release was fuzzed.",
+    "Reduced hundreds of crashes to a few root causes."
+  ],
+  "foundations": [
+    "C or C++ and a scripting language",
+    "Build systems",
+    "Debugging",
+    "Testing"
+  ],
+  "technical": [
+    "Fuzzing techniques",
+    "Coverage and sanitizers",
+    "Crash triage",
+    "Continuous integration"
+  ],
+  "languages": [
+    {
+      "name": "C",
+      "need": "essential"
+    },
+    {
+      "name": "C++",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Rust",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "CI systems",
+    "Compute for fuzzing"
+  ],
+  "tools": [
+    "AFL++",
+    "libFuzzer",
+    "Sanitizers",
+    "GDB"
+  ],
+  "projects": [
+    "Fuzz a small parser and measure coverage",
+    "Add a fuzz test to a personal project"
+  ],
+  "certifications": [
+    "None standard"
+  ],
+  "progression": {
+    "beginner": "Learn testing and run a fuzzer on a small program.",
+    "intermediate": "Write harnesses and run campaigns.",
+    "advanced": "Design fuzzing infrastructure for an organisation."
+  },
+  "related": [
+    "vulnerability-researcher",
+    "binary-security-researcher",
+    "software-vulnerability-analyst"
+  ],
+  "trends": [
+    "Continuous fuzzing in open source is becoming common"
+  ],
+  "suits": "People who like automation and engineering for research.",
+  "lessSuited": "People who dislike build and tooling work.",
+  "profile": {
+    "programming": 5,
+    "networking": 1,
+    "systems": 4,
+    "research": 4,
+    "writing": 3,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

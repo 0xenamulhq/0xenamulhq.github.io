@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "mkdir",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Creates directories.",
+  "verification": {
+    "status": "unverified"
+  }
+}

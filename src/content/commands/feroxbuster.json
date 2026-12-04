@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "feroxbuster",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A fast recursive content discovery tool.",
+  "tool": "feroxbuster",
+  "verification": {
+    "status": "unverified"
+  }
+}

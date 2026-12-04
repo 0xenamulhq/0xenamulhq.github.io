@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "wget",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Downloads files over HTTP, HTTPS and FTP and can mirror sites.",
+  "verification": {
+    "status": "unverified"
+  }
+}

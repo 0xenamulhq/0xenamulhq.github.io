@@ -1,0 +1,84 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "AI Security Engineer",
+  "overview": "Builds the protections around AI systems: access control, input and output checks, monitoring and safe deployment.",
+  "does": "Designs and implements controls for model access, data handling, tool permissions, logging and incident response for AI features.",
+  "daily": [
+    "Review designs for AI features",
+    "Implement guardrails and access control",
+    "Add logging and monitoring",
+    "Secure the model supply chain",
+    "Respond to AI-related incidents"
+  ],
+  "examples": [
+    "Restricted what actions an assistant could perform on a user's behalf.",
+    "Added logging that made an investigation possible."
+  ],
+  "foundations": [
+    "Software engineering",
+    "Application and cloud security",
+    "ML pipeline basics",
+    "Identity and access"
+  ],
+  "technical": [
+    "Secure design for AI",
+    "Access control and secrets",
+    "Supply chain security for models and data",
+    "Monitoring"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    },
+    {
+      "name": "TypeScript",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Cloud platforms",
+    "CI/CD",
+    "ML platforms"
+  ],
+  "tools": [
+    "Docker",
+    "Python"
+  ],
+  "projects": [
+    "Secure a small LLM application with permissions, logging and input checks and document the design",
+    "Write a model supply chain checklist"
+  ],
+  "certifications": [
+    "Cloud security certifications plus AI-specific courses"
+  ],
+  "progression": {
+    "beginner": "Learn engineering and cloud security.",
+    "intermediate": "Own controls for AI features.",
+    "advanced": "Define the security architecture for AI platforms."
+  },
+  "related": [
+    "ai-application-security-engineer",
+    "application-security-engineer",
+    "ai-red-teamer"
+  ],
+  "trends": [
+    "Standards and regulation for AI are still forming"
+  ],
+  "suits": "People who like building defences.",
+  "lessSuited": "People who prefer pure research.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 4,
+    "research": 3,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

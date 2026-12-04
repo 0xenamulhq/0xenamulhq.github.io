@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils/url';
+---
+
+<BaseLayout title="Page not found | Enamul">
+  <section class="mx-auto max-w-3xl px-5 py-24 sm:px-8">
+    <div class="rounded-xl border border-line-hi bg-[#070a12] p-6 font-mono text-sm leading-relaxed">
+      <p><span class="text-emerald-400">enamul@kali</span><span class="text-muted">:</span><span class="text-cyan-400">~</span><span class="text-muted">$ </span><span class="text-bright">cd {Astro.url.pathname}</span></p>
+      <p class="mt-1 text-body">bash: no such page: that path does not exist on this site.</p>
+    </div>
+    <a href={url('/')} class="mt-6 inline-block font-mono text-sm text-emerald-300 hover:text-emerald-200">Go back home</a>
+  </section>
+</BaseLayout>

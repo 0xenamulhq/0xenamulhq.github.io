@@ -1,0 +1,177 @@
+{
+  "name": "Autopsy",
+  "category": "Forensics & Binary Analysis",
+  "aliases": [
+    "autopsy",
+    "sleuth kit",
+    "the sleuth kit"
+  ],
+  "tagline": "Graphical digital forensics platform built on The Sleuth Kit for disk images.",
+  "levels": {
+    "basic": {
+      "goal": "Open a disk image as a case and browse it safely.",
+      "concepts": [
+        "Forensics starts with an exact copy of the evidence and a recorded hash.",
+        "Autopsy reads the image without changing it and organises results by artifact type.",
+        "Ingest modules run automatically after you add a data source."
+      ],
+      "commands": [
+        {
+          "cmd": "sha256sum evidence.dd",
+          "note": "Record the hash of the image before you start."
+        },
+        {
+          "cmd": "mmls evidence.dd",
+          "note": "List the partitions and their start sectors."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Search, filter and tag evidence.",
+      "concepts": [
+        "Keyword search and file type identification narrow a huge image quickly.",
+        "Hash sets of known-good files remove noise.",
+        "Tags and comments build the story you put in a report."
+      ],
+      "commands": [
+        {
+          "cmd": "fls -r evidence.dd",
+          "note": "List files and deleted entries, recursively."
+        },
+        {
+          "cmd": "icat evidence.dd <inode> > recovered.bin",
+          "note": "Recover a file by its inode number."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Rebuild a timeline and recover deleted data.",
+      "concepts": [
+        "Timelines combine file system times, logs and browser history.",
+        "Deleted files can survive until the space is reused; carving finds them by signature.",
+        "Registry and browser artifacts show what a user did."
+      ],
+      "commands": [
+        {
+          "cmd": "fls -m / -r evidence.dd > body.txt",
+          "note": "Create a body file of timestamps."
+        },
+        {
+          "cmd": "mactime -b body.txt -d > timeline.csv",
+          "note": "Convert it into a sortable timeline."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Keep the work defensible.",
+      "concepts": [
+        "Mount images read-only and work on copies.",
+        "Record who handled the evidence and when: chain of custody.",
+        "Verify hashes at the end to show nothing changed."
+      ],
+      "commands": [
+        {
+          "cmd": "sudo mount -o ro,loop,noexec,offset=$((512*2048)) evidence.dd /mnt/ev",
+          "note": "Mount a partition read-only; replace 2048 with the start sector from mmls."
+        },
+        {
+          "cmd": "sha256sum evidence.dd",
+          "note": "Compare with the first hash."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Investigating a lab workstation image",
+      "context": "A practice disk image of a user machine is provided.",
+      "approach": [
+        "Verify and record the hash.",
+        "Add the image and run the default ingest modules.",
+        "Review recent documents, web history and USB devices.",
+        "Tag findings and build a timeline."
+      ],
+      "outcome": "You produce a short, ordered account of user activity with evidence for each point."
+    },
+    {
+      "title": "Recovering a deleted document",
+      "context": "A file was deleted before the image was taken.",
+      "approach": [
+        "Check the Deleted Files view.",
+        "If not found, run file carving on unallocated space.",
+        "Validate the recovered file with its hash and type."
+      ],
+      "outcome": "You recover the document and explain how likely it is to be intact."
+    }
+  ],
+  "chains": [
+    {
+      "title": "From image to report",
+      "steps": [
+        {
+          "tool": "sha256sum",
+          "cmd": "sha256sum evidence.dd",
+          "why": "Record the starting hash."
+        },
+        {
+          "tool": "mmls",
+          "cmd": "mmls evidence.dd",
+          "why": "Find partitions and offsets."
+        },
+        {
+          "tool": "Autopsy",
+          "cmd": "Create case, add data source, run ingest",
+          "why": "Index files, hashes, web history and keywords."
+        },
+        {
+          "tool": "mactime",
+          "cmd": "mactime -b body.txt -d > timeline.csv",
+          "why": "Order events in time."
+        },
+        {
+          "tool": "sha256sum",
+          "cmd": "sha256sum evidence.dd",
+          "why": "Show the image is unchanged."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "FTK Imager",
+      "useWhen": "You need to create or preview images, including memory capture."
+    },
+    {
+      "name": "X-Ways Forensics",
+      "useWhen": "You use a commercial, resource-light suite."
+    },
+    {
+      "name": "sleuthkit command line",
+      "useWhen": "You want scriptable, repeatable analysis."
+    }
+  ],
+  "pitfalls": [
+    "Working on the original evidence instead of a copy.",
+    "Trusting file extensions; check signatures.",
+    "Forgetting time zones when you build a timeline.",
+    "Reporting findings without saying how you verified them."
+  ],
+  "interviewQs": [
+    {
+      "q": "Why hash a disk image?",
+      "a": "It proves the evidence did not change between collection and analysis."
+    },
+    {
+      "q": "What is chain of custody?",
+      "a": "A record of who held the evidence, when, and what they did with it."
+    },
+    {
+      "q": "How can a deleted file be recovered?",
+      "a": "If the data blocks are not overwritten, through file system metadata or by carving file signatures from unallocated space."
+    },
+    {
+      "q": "Why use a read-only mount?",
+      "a": "It stops the analysis from altering timestamps or content."
+    }
+  ]
+}

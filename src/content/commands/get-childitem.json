@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Get-ChildItem",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Lists files and directories, with -Recurse and -Force options.",
+  "verification": {
+    "status": "unverified"
+  }
+}

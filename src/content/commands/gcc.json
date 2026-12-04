@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gcc",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "The GNU C compiler.",
+  "verification": {
+    "status": "unverified"
+  }
+}

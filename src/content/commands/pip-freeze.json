@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "pip freeze",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Lists installed packages with exact versions.",
+  "verification": {
+    "status": "unverified"
+  }
+}

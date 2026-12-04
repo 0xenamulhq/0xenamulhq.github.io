@@ -1,0 +1,55 @@
+{
+  "title": "PortSwigger: CORS configuration",
+  "topics": [
+    "cors",
+    "same-origin-policy"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 75,
+  "objective": "Read cross-origin response headers, judge whether the policy is safe, and explain why a reflected origin with credentials is dangerous.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the CORS topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Review how the same-origin policy limits reads between origins.",
+    "In the lab, observe the cross-origin response headers for an authenticated endpoint.",
+    "Complete the beginner CORS lab and record exactly which header value made the data readable.",
+    "Write the policy the endpoint should have.",
+    "Explain why a wildcard is acceptable for some public data and never for authenticated data."
+  ],
+  "observations": [
+    "CORS relaxes the same-origin policy, it does not add protection.",
+    "Trusting any origin together with credentials exposes the user's data to other sites.",
+    "The browser enforces the policy, not the server."
+  ],
+  "questions": [
+    "Why does the browser block the read but not the request itself?",
+    "Which headers must be set together for credentials to be shared?",
+    "How does this differ from CSRF?"
+  ],
+  "evidence": "The vulnerable header values, the fixed policy and a short explanation in your own words.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: CORS",
+      "url": "https://portswigger.net/web-security/cors",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

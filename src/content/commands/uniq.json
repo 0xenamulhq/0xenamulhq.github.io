@@ -1,0 +1,69 @@
+{
+  "name": "uniq",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Collapses or counts adjacent duplicate lines.",
+  "why": "With sort, it counts how many times each value appears.",
+  "syntax": "uniq [OPTION]... [INPUT [OUTPUT]]",
+  "flags": [
+    {
+      "flag": "-c",
+      "meaning": "Prefix each line with the number of repeats."
+    },
+    {
+      "flag": "-d",
+      "meaning": "Print only duplicated lines."
+    },
+    {
+      "flag": "-u",
+      "meaning": "Print only lines that are not repeated."
+    },
+    {
+      "flag": "-i",
+      "meaning": "Ignore case when comparing."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "sort ips.txt | uniq -c",
+      "explain": "Count each unique address."
+    },
+    "intermediate": {
+      "cmd": "sort ips.txt | uniq -c | sort -nr | head",
+      "explain": "The most common ones first."
+    }
+  },
+  "sampleOutput": "     42 10.0.0.9\n      3 10.0.0.5",
+  "outputExplained": "The number is how many times the line occurred.",
+  "commonErrors": [
+    {
+      "error": "Counts look wrong",
+      "cause": "Input was not sorted, so equal lines are not adjacent.",
+      "fix": "Run sort first."
+    }
+  ],
+  "securityUses": [
+    "Rank source addresses or user agents in logs."
+  ],
+  "related": [
+    "sort",
+    "awk",
+    "wc"
+  ],
+  "exercise": "Find the top three user agents in a sample web log.",
+  "safety": "Safe.",
+  "check": [
+    "uniq"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "uniq (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "career",
+  "code": "A1",
+  "title": "Offensive Security",
+  "summary": "Roles that test systems the way an attacker would, with written permission, and report what to fix. Web testing is the usual entry point.",
+  "order": 1,
+  "focus": "current",
+  "focusNote": "Your current focus: web application penetration testing."
+}

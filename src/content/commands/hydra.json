@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Hydra",
+  "platform": "tool",
+  "category": "C12",
+  "alsoIn": [],
+  "domains": [
+    "b16-identity-and-access-management",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "A network login tester. Use only against lab systems you are explicitly authorised to test.",
+  "verification": {
+    "status": "unverified"
+  }
+}

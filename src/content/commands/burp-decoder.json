@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Decoder",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Burp tool for encoding and decoding data in common formats.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

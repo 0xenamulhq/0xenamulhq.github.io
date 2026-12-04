@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B4",
+  "title": "Programming and Software Engineering",
+  "summary": "Programming and software design knowledge needed to understand, test and secure real applications.",
+  "order": 4,
+  "focus": null
+}

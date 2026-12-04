@@ -1,0 +1,78 @@
+{
+  "name": "chown",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Changes the owner and group of files.",
+  "why": "Ownership decides who the owner permissions apply to.",
+  "syntax": "chown [OPTION]... [OWNER][:[GROUP]] FILE...",
+  "flags": [
+    {
+      "flag": "-R",
+      "meaning": "Apply recursively."
+    },
+    {
+      "flag": "-h",
+      "meaning": "Change a symbolic link itself instead of its target."
+    },
+    {
+      "flag": "--from=CURRENT",
+      "meaning": "Change only if the current owner matches."
+    },
+    {
+      "flag": "-v",
+      "meaning": "Report each change."
+    },
+    {
+      "flag": "-c",
+      "meaning": "Report only when a change is made."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "sudo chown alice notes.txt",
+      "explain": "Make alice the owner."
+    },
+    "intermediate": {
+      "cmd": "sudo chown -R www-data:www-data /var/www/site",
+      "explain": "Give a web server account ownership of its directory."
+    }
+  },
+  "sampleOutput": "changed ownership of 'notes.txt' from root to alice",
+  "outputExplained": "With -v or -c it reports each change.",
+  "commonErrors": [
+    {
+      "error": "chown: invalid user",
+      "cause": "The user name does not exist.",
+      "fix": "Check with getent passwd."
+    },
+    {
+      "error": "Operation not permitted",
+      "cause": "Only root can change an owner.",
+      "fix": "Use sudo."
+    }
+  ],
+  "securityUses": [
+    "Fix wrong ownership that exposes files to other accounts."
+  ],
+  "related": [
+    "chmod",
+    "id",
+    "ls"
+  ],
+  "exercise": "Create a file as root and give it to a normal user.",
+  "safety": "Recursive chown on system paths can break services. Check the path before running.",
+  "check": [
+    "chown"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "chown (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

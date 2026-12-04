@@ -1,0 +1,76 @@
+[
+  {
+    "id": "web-app-pentester",
+    "domain": "offensive-security",
+    "title": "Web Application Penetration Tester",
+    "overview": "Tests websites and web APIs for security flaws under a signed scope and reports findings that developers can fix.",
+    "does": "Maps the application, tests how it handles input, sessions and permissions, proves impact safely, and writes the report and retest results.",
+    "daily": [
+      "Read the scope and rules of engagement",
+      "Map endpoints and parameters with a proxy",
+      "Test authentication, access control and input handling",
+      "Write findings with evidence and fixes"
+    ],
+    "examples": [
+      "Found an access control flaw that let one customer read another customer's invoices and reported the fix."
+    ],
+    "foundations": [
+      "http-basics"
+    ],
+    "technical": [
+      "sql-injection"
+    ],
+    "languages": [
+      {
+        "name": "JavaScript",
+        "need": "essential"
+      },
+      {
+        "name": "Python",
+        "need": "useful"
+      },
+      {
+        "name": "SQL",
+        "need": "essential"
+      },
+      {
+        "name": "PHP",
+        "need": "useful"
+      }
+    ],
+    "environments": [
+      "Linux",
+      "A proxy such as Burp Suite",
+      "Browser developer tools"
+    ],
+    "tools": [
+      "Burp Suite",
+      "ffuf",
+      "sqlmap"
+    ],
+    "projects": [
+      "Test an intentionally vulnerable app and write a full report"
+    ],
+    "certifications": [
+      "PortSwigger Web Security Academy (free learning path)"
+    ],
+    "progression": {
+      "beginner": "Labs and guided rooms, one bug class at a time.",
+      "intermediate": "Whole-application tests with a methodology and reports.",
+      "advanced": "Chains bugs, reviews source code, mentors others."
+    },
+    "related": [],
+    "trends": [
+      "APIs and single-page apps make up more of the attack surface."
+    ],
+    "profile": {
+      "programming": 3,
+      "networking": 3,
+      "systems": 2,
+      "research": 3,
+      "writing": 5,
+      "pressure": 2
+    },
+    "lastReviewed": "2026-12-03"
+  }
+]

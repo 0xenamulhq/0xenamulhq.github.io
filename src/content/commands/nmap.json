@@ -1,0 +1,110 @@
+{
+  "name": "nmap",
+  "platform": "tool",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b3-computer-networking"
+  ],
+  "what": "A network scanner that finds live hosts, open ports and running services.",
+  "why": "Maps the attack surface of systems you are authorised to test, and checks your own exposure.",
+  "syntax": "nmap [Scan Type...] [Options] {target specification}",
+  "flags": [
+    {
+      "flag": "-sS",
+      "meaning": "TCP SYN scan (needs privileges)."
+    },
+    {
+      "flag": "-sT",
+      "meaning": "TCP connect scan."
+    },
+    {
+      "flag": "-sV",
+      "meaning": "Detect service versions."
+    },
+    {
+      "flag": "-sC",
+      "meaning": "Run the default NSE scripts."
+    },
+    {
+      "flag": "-p PORTS",
+      "meaning": "Ports to scan, e.g. 22,80 or 1-1024."
+    },
+    {
+      "flag": "-p-",
+      "meaning": "Scan all 65535 TCP ports."
+    },
+    {
+      "flag": "-Pn",
+      "meaning": "Skip host discovery and treat the host as up."
+    },
+    {
+      "flag": "-T4",
+      "meaning": "Timing template for faster scans on reliable networks."
+    },
+    {
+      "flag": "-oN FILE",
+      "meaning": "Save normal output to a file."
+    },
+    {
+      "flag": "-oA PREFIX",
+      "meaning": "Save all output formats."
+    },
+    {
+      "flag": "--top-ports N",
+      "meaning": "Scan the N most common ports."
+    },
+    {
+      "flag": "-iL FILE",
+      "meaning": "Read targets from a file."
+    },
+    {
+      "flag": "-O",
+      "meaning": "Try to detect the operating system."
+    },
+    {
+      "flag": "-A",
+      "meaning": "Aggressive: OS detection, versions, scripts and traceroute."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "nmap -sT -p 22,80,443 192.168.56.10",
+      "explain": "Check three ports on a lab host."
+    },
+    "intermediate": {
+      "cmd": "nmap -sV -sC -oN scan.txt 192.168.56.10",
+      "explain": "Service versions and default scripts, saved."
+    },
+    "advanced": {
+      "cmd": "nmap -p- -T4 -oA full 192.168.56.10",
+      "explain": "All TCP ports, saved in all formats."
+    }
+  },
+  "sampleOutput": "PORT   STATE SERVICE VERSION\n22/tcp open  ssh     OpenSSH 9.2\n80/tcp open  http    nginx 1.22",
+  "outputExplained": "open means a service answered; closed means the host answered with a reset; filtered means no clear answer.",
+  "commonErrors": [
+    {
+      "error": "You requested a scan type which requires root privileges",
+      "cause": "SYN scan needs raw sockets.",
+      "fix": "Use sudo or -sT."
+    }
+  ],
+  "securityUses": [
+    "Asset discovery and exposure checks on authorised scopes; baseline comparisons."
+  ],
+  "related": [
+    "masscan",
+    "nc",
+    "ss",
+    "wireshark"
+  ],
+  "exercise": "Scan your own VM before and after closing a service and compare.",
+  "safety": "Only scan systems you own or have written permission to test. Scans can disrupt fragile devices.",
+  "tool": "nmap",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

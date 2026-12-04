@@ -1,0 +1,120 @@
+{
+  "title": "OSINT, Cryptography and Steganography",
+  "order": 6,
+  "difficulty": "Beginner",
+  "estimatedWeeks": 5,
+  "summary": "Find information in public sources, understand the main cryptographic building blocks, and spot hidden data in files.",
+  "prerequisites": [
+    "Comfortable with the command line",
+    "Basic maths: modular arithmetic helps for RSA",
+    "Legal awareness: use public data only and respect privacy"
+  ],
+  "stages": [
+    {
+      "id": "learn",
+      "kind": "learn",
+      "title": "Foundations",
+      "goal": "Know the method before you search.",
+      "items": [
+        {
+          "id": "osint-method",
+          "text": "OSINT methodology: define the question, collect, verify and report",
+          "platform": "OSINT Framework",
+          "url": "https://osintframework.com/"
+        },
+        {
+          "id": "osint-ethics",
+          "text": "Ethics and limits: public data only, no targeting of private individuals"
+        },
+        {
+          "id": "crypto-basics",
+          "text": "Classical ciphers, symmetric (AES, DES), asymmetric (RSA) and hash functions"
+        },
+        {
+          "id": "stego-basics",
+          "text": "What steganography is and how it differs from encryption"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "kind": "tools",
+      "title": "Tools",
+      "goal": "Use tools for each part.",
+      "items": [
+        {
+          "id": "search-ops",
+          "text": "Advanced search operators and reverse image search"
+        },
+        {
+          "id": "exif-use",
+          "text": "Read image metadata with ExifTool"
+        },
+        {
+          "id": "cyberchef",
+          "text": "Decode and transform data with CyberChef",
+          "platform": "CyberChef",
+          "url": "https://gchq.github.io/CyberChef/"
+        },
+        {
+          "id": "stego-tools",
+          "text": "Check files with file, strings, binwalk and steghide"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Hands-on",
+      "goal": "Practise on challenges.",
+      "items": [
+        {
+          "id": "crypto-ctf",
+          "text": "Solve beginner cryptography challenges",
+          "platform": "CryptoHack",
+          "url": "https://cryptohack.org/"
+        },
+        {
+          "id": "cryptopals",
+          "text": "Work through the first set of exercises",
+          "platform": "Cryptopals",
+          "url": "https://cryptopals.com/"
+        },
+        {
+          "id": "stego-ctf",
+          "text": "Solve three steganography CTF challenges and note the order of checks"
+        },
+        {
+          "id": "osint-case",
+          "text": "Complete one OSINT exercise and write sources for every claim"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "checkpoint",
+      "title": "Checkpoint",
+      "goal": "Explain it back.",
+      "items": [
+        {
+          "id": "sym-asym",
+          "text": "Explain symmetric versus asymmetric encryption and when each is used"
+        },
+        {
+          "id": "hash-uses",
+          "text": "Explain what a hash is for and why it is not encryption"
+        },
+        {
+          "id": "osint-report",
+          "text": "Write an OSINT report where every statement has a source"
+        }
+      ]
+    }
+  ],
+  "writeupIdeas": [
+    "A steganography checklist for CTF images",
+    "How I verify a claim in an OSINT exercise",
+    "RSA basics explained with a small worked example"
+  ],
+  "nextTracks": []
+}

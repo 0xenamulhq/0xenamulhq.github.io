@@ -1,0 +1,104 @@
+{
+  "name": "ls",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Lists the files and directories inside a directory.",
+  "why": "The first way to look around a system: names, sizes, owners, permissions and timestamps.",
+  "syntax": "ls [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-l",
+      "meaning": "Long format: permissions, link count, owner, group, size, modification time."
+    },
+    {
+      "flag": "-a",
+      "meaning": "Include hidden entries whose names start with a dot."
+    },
+    {
+      "flag": "-h",
+      "meaning": "With -l, show sizes like 4.0K or 2.1M."
+    },
+    {
+      "flag": "-R",
+      "meaning": "List subdirectories recursively."
+    },
+    {
+      "flag": "-t",
+      "meaning": "Sort by modification time, newest first."
+    },
+    {
+      "flag": "-S",
+      "meaning": "Sort by size, largest first."
+    },
+    {
+      "flag": "-r",
+      "meaning": "Reverse the sort order."
+    },
+    {
+      "flag": "-d",
+      "meaning": "List a directory itself, not its contents."
+    },
+    {
+      "flag": "-i",
+      "meaning": "Show the inode number of each file."
+    },
+    {
+      "flag": "--color",
+      "meaning": "Colour output by file type (auto, always or never)."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ls",
+      "explain": "List the names in the current directory."
+    },
+    "intermediate": {
+      "cmd": "ls -lah",
+      "explain": "Long listing including hidden files with readable sizes."
+    },
+    "advanced": {
+      "cmd": "ls -lt /var/log | head",
+      "explain": "The ten most recently modified entries in /var/log."
+    }
+  },
+  "sampleOutput": "total 12\ndrwxr-xr-x 2 student student 4096 Dec  1 10:02 notes\n-rw-r--r-- 1 student student  220 Dec  1 09:58 .profile\n-rwxr-x--- 1 student student  512 Dec  1 10:10 scan.sh",
+  "outputExplained": "The first character is the type (d directory, - file, l link). The next nine are owner, group and other permissions. Then link count, owner, group, size in bytes, modification time and name.",
+  "commonErrors": [
+    {
+      "error": "ls: cannot access 'x': No such file or directory",
+      "cause": "The path does not exist or is misspelled.",
+      "fix": "Check the name with ls of the parent directory."
+    },
+    {
+      "error": "ls: cannot open directory: Permission denied",
+      "cause": "You lack read or execute permission on the directory.",
+      "fix": "Check ownership with ls -ld and use an account that has access."
+    }
+  ],
+  "securityUses": [
+    "Find executable files with unusual owners or permissions.",
+    "Spot hidden files such as .ssh or .bash_history during enumeration of your own lab machines."
+  ],
+  "related": [
+    "find",
+    "stat",
+    "chmod",
+    "tree"
+  ],
+  "exercise": "Create files with different permissions and read the permission string of each using ls -l.",
+  "safety": "Read-only and safe.",
+  "check": [
+    "ls"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "ls (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

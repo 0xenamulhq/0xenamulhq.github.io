@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker build",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Builds an image from a Dockerfile.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "socat",
+  "platform": "tool",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b3-computer-networking"
+  ],
+  "what": "Relays data between two endpoints such as sockets, files and processes.",
+  "verification": {
+    "status": "unverified"
+  }
+}

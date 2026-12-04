@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "Metasploit",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "A framework for testing known vulnerabilities in authorised labs.",
+  "tool": "metasploit",
+  "verification": {
+    "status": "unverified"
+  }
+}

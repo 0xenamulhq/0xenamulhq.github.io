@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "hostname",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Prints the computer name.",
+  "verification": {
+    "status": "unverified"
+  }
+}

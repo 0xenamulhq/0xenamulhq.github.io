@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "systemctl",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Controls and inspects systemd services and units.",
+  "verification": {
+    "status": "unverified"
+  }
+}

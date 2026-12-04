@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "tcpdump",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Captures and prints network packets from the command line.",
+  "verification": {
+    "status": "unverified"
+  }
+}

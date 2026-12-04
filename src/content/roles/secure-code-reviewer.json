@@ -1,0 +1,99 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Secure Code Reviewer",
+  "overview": "Reads source code to find security flaws before attackers do.",
+  "does": "Traces where untrusted input enters, how it is processed, and where it reaches dangerous operations, then explains each flaw and its fix.",
+  "daily": [
+    "Pick the riskiest code paths",
+    "Trace input from source to sink",
+    "Confirm findings with a test",
+    "Explain fixes to developers",
+    "Check that fixes work"
+  ],
+  "examples": [
+    "Found a path where a file name from a request reached a file read without checks.",
+    "Found a missing authorisation check on an internal endpoint."
+  ],
+  "foundations": [
+    "Programming in the target language",
+    "How web frameworks route and validate input",
+    "Common vulnerability classes",
+    "Reading large codebases"
+  ],
+  "technical": [
+    "Source-to-sink analysis",
+    "Static analysis tools",
+    "Language-specific pitfalls",
+    "Fix verification"
+  ],
+  "languages": [
+    {
+      "name": "Java",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "PHP",
+      "need": "useful"
+    },
+    {
+      "name": "C#",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "IDE",
+    "Linux",
+    "Git"
+  ],
+  "tools": [
+    "Semgrep",
+    "CodeQL",
+    "Browser DevTools"
+  ],
+  "projects": [
+    "Review an intentionally vulnerable app's source and list every flaw with its sink",
+    "Write a Semgrep rule for one bug class"
+  ],
+  "certifications": [
+    "OSWE",
+    "GWEB",
+    "CSSLP"
+  ],
+  "progression": {
+    "beginner": "Learn to read code and trace data flow in small apps.",
+    "intermediate": "Review real applications and write precise findings.",
+    "advanced": "Review large systems, tune tools, train developers."
+  },
+  "related": [
+    "application-security-engineer",
+    "application-security-researcher",
+    "web-application-penetration-tester"
+  ],
+  "trends": [
+    "Static analysis is improving, but human review still finds the logic flaws"
+  ],
+  "suits": "People who enjoy reading code like detectives.",
+  "lessSuited": "People who dislike detail-heavy reading.",
+  "profile": {
+    "programming": 5,
+    "networking": 1,
+    "systems": 2,
+    "research": 4,
+    "writing": 5,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

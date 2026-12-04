@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "DOM Invader",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A Burp browser extension for finding DOM-based issues.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

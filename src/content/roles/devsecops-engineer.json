@@ -1,0 +1,95 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "DevSecOps Engineer",
+  "overview": "Builds security checks and safe defaults into the build, test and deploy pipeline.",
+  "does": "Automates scanning for code, dependencies, containers and infrastructure definitions, and makes the secure path the easy path for developers.",
+  "daily": [
+    "Maintain pipeline security checks",
+    "Tune scanners and reduce false alarms",
+    "Manage secrets and access in pipelines",
+    "Harden build and deployment systems",
+    "Report and track fixes"
+  ],
+  "examples": [
+    "Added dependency and secret scanning to every repository.",
+    "Signed build artifacts so only trusted images could deploy."
+  ],
+  "foundations": [
+    "Linux and Git",
+    "CI/CD concepts",
+    "Containers",
+    "Cloud basics"
+  ],
+  "technical": [
+    "Static and dynamic analysis",
+    "Software composition analysis",
+    "Infrastructure-as-code security",
+    "Secrets management",
+    "Container security"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Bash",
+      "need": "essential"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    },
+    {
+      "name": "YAML and shell",
+      "need": "essential"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "CI systems",
+    "Containers and Kubernetes",
+    "Cloud platform"
+  ],
+  "tools": [
+    "Semgrep",
+    "Trivy",
+    "Gitleaks",
+    "Checkov",
+    "Docker"
+  ],
+  "projects": [
+    "Build a pipeline with scanning for a sample project",
+    "Scan a container image and fix findings"
+  ],
+  "certifications": [
+    "CKS",
+    "AWS Security Specialty",
+    "GIAC cloud and DevOps security certifications"
+  ],
+  "progression": {
+    "beginner": "Learn Git, CI and containers, then add one scan.",
+    "intermediate": "Own the pipeline security for several teams.",
+    "advanced": "Design organisation-wide secure delivery and supply chain controls."
+  },
+  "related": [
+    "application-security-engineer",
+    "software-supply-chain-security-specialist",
+    "cloud-security-engineer"
+  ],
+  "trends": [
+    "Supply chain attacks are driving signed builds and software bills of materials"
+  ],
+  "suits": "People who like automation and making developers' lives easier.",
+  "lessSuited": "People who dislike tooling maintenance.",
+  "profile": {
+    "programming": 4,
+    "networking": 2,
+    "systems": 4,
+    "research": 2,
+    "writing": 3,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

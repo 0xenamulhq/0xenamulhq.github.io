@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "Searchsploit",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Searches a local copy of the Exploit Database from the command line.",
+  "tool": "searchsploit",
+  "verification": {
+    "status": "unverified"
+  }
+}

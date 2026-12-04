@@ -1,0 +1,18 @@
+{
+  "depth": "outline",
+  "name": "wireshark",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [
+    "C18",
+    "C10"
+  ],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Graphical packet analyser.",
+  "tool": "wireshark",
+  "verification": {
+    "status": "unverified"
+  }
+}

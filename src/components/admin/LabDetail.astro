@@ -1,0 +1,156 @@
+---
+import { url } from '../../utils/url';
+import { ENV_LABEL } from '../../lib/kms-schema.mjs';
+import { LAB_STATUS, LAB_STATUS_LABEL, EVIDENCE_MAX } from '../../lib/kms-learning.mjs';
+import Crumbs from './Crumbs.astro';
+const { lab, domain, topics, commands, tools } = Astro.props as any;
+const d = lab.data;
+---
+
+<article class="mx-auto max-w-3xl px-5 py-12 sm:px-8" data-lab-page data-lab-id={lab.id} data-steps={d.steps.length}>
+  <Crumbs items={[{ label: 'Admin', href: url('/admin/') }, { label: 'Labs', href: url('/admin/labs/') }, { label: d.title }]} />
+  <h1 class="mt-3 text-3xl font-semibold tracking-tight text-bright">{d.title}</h1>
+  <p class="mt-2 font-mono text-xs text-muted">{domain?.data.title} · {d.difficulty} · about {d.minutes} min · last reviewed {d.lastReviewed}</p>
+
+  <div class="mt-5 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm">
+    <p class="text-amber-200">Authorised environment only</p>
+    <p class="mt-1 text-body">{d.authorisation}</p>
+  </div>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Objective</h2>
+  <p class="mt-2 text-body">{d.objective}</p>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Before you start</h2>
+  <ul class="mt-2 list-disc space-y-1 pl-5 text-body">{d.prerequisites.map((p: string) => <li>{p}</li>)}</ul>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Environment</h2>
+  <p class="mt-2 text-body"><span class="text-bright">{ENV_LABEL[d.environment.kind as keyof typeof ENV_LABEL]}:</span> {d.environment.name}</p>
+  <ul class="mt-2 list-disc space-y-1 pl-5 text-body">{d.environment.setup.map((p: string) => <li>{p}</li>)}</ul>
+
+  {
+    d.sample && (
+      <>
+        <h2 class="mt-8 text-xl font-semibold text-bright">{d.sample.title}</h2>
+        <pre class="mt-2 overflow-x-auto rounded-lg border border-line bg-card p-4 font-mono text-xs leading-relaxed text-body" tabindex="0">{d.sample.text}</pre>
+      </>
+    )
+  }
+
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-semibold text-bright">Instructions</h2>
+    <button type="button" id="toggle-steps" class="rounded-md border border-line-hi px-3 py-1.5 font-mono text-xs text-bright hover:border-emerald-400/60" aria-controls="steps-box" aria-expanded="true">Hide steps (challenge mode)</button>
+  </div>
+  <div id="steps-box">
+    <p class="mt-2 text-sm text-muted">Tick each step as you finish it. Ticks are saved in this browser.</p>
+    <ol class="mt-3 space-y-2">
+      {d.steps.map((s: string, i: number) => (
+        <li class="flex gap-3 rounded-lg border border-line bg-card px-3 py-2.5">
+          <input type="checkbox" data-step={String(i)} id={`step-${i}`} class="mt-1 accent-emerald-400" />
+          <label for={`step-${i}`} class="text-body"><span class="font-mono text-xs text-muted">{i + 1}. </span>{s}</label>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p id="steps-hidden" class="mt-2 text-sm text-muted" hidden>Steps hidden. Work from your own notes and the objective, then reveal them to check.</p>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">What you should observe</h2>
+  <details class="mt-2 rounded-lg border border-line bg-card p-4">
+    <summary class="cursor-pointer text-bright">Show after you have tried it</summary>
+    <ul class="mt-3 list-disc space-y-1 pl-5 text-body">{d.observations.map((o: string) => <li>{o}</li>)}</ul>
+  </details>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Questions to answer</h2>
+  <ol class="mt-2 list-decimal space-y-1.5 pl-5 text-body">{d.questions.map((q: string) => <li>{q}</li>)}</ol>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Evidence to keep</h2>
+  <p class="mt-2 text-body">{d.evidence}</p>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">Safety</h2>
+  <p class="mt-2 text-body">{d.safety}</p>
+
+  <section class="mt-10 rounded-xl border border-line bg-card p-5" aria-labelledby="lp-h">
+    <h2 id="lp-h" class="text-lg font-semibold text-bright">My record</h2>
+    <p class="mt-1 text-sm text-muted">Saved only in this browser. Do not paste secrets, real credentials or private client data.</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      <label class="block text-sm text-muted">Status
+        <select id="lab-status" class="mt-1 w-full rounded border border-line-hi bg-page px-2 py-1.5 text-body">
+          {LAB_STATUS.map((s) => <option value={s}>{LAB_STATUS_LABEL[s]}</option>)}
+        </select>
+      </label>
+      <p class="self-end font-mono text-xs text-muted" id="lab-meta" aria-live="polite"></p>
+    </div>
+    <label class="mt-3 flex items-start gap-2 text-sm text-body"><input type="checkbox" id="lab-unguided" class="mt-1 accent-emerald-400" />I completed this without opening the steps, using only my own notes.</label>
+    <label class="mt-4 block text-sm text-muted">Evidence and answers to the questions
+      <textarea id="lab-evidence" rows="7" maxlength={EVIDENCE_MAX} class="mt-1 w-full rounded border border-line-hi bg-page p-2 font-mono text-sm text-body" placeholder="Commands you ran, what you saw, your answers in your own words."></textarea>
+    </label>
+    <p class="mt-1 font-mono text-xs text-muted" id="lab-count"></p>
+  </section>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Related</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {topics.map((t: any) => <li><a href={url(`/admin/topics/${t.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{t.data.title}</a></li>)}
+    {commands.map((c: any) => <li><a href={url(`/admin/commands/${c.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{c.data.name}</a></li>)}
+    {tools.map((t: any) => <li><a href={url(`/admin/tools/${t.id}/`)} class="inline-block rounded-md border border-cyan-400/30 px-3 py-1.5 text-sm text-cyan-300 hover:border-cyan-400/70">{t.data.name}</a></li>)}
+  </ul>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">References</h2>
+  <ul class="mt-3 space-y-1.5">
+    {d.references.map((r: any) => <li><a href={r.url} rel="noopener noreferrer" target="_blank" class="text-cyan-300 hover:underline">{r.title}</a> <span class="font-mono text-xs text-muted">({r.kind})</span></li>)}
+  </ul>
+</article>
+
+<script>
+  import { getLab, updateLab, setLabStep, today } from '../../scripts/kms-store';
+  const root = document.querySelector<HTMLElement>('[data-lab-page]');
+  if (root) {
+    const id = root.dataset.labId!;
+    const $ = <T extends HTMLElement>(i: string) => document.getElementById(i) as T;
+    const status = $('lab-status') as HTMLSelectElement;
+    const unguided = $('lab-unguided') as HTMLInputElement;
+    const evidence = $('lab-evidence') as HTMLTextAreaElement;
+    const total = Number(root.dataset.steps);
+
+    const paint = () => {
+      const s = getLab(id);
+      status.value = s.status ?? 'not-started';
+      unguided.checked = !!s.unguided;
+      unguided.disabled = status.value !== 'completed';
+      if (document.activeElement !== evidence) evidence.value = s.evidence ?? '';
+      root.querySelectorAll<HTMLInputElement>('input[data-step]').forEach((c) => (c.checked = (s.steps ?? []).includes(Number(c.dataset.step))));
+      $('lab-meta').textContent = `${(s.steps ?? []).length} of ${total} steps ticked` + (s.completedOn ? ` · completed ${s.completedOn}` : '');
+      $('lab-count').textContent = `${evidence.value.length} of ${evidence.maxLength} characters`;
+    };
+    paint();
+    root.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.dataset?.step !== undefined) setLabStep(id, Number(t.dataset.step), t.checked);
+      paint();
+    });
+    status.addEventListener('change', () => {
+      updateLab(id, { status: status.value === 'not-started' ? undefined : status.value, ...(status.value === 'completed' ? { completedOn: getLab(id).completedOn ?? today() } : {}) });
+      paint();
+    });
+    unguided.addEventListener('change', () => {
+      updateLab(id, { unguided: unguided.checked || undefined });
+      paint();
+    });
+    let timer: number | undefined;
+    evidence.addEventListener('input', () => {
+      $('lab-count').textContent = `${evidence.value.length} of ${evidence.maxLength} characters`;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => updateLab(id, { evidence: evidence.value }), 400);
+    });
+
+    // Challenge mode hides the steps so you work from memory and notes.
+    const box = $('steps-box');
+    const btn = $('toggle-steps');
+    const setHidden = (h: boolean) => {
+      box.hidden = h;
+      $('steps-hidden').hidden = !h;
+      btn.textContent = h ? 'Show steps' : 'Hide steps (challenge mode)';
+      btn.setAttribute('aria-expanded', String(!h));
+    };
+    btn.addEventListener('click', () => setHidden(!box.hidden));
+    if (new URLSearchParams(location.search).get('challenge') === '1') setHidden(true);
+  }
+</script>

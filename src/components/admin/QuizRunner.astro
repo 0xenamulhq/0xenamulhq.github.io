@@ -1,0 +1,117 @@
+---
+import { url } from '../../utils/url';
+---
+
+<section class="mx-auto max-w-3xl px-5 py-12 sm:px-8" data-quiz-root data-quiz={url('/admin/data/quiz.json')} data-back={url('/admin/revision/')}>
+  <p class="font-mono text-xs text-muted"><a class="hover:text-emerald-300" href={url('/admin/revision/')}>Revision</a> / Quiz</p>
+  <h1 class="mt-2 text-3xl font-semibold tracking-tight text-bright" id="qz-title">Quiz</h1>
+  <p id="qz-status" class="mt-2 text-muted" aria-live="polite">Loading…</p>
+
+  <div id="qz-card" class="mt-6 rounded-xl border border-line bg-card p-5" hidden>
+    <p class="font-mono text-xs text-muted"><span id="qz-pos"></span> · from <a id="qz-src" class="text-cyan-300 hover:underline" href="#"></a></p>
+    <p id="qz-q" class="mt-3 text-lg text-bright"></p>
+    <p class="mt-3 text-sm text-muted">Answer from memory first, in your head or on paper. Then reveal the topic page to check, and grade yourself honestly.</p>
+    <div class="mt-4 flex flex-wrap gap-3" id="qz-grade">
+      <button type="button" data-r="easy" class="rounded-md border border-emerald-400/40 px-3 py-2 font-mono text-sm text-emerald-300 hover:border-emerald-400">Easy</button>
+      <button type="button" data-r="difficult" class="rounded-md border border-amber-400/40 px-3 py-2 font-mono text-sm text-amber-300 hover:border-amber-400">Difficult</button>
+      <button type="button" data-r="forgotten" class="rounded-md border border-rose-400/40 px-3 py-2 font-mono text-sm text-rose-300 hover:border-rose-400">Forgotten</button>
+    </div>
+  </div>
+
+  <div id="qz-done" class="mt-6 rounded-xl border border-line bg-card p-5" hidden>
+    <h2 class="text-xl font-semibold text-bright">Finished</h2>
+    <p id="qz-sum" class="mt-2 text-body"></p>
+    <ul id="qz-topics" class="mt-3 divide-y divide-line text-sm"></ul>
+    <p class="mt-3 text-sm text-muted">Each topic is rated once, using the worst answer you gave on it, so several questions on one topic do not skip ahead in its schedule.</p>
+    <p class="mt-4"><a class="font-mono text-sm text-emerald-300 hover:underline" href={url('/admin/revision/')}>Back to revision</a></p>
+  </div>
+</section>
+
+<script>
+  import { dueTopics, shuffle, worstRating } from '../../lib/kms-learning.mjs';
+  import { loadTopics, rateTopic, today } from '../../scripts/kms-store';
+
+  const root = document.querySelector<HTMLElement>('[data-quiz-root]');
+  if (root) {
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode') ?? 'random';
+    const n = Math.min(20, Math.max(1, parseInt(params.get('n') ?? '5', 10) || 5));
+    const topicParam = params.get('topic') ?? '';
+
+    fetch(root.dataset.quiz!)
+      .then((r) => r.json())
+      .then(({ topics }) => {
+        const withQ = topics.filter((t: any) => t.questions.length);
+        let pool: { id: string; title: string; q: string }[] = [];
+        if (mode === 'topic') {
+          const t = withQ.find((x: any) => x.id === topicParam);
+          if (t) pool = t.questions.map((q: string) => ({ id: t.id, title: t.title, q }));
+          $('qz-title').textContent = t ? `Quiz: ${t.title}` : 'Quiz';
+        } else if (mode === 'due') {
+          const due = new Set(dueTopics(loadTopics(), today()));
+          pool = withQ.filter((t: any) => due.has(t.id)).flatMap((t: any) => t.questions.map((q: string) => ({ id: t.id, title: t.title, q })));
+          $('qz-title').textContent = 'Quiz: due topics';
+        } else {
+          pool = withQ.flatMap((t: any) => t.questions.map((q: string) => ({ id: t.id, title: t.title, q })));
+          $('qz-title').textContent = 'Quiz: random';
+        }
+        const qs = mode === 'topic' ? pool : shuffle(pool).slice(0, n);
+        if (!qs.length) {
+          $('qz-status').textContent =
+            mode === 'due'
+              ? 'No due topic has revision questions yet. Only written topic pages carry questions.'
+              : 'No questions found for this selection.';
+          return;
+        }
+        $('qz-status').textContent = '';
+        const ratings: Record<string, string[]> = {};
+        let i = 0;
+        const card = $('qz-card');
+        card.hidden = false;
+
+        const show = () => {
+          const cur = qs[i];
+          $('qz-pos').textContent = `Question ${i + 1} of ${qs.length}`;
+          $('qz-q').textContent = cur.q;
+          const a = $('qz-src') as HTMLAnchorElement;
+          a.textContent = cur.title;
+          a.href = `${location.pathname.replace(/revision\/quiz\/?$/, '')}topics/${cur.id}/`;
+        };
+        const finish = () => {
+          card.hidden = true;
+          const rows: HTMLElement[] = [];
+          let counts = { easy: 0, difficult: 0, forgotten: 0 } as Record<string, number>;
+          for (const [id, rs] of Object.entries(ratings)) {
+            const w = worstRating(rs as any);
+            if (!w) continue;
+            rateTopic(id, w as any);
+            counts[w]++;
+            const li = document.createElement('li');
+            li.className = 'flex justify-between gap-4 py-2';
+            const t = document.createElement('span');
+            t.textContent = qs.find((q) => q.id === id)?.title ?? id;
+            const s = document.createElement('span');
+            s.className = 'font-mono text-xs text-muted';
+            s.textContent = w;
+            li.append(t, s);
+            rows.push(li);
+          }
+          $('qz-topics').replaceChildren(...rows);
+          $('qz-sum').textContent = `${qs.length} questions across ${rows.length} topics. Easy ${counts.easy}, difficult ${counts.difficult}, forgotten ${counts.forgotten}. Schedules updated.`;
+          $('qz-done').hidden = false;
+        };
+        $('qz-grade').addEventListener('click', (e) => {
+          const r = (e.target as HTMLElement).closest<HTMLElement>('button[data-r]')?.dataset.r;
+          if (!r) return;
+          (ratings[qs[i].id] ??= []).push(r);
+          i++;
+          i < qs.length ? show() : finish();
+        });
+        show();
+      })
+      .catch(() => {
+        $('qz-status').textContent = 'The questions could not be loaded. Rebuild the site and reload.';
+      });
+  }
+</script>

@@ -1,0 +1,91 @@
+{
+  "status": "detailed",
+  "domain": "defensive-security",
+  "title": "Incident Responder",
+  "overview": "Leads the investigation and containment of security incidents.",
+  "does": "Confirms what happened, contains and removes the threat, restores systems, and records the timeline and lessons.",
+  "daily": [
+    "Triage and confirm incidents",
+    "Contain affected systems",
+    "Collect evidence and analyse scope",
+    "Coordinate recovery",
+    "Write the timeline and lessons learned"
+  ],
+  "examples": [
+    "Contained a compromised account and showed which data it accessed.",
+    "Led a post-incident review that changed a procedure."
+  ],
+  "foundations": [
+    "Operating systems and networking",
+    "Logging and forensics basics",
+    "Incident response process",
+    "Communication under pressure"
+  ],
+  "technical": [
+    "Incident response phases",
+    "Host and network analysis",
+    "Containment and recovery",
+    "Forensic collection",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "essential"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Windows and Linux",
+    "EDR and SIEM",
+    "Forensic tools"
+  ],
+  "tools": [
+    "Volatility",
+    "Autopsy",
+    "Wireshark",
+    "Splunk",
+    "Wazuh"
+  ],
+  "projects": [
+    "Run a tabletop exercise and a full lab incident and write the report",
+    "Investigate a memory image and a disk image"
+  ],
+  "certifications": [
+    "GCIH",
+    "GCFA",
+    "BTL1",
+    "eCIR"
+  ],
+  "progression": {
+    "beginner": "Learn forensic basics and response phases in labs.",
+    "intermediate": "Handle incidents with support and own the timeline.",
+    "advanced": "Lead major incidents and the response programme."
+  },
+  "related": [
+    "digital-forensics-and-incident-response-specialist",
+    "soc-analyst",
+    "threat-hunter"
+  ],
+  "trends": [
+    "Cloud and identity incidents are now as common as endpoint incidents"
+  ],
+  "suits": "People who stay calm and organised when things go wrong.",
+  "lessSuited": "People who dislike on-call or urgent interruptions.",
+  "profile": {
+    "programming": 3,
+    "networking": 4,
+    "systems": 5,
+    "research": 3,
+    "writing": 5,
+    "pressure": 5
+  },
+  "lastReviewed": "2026-12-03"
+}

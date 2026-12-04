@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B1",
+  "title": "Computer and IT Fundamentals",
+  "summary": "How computers, operating systems and virtual environments work, which everything else in security builds on.",
+  "order": 1,
+  "focus": null
+}

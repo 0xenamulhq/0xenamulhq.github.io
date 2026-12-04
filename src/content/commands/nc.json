@@ -1,0 +1,79 @@
+{
+  "name": "nc",
+  "platform": "linux",
+  "category": "C9",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Reads and writes data over network connections (netcat). Variants differ in options.",
+  "why": "Tests whether a port is reachable and moves simple data between hosts.",
+  "syntax": "nc [options] host port",
+  "flags": [
+    {
+      "flag": "-l",
+      "meaning": "Listen for an incoming connection."
+    },
+    {
+      "flag": "-v",
+      "meaning": "Verbose."
+    },
+    {
+      "flag": "-z",
+      "meaning": "Scan for listening daemons without sending data."
+    },
+    {
+      "flag": "-w SEC",
+      "meaning": "Timeout for connects."
+    },
+    {
+      "flag": "-n",
+      "meaning": "No DNS lookups; numeric addresses only."
+    },
+    {
+      "flag": "-u",
+      "meaning": "Use UDP."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "nc -vz 192.168.56.10 22",
+      "explain": "Check whether port 22 accepts connections."
+    },
+    "intermediate": {
+      "cmd": "nc -l 9000",
+      "explain": "Listen on a port in one terminal; connect from another to send text (flag syntax differs between netcat variants)."
+    }
+  },
+  "sampleOutput": "Connection to 192.168.56.10 22 port [tcp/ssh] succeeded!",
+  "outputExplained": "Success means a TCP connection was established.",
+  "commonErrors": [
+    {
+      "error": "nc: connect to x port 22 (tcp) failed: Connection refused",
+      "cause": "Nothing listens there.",
+      "fix": "Check the service and firewall."
+    }
+  ],
+  "securityUses": [
+    "Quick port checks and simple data transfer between lab machines."
+  ],
+  "related": [
+    "nmap",
+    "socat",
+    "curl"
+  ],
+  "exercise": "Send a line of text between two lab VMs with nc.",
+  "safety": "Check which netcat variant you have (nc -h). Only connect to hosts you are allowed to.",
+  "check": [
+    "nc",
+    "-h"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "nc: invalid option -- '-'",
+    "checked": "2026-12-03"
+  }
+}

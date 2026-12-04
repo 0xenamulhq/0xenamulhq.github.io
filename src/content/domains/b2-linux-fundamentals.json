@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B2",
+  "title": "Linux Fundamentals",
+  "summary": "Using, administering and securing Linux, the most common environment for security work.",
+  "order": 2,
+  "focus": null
+}

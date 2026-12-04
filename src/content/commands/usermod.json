@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "usermod",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Modifies a user account.",
+  "verification": {
+    "status": "unverified"
+  }
+}

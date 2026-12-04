@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "setfacl",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Sets file access control lists.",
+  "verification": {
+    "status": "unverified"
+  }
+}

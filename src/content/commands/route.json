@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "route",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Shows or edits the Windows routing table.",
+  "verification": {
+    "status": "unverified"
+  }
+}

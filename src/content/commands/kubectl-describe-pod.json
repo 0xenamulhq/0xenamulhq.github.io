@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "kubectl describe pod",
+  "platform": "kubectl",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Shows detailed information and recent events of a pod.",
+  "verification": {
+    "status": "unverified"
+  }
+}

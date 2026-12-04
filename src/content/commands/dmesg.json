@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "dmesg",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows kernel ring buffer messages, useful for hardware and driver events.",
+  "verification": {
+    "status": "unverified"
+  }
+}

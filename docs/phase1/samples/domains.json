@@ -1,0 +1,26 @@
+[
+  {
+    "id": "web-security",
+    "kind": "knowledge",
+    "code": "B5",
+    "title": "Web Technologies and Web Security",
+    "summary": "How the web works and how web applications are attacked and defended.",
+    "order": 5
+  },
+  {
+    "id": "networking",
+    "kind": "knowledge",
+    "code": "B3",
+    "title": "Computer Networking",
+    "summary": "How data moves between machines, from Ethernet frames to DNS and firewalls.",
+    "order": 3
+  },
+  {
+    "id": "offensive-security",
+    "kind": "career",
+    "code": "A1",
+    "title": "Offensive Security",
+    "summary": "Roles that test systems the way an attacker would, with permission, and report what to fix.",
+    "order": 1
+  }
+]

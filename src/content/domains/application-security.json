@@ -1,0 +1,9 @@
+{
+  "kind": "career",
+  "code": "A2",
+  "title": "Application Security",
+  "summary": "Roles that make software safe to ship: finding flaws in code and design, and building security into the development process.",
+  "order": 2,
+  "focus": "interest",
+  "focusNote": "Close to your long-term interest in application security research."
+}

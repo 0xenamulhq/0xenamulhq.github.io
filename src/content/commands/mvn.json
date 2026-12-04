@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "mvn",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Apache Maven, a Java build and dependency tool.",
+  "verification": {
+    "status": "unverified"
+  }
+}

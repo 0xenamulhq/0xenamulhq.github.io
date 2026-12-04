@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "uptime",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows how long the system has been running and the load averages.",
+  "verification": {
+    "status": "unverified"
+  }
+}

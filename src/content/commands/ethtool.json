@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ethtool",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows and changes Ethernet interface settings.",
+  "verification": {
+    "status": "unverified"
+  }
+}

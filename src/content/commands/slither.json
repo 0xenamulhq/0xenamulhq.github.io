@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Slither",
+  "platform": "tool",
+  "category": "C22",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis",
+    "b22-security-research-methodology"
+  ],
+  "what": "A static analysis tool for Solidity smart contracts.",
+  "verification": {
+    "status": "unverified"
+  }
+}

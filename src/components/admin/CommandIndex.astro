@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import { COMMAND_CATEGORIES } from '../../data/command-categories.mjs';
+import { url } from '../../utils/url';
+const commands = await getCollection('commands');
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Command library</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    {commands.length} commands and tools in {COMMAND_CATEGORIES.length} categories. {commands.filter((c) => c.data.depth === 'full').length}
+    have full entries with flags, examples and safety notes; the rest are listed with a short description and get full
+    entries in batches. A "flags checked" label means every documented flag was found in the installed tool's own help.
+    It does not mean the examples were run. This library is not a complete list of every command.
+  </p>
+  <p class="mt-3"><a class="font-mono text-sm text-emerald-300 hover:text-emerald-200" href={url('/admin/search/')}>Search everything</a></p>
+
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+    {
+      COMMAND_CATEGORIES.map((cat) => {
+        const mine = commands.filter((c) => c.data.category === cat.code);
+        const full = mine.filter((c) => c.data.depth === 'full').length;
+        return (
+          <li class="rounded-xl border border-line bg-card p-5">
+            <p class="font-mono text-xs text-muted">{cat.code}</p>
+            <h2 class="mt-1 text-lg font-semibold text-bright">
+              <a href={url(`/admin/commands/category/${cat.code.toLowerCase()}/`)} class="hover:text-emerald-300">{cat.title}</a>
+            </h2>
+            <p class="mt-2 font-mono text-xs text-muted">{mine.length} entries, {full} full</p>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

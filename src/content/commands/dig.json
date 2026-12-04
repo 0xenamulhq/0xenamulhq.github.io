@@ -1,0 +1,82 @@
+{
+  "name": "dig",
+  "platform": "linux",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Queries DNS servers and prints the full answer.",
+  "why": "Shows exactly what DNS returns, which matters for troubleshooting and recon of your own domains.",
+  "syntax": "dig [@server] [name] [type] [options]",
+  "flags": [
+    {
+      "flag": "@server",
+      "meaning": "Ask a specific DNS server."
+    },
+    {
+      "flag": "-t TYPE",
+      "meaning": "Record type such as A, AAAA, MX, TXT, NS."
+    },
+    {
+      "flag": "-x ADDR",
+      "meaning": "Reverse lookup of an IP address."
+    },
+    {
+      "flag": "+short",
+      "meaning": "Print only the answer data."
+    },
+    {
+      "flag": "+trace",
+      "meaning": "Follow delegation from the root servers."
+    },
+    {
+      "flag": "+noall +answer",
+      "meaning": "Show only the answer section."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "dig example.test A",
+      "explain": "Look up an A record."
+    },
+    "intermediate": {
+      "cmd": "dig @8.8.8.8 example.test MX +short",
+      "explain": "Ask a chosen resolver for mail servers, short form."
+    },
+    "advanced": {
+      "cmd": "dig example.test +trace",
+      "explain": "Watch resolution from the root down."
+    }
+  },
+  "sampleOutput": ";; ANSWER SECTION:\nexample.test.  300 IN A 192.0.2.10",
+  "outputExplained": "Name, TTL, class, type and data. The TTL is how long caches may keep it.",
+  "commonErrors": [
+    {
+      "error": "status: NXDOMAIN",
+      "cause": "The name does not exist.",
+      "fix": "Check spelling and the zone."
+    },
+    {
+      "error": "connection timed out",
+      "cause": "Resolver unreachable.",
+      "fix": "Try another resolver."
+    }
+  ],
+  "securityUses": [
+    "DNS enumeration of domains you own or are authorised to test.",
+    "Check email-related records."
+  ],
+  "related": [
+    "host",
+    "nslookup",
+    "whois"
+  ],
+  "exercise": "Query the NS and MX records of a domain you own.",
+  "safety": "Only enumerate domains you own or have permission to test.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

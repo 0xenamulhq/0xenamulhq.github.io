@@ -1,0 +1,74 @@
+{
+  "name": "id",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Prints the user ID, group ID and group memberships of a user.",
+  "why": "Shows exactly which privileges an account has, which is the first question in privilege reviews.",
+  "syntax": "id [OPTION]... [USER]",
+  "flags": [
+    {
+      "flag": "-u",
+      "meaning": "Print only the user ID."
+    },
+    {
+      "flag": "-g",
+      "meaning": "Print only the primary group ID."
+    },
+    {
+      "flag": "-G",
+      "meaning": "Print all group IDs."
+    },
+    {
+      "flag": "-n",
+      "meaning": "With -u, -g or -G, print names instead of numbers."
+    },
+    {
+      "flag": "-r",
+      "meaning": "Print the real ID rather than the effective ID."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "id",
+      "explain": "Show your IDs and groups."
+    },
+    "intermediate": {
+      "cmd": "id -nG alice",
+      "explain": "Names of all groups that alice belongs to."
+    }
+  },
+  "sampleOutput": "uid=1000(student) gid=1000(student) groups=1000(student),27(sudo),999(docker)",
+  "outputExplained": "Membership of sudo or docker is a strong privilege and worth noting in a review.",
+  "commonErrors": [
+    {
+      "error": "id: ‘x’: no such user",
+      "cause": "The user does not exist.",
+      "fix": "Check with getent passwd."
+    }
+  ],
+  "securityUses": [
+    "Check whether an account is in sudo, docker or other powerful groups on your lab hosts."
+  ],
+  "related": [
+    "whoami-cmd",
+    "groups",
+    "sudo"
+  ],
+  "exercise": "Compare id output for a normal user and for root on your VM.",
+  "safety": "Read-only.",
+  "check": [
+    "id"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "id (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

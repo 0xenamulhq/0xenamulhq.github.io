@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "hexdump",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Displays file contents in hexadecimal and other formats.",
+  "verification": {
+    "status": "unverified"
+  }
+}

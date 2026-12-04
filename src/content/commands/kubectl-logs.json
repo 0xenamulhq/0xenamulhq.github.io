@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "kubectl logs",
+  "platform": "kubectl",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Shows the logs of a pod container.",
+  "verification": {
+    "status": "unverified"
+  }
+}

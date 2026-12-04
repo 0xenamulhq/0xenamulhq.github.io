@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "free",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows memory and swap usage.",
+  "verification": {
+    "status": "unverified"
+  }
+}

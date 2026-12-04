@@ -1,0 +1,171 @@
+{
+  "name": "Steghide",
+  "category": "Forensics & Binary Analysis",
+  "aliases": [
+    "steghide",
+    "steganography"
+  ],
+  "tagline": "Hides data inside JPEG, BMP, WAV and AU files, and extracts it again.",
+  "levels": {
+    "basic": {
+      "goal": "Check whether a file carries hidden data and extract it.",
+      "concepts": [
+        "Steganography hides that a message exists. Encryption hides what it says.",
+        "Steghide works with JPEG, BMP, WAV and AU files, not PNG.",
+        "A passphrase protects the embedded data, and an empty passphrase is common in practice challenges."
+      ],
+      "commands": [
+        {
+          "cmd": "steghide info cover.jpg",
+          "note": "Show whether embedded data is present. It asks for a passphrase."
+        },
+        {
+          "cmd": "steghide extract -sf cover.jpg",
+          "note": "Extract embedded data from the file."
+        }
+      ]
+    },
+    "intermediate": {
+      "goal": "Embed and extract with control over names and passphrases.",
+      "concepts": [
+        "Data is compressed and encrypted before it is embedded.",
+        "The cover file must be large enough to hold the payload.",
+        "Use a different output name so you never overwrite your evidence."
+      ],
+      "commands": [
+        {
+          "cmd": "steghide embed -cf cover.jpg -ef note.txt -p 'lab-pass'",
+          "note": "Hide note.txt in cover.jpg with a passphrase."
+        },
+        {
+          "cmd": "steghide extract -sf cover.jpg -xf out.txt -p 'lab-pass'",
+          "note": "Extract into out.txt."
+        }
+      ]
+    },
+    "advanced": {
+      "goal": "Handle a file when the passphrase is unknown, in a legal practice setting.",
+      "concepts": [
+        "For training and CTF files, a wordlist attack on the passphrase is common practice.",
+        "PNG and BMP data often hides in the least significant bits, which other tools detect.",
+        "Check strings, metadata and appended data first; the answer is often simpler."
+      ],
+      "commands": [
+        {
+          "cmd": "stegseek cover.jpg /usr/share/wordlists/rockyou.txt",
+          "note": "Fast passphrase search for steghide files in a CTF."
+        },
+        {
+          "cmd": "zsteg -a image.png",
+          "note": "Try common LSB layouts on a PNG or BMP."
+        }
+      ]
+    },
+    "expert": {
+      "goal": "Understand detection and the limits of the technique.",
+      "concepts": [
+        "Embedding changes statistical properties of the image, which steganalysis can detect.",
+        "Capacity is small compared with the cover file; large payloads are noticeable.",
+        "Defenders look for unusual image traffic leaving a network, not for steghide itself."
+      ],
+      "commands": [
+        {
+          "cmd": "sha256sum cover.jpg stego.jpg",
+          "note": "Compare hashes. They always differ once data is embedded."
+        },
+        {
+          "cmd": "exiftool -a -G1 stego.jpg",
+          "note": "Check metadata and size changes between the cover and the stego file."
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "CTF image with a hidden flag",
+      "context": "You get a JPEG and a hint that something is inside.",
+      "approach": [
+        "Run file, exiftool and strings.",
+        "Run binwalk for appended files.",
+        "Try steghide info with an empty passphrase.",
+        "If it asks for one, look for hints in the challenge text before trying a wordlist."
+      ],
+      "outcome": "You find the hidden file and can write the order of checks you used."
+    },
+    {
+      "title": "Explaining the risk to a team",
+      "context": "A manager asks if a picture can leak company data.",
+      "approach": [
+        "Explain that data can be hidden in ordinary image files.",
+        "Describe controls: egress monitoring, file type checks and data loss prevention.",
+        "Note that the risk is low compared with direct exfiltration."
+      ],
+      "outcome": "The team understands the risk and the controls without any panic."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Standard stego triage",
+      "steps": [
+        {
+          "tool": "file",
+          "cmd": "file suspect.jpg",
+          "why": "Confirm the real file type."
+        },
+        {
+          "tool": "ExifTool",
+          "cmd": "exiftool suspect.jpg",
+          "why": "Read metadata and comments for hints."
+        },
+        {
+          "tool": "Binwalk",
+          "cmd": "binwalk suspect.jpg",
+          "why": "Look for appended or embedded files."
+        },
+        {
+          "tool": "Steghide",
+          "cmd": "steghide info suspect.jpg",
+          "why": "Check for steghide data with a blank passphrase."
+        }
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "name": "Stegseek",
+      "useWhen": "You need to find a passphrase for a steghide file in a CTF."
+    },
+    {
+      "name": "zsteg",
+      "useWhen": "You are looking at PNG or BMP least-significant-bit data."
+    },
+    {
+      "name": "OpenStego",
+      "useWhen": "You want a GUI tool or watermarking."
+    }
+  ],
+  "pitfalls": [
+    "Steghide does not support PNG, so a failure on a PNG tells you nothing.",
+    "Do not run extract in your evidence folder; extracted files overwrite existing ones.",
+    "Assuming steganography when the answer is in the metadata wastes time.",
+    "A large file size increase is a hint, but not proof."
+  ],
+  "interviewQs": [
+    {
+      "q": "What is the difference between steganography and encryption?",
+      "a": "Encryption makes the content unreadable. Steganography hides that any content exists. They can be combined."
+    },
+    {
+      "q": "Which file types does steghide support?",
+      "a": "JPEG, BMP, WAV and AU."
+    },
+    {
+      "q": "How can a defender detect steganography?",
+      "a": "Statistical steganalysis, comparing known originals, and monitoring for unusual file sizes or traffic patterns."
+    },
+    {
+      "q": "Where do you look first in a stego challenge?",
+      "a": "file type, metadata, strings and binwalk, before trying passphrase attacks."
+    }
+  ]
+}

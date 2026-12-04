@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Nessus",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "A commercial vulnerability scanner.",
+  "verification": {
+    "status": "unverified"
+  }
+}

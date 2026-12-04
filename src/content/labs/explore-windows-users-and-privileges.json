@@ -1,0 +1,57 @@
+{
+  "title": "Explore Windows users, groups and privileges",
+  "topics": [
+    "windows-users-and-groups",
+    "windows-privileges"
+  ],
+  "difficulty": "beginner",
+  "minutes": 40,
+  "objective": "List the local accounts, groups and privileges on a Windows machine and explain which privileges matter most for security.",
+  "prerequisites": [
+    "A Windows VM you own and can sign in to.",
+    "You can open a command prompt and PowerShell."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Windows VM you own",
+    "setup": [
+      "Use a disposable Windows VM with a snapshot.",
+      "Sign in as a standard user and keep an administrator account available."
+    ]
+  },
+  "authorisation": "This runs only on a Windows virtual machine you created and own, isolated from other networks.",
+  "steps": [
+    "As a standard user, show your own user name, groups and privileges.",
+    "List the local users and the members of the local administrators group with PowerShell.",
+    "Compare the privileges shown to a standard user with those shown from an elevated prompt.",
+    "Note which privileges are enabled and which are only present.",
+    "Create a test user, add it to a group, check the effect, and remove the user."
+  ],
+  "observations": [
+    "A standard user holds few privileges and is not in the administrators group.",
+    "Some privileges are listed but disabled until used.",
+    "Elevation changes the token, not just the label."
+  ],
+  "questions": [
+    "Which privileges would let a process read or change files regardless of their permissions?",
+    "Why is membership of the administrators group reviewed regularly?",
+    "How does UAC change what an administrator account does by default?"
+  ],
+  "evidence": "Save the outputs from the standard and elevated sessions side by side, with your explanation of the differences.",
+  "safety": "Use a throwaway VM. Remove test accounts afterwards. Do not change privilege settings you do not understand.",
+  "commands": [
+    "whoami-cmd",
+    "net",
+    "get-localuser"
+  ],
+  "references": [
+    {
+      "title": "whoami, Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami",
+      "kind": "official"
+    }
+  ],
+  "domain": "b8-windows-security-and-active-directory",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

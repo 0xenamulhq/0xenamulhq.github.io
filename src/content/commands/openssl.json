@@ -1,0 +1,94 @@
+{
+  "name": "openssl",
+  "platform": "linux",
+  "category": "C13",
+  "alsoIn": [
+    "C8"
+  ],
+  "domains": [
+    "b15-cryptography",
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A toolkit for certificates, keys, hashes and TLS connections.",
+  "why": "Lets you inspect certificates and test TLS without extra software.",
+  "syntax": "openssl command [options]",
+  "flags": [
+    {
+      "flag": "s_client -connect HOST:PORT",
+      "meaning": "Open a TLS connection and print the certificate chain and handshake details."
+    },
+    {
+      "flag": "-servername NAME",
+      "meaning": "Send the SNI server name."
+    },
+    {
+      "flag": "x509 -in FILE -noout -text",
+      "meaning": "Print a certificate in readable form."
+    },
+    {
+      "flag": "x509 -noout -dates",
+      "meaning": "Print only the validity dates."
+    },
+    {
+      "flag": "dgst -list",
+      "meaning": "List supported digest algorithms; use one as an option, for example: openssl dgst -sha256 FILE."
+    },
+    {
+      "flag": "rand -hex N",
+      "meaning": "Print N random bytes as hex."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "openssl dgst -sha256 notes.txt",
+      "explain": "Hash a file."
+    },
+    "intermediate": {
+      "cmd": "openssl s_client -connect example.test:443 -servername example.test </dev/null 2>/dev/null | openssl x509 -noout -dates -subject",
+      "explain": "Show the subject and validity dates of a server certificate."
+    }
+  },
+  "sampleOutput": "notBefore=Nov  1 00:00:00 2026 GMT\nnotAfter=Jan 30 23:59:59 2027 GMT\nsubject=CN = example.test",
+  "outputExplained": "Check that the dates cover today and the subject matches the host name.",
+  "commonErrors": [
+    {
+      "error": "connect:errno=111",
+      "cause": "Port closed or unreachable.",
+      "fix": "Check host, port and firewall."
+    }
+  ],
+  "securityUses": [
+    "Check certificate expiry and chain on your own sites; review which TLS versions are offered."
+  ],
+  "related": [
+    "curl",
+    "sha256sum",
+    "gpg"
+  ],
+  "exercise": "Inspect the certificate of a site you own and note its expiry date.",
+  "safety": "Connecting to servers you do not own may be unwelcome. Do not generate weak keys for real use.",
+  "check": [
+    "openssl",
+    "s_client",
+    "-help",
+    ";",
+    "openssl",
+    "x509",
+    "-help",
+    ";",
+    "openssl",
+    "dgst",
+    "-help",
+    ";",
+    "openssl",
+    "rand",
+    "-help"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "Invalid command '--version'; type \"help\" for a list.",
+    "checked": "2026-12-03"
+  }
+}

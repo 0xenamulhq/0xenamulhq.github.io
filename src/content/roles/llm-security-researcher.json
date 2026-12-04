@@ -1,0 +1,80 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "LLM Security Researcher",
+  "overview": "Focuses on large language model applications: prompt injection, data leaks, unsafe tool use and defences.",
+  "does": "Tests how language model applications handle untrusted text, tools and data, documents the weaknesses and proposes controls.",
+  "daily": [
+    "Map how an LLM app uses data and tools",
+    "Test for injection and leakage",
+    "Rate the real impact",
+    "Propose controls",
+    "Write reproducible reports"
+  ],
+  "examples": [
+    "Showed an assistant with email access could be steered by text in an incoming message.",
+    "Demonstrated that retrieved documents could override instructions."
+  ],
+  "foundations": [
+    "Web application security",
+    "How language models and retrieval work",
+    "API design",
+    "Threat modelling"
+  ],
+  "technical": [
+    "Prompt injection (direct and indirect)",
+    "Tool and agent permissions",
+    "Output handling",
+    "Evaluation of defences"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Local models",
+    "LLM app frameworks",
+    "Proxy tools"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Python"
+  ],
+  "projects": [
+    "Build a small LLM app in your own lab and document its attack surface and fixes",
+    "Write a threat model for an assistant with tools"
+  ],
+  "certifications": [
+    "Emerging; vendor-neutral material is limited"
+  ],
+  "progression": {
+    "beginner": "Learn web security and LLM app basics.",
+    "intermediate": "Find and report weaknesses in real applications within scope.",
+    "advanced": "Define testing methods and guidance."
+  },
+  "related": [
+    "ai-red-teamer",
+    "ai-application-security-engineer",
+    "ai-security-researcher"
+  ],
+  "trends": [
+    "Agents with tools raise the stakes of every weakness"
+  ],
+  "suits": "People with a web security base who like new problem spaces.",
+  "lessSuited": "People who dislike unclear, shifting guidance.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 4,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

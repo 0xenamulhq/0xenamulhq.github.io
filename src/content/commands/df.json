@@ -1,0 +1,69 @@
+{
+  "name": "df",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b1-computer-and-it-fundamentals"
+  ],
+  "what": "Reports free and used space per mounted filesystem.",
+  "why": "Full disks cause outages and hide log loss.",
+  "syntax": "df [OPTION]... [FILE]...",
+  "flags": [
+    {
+      "flag": "-h",
+      "meaning": "Human-readable sizes."
+    },
+    {
+      "flag": "-T",
+      "meaning": "Show the filesystem type."
+    },
+    {
+      "flag": "-i",
+      "meaning": "Show inode usage instead of blocks."
+    },
+    {
+      "flag": "-x TYPE",
+      "meaning": "Exclude a filesystem type."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "df -h",
+      "explain": "Space on all filesystems."
+    },
+    "intermediate": {
+      "cmd": "df -hT -x tmpfs",
+      "explain": "Hide temporary filesystems and show types."
+    }
+  },
+  "sampleOutput": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        40G   12G   26G  32% /",
+  "outputExplained": "Use% near 100 means a filesystem is almost full.",
+  "commonErrors": [
+    {
+      "error": "df: x: No such file or directory",
+      "cause": "Wrong path.",
+      "fix": "Check the path."
+    }
+  ],
+  "securityUses": [
+    "Check that logging disks are not full."
+  ],
+  "related": [
+    "du",
+    "lsblk",
+    "mount"
+  ],
+  "exercise": "Fill a small test filesystem and watch Use% change.",
+  "safety": "Safe.",
+  "check": [
+    "df"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "df (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

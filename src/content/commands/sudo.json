@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "sudo",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Runs a command with another user's privileges, usually root, as allowed by policy.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "name": "find",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Searches a directory tree for files that match conditions such as name, type, size, time or permissions.",
+  "why": "It answers \"where is the file that matches this\" without needing an index.",
+  "syntax": "find [path...] [expression]",
+  "flags": [
+    {
+      "flag": "-name PATTERN",
+      "meaning": "Match the file name against a shell pattern (case-sensitive; -iname ignores case)."
+    },
+    {
+      "flag": "-type X",
+      "meaning": "Match the type: f file, d directory, l symbolic link."
+    },
+    {
+      "flag": "-size N",
+      "meaning": "Match by size, e.g. +10M for larger than 10 MiB."
+    },
+    {
+      "flag": "-mtime N",
+      "meaning": "Match files modified N days ago (+N older, -N newer)."
+    },
+    {
+      "flag": "-perm MODE",
+      "meaning": "Match permissions; -perm -4000 means the setuid bit is set."
+    },
+    {
+      "flag": "-user NAME",
+      "meaning": "Match files owned by a user."
+    },
+    {
+      "flag": "-maxdepth N",
+      "meaning": "Do not descend more than N levels."
+    },
+    {
+      "flag": "-exec CMD {} \\;",
+      "meaning": "Run a command on each match."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "find . -name \"*.conf\"",
+      "explain": "Find files ending in .conf below the current directory."
+    },
+    "intermediate": {
+      "cmd": "find /var/www -type f -mtime -2",
+      "explain": "Regular files changed in the last two days."
+    },
+    "advanced": {
+      "cmd": "find / -xdev -type f -perm -4000 2>/dev/null",
+      "explain": "List setuid files on this filesystem, hiding permission errors. Review them in your own lab."
+    }
+  },
+  "sampleOutput": "./app/server.conf\n./nginx/default.conf",
+  "outputExplained": "One matching path per line, relative to the starting point.",
+  "commonErrors": [
+    {
+      "error": "find: paths must precede expression",
+      "cause": "An option or pattern was placed before the path.",
+      "fix": "Put the path first."
+    },
+    {
+      "error": "find: ‘x’: Permission denied",
+      "cause": "You cannot read that directory.",
+      "fix": "Ignore with 2>/dev/null or use an account with access."
+    },
+    {
+      "error": "find: missing argument to `-exec'",
+      "cause": "The command was not terminated with \\; or +.",
+      "fix": "End the -exec command with \\; or +."
+    }
+  ],
+  "securityUses": [
+    "Locate setuid files, writable directories and configuration files while enumerating a lab machine for privilege escalation.",
+    "Find recently changed files during an investigation."
+  ],
+  "related": [
+    "ls",
+    "locate",
+    "grep",
+    "xargs"
+  ],
+  "exercise": "On a lab VM, list all files modified in the last day outside /proc and explain what you find.",
+  "safety": "Searching the whole disk can be slow. Only use it on systems you own or are authorised to test.",
+  "check": [
+    "find"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "find (GNU findutils) 4.9.0",
+    "checked": "2026-12-03"
+  }
+}

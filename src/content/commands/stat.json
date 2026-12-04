@@ -1,0 +1,70 @@
+{
+  "name": "stat",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Shows detailed metadata for a file: size, inode, permissions, owner and timestamps.",
+  "why": "Timestamps and inode details matter in investigations and permission debugging.",
+  "syntax": "stat [OPTION]... FILE...",
+  "flags": [
+    {
+      "flag": "-c FORMAT",
+      "meaning": "Print using a format string (e.g. %n name, %s size, %a octal permissions, %U owner)."
+    },
+    {
+      "flag": "--format=FORMAT",
+      "meaning": "Same as -c."
+    },
+    {
+      "flag": "-f",
+      "meaning": "Show the filesystem status rather than the file status."
+    },
+    {
+      "flag": "-L",
+      "meaning": "Follow symbolic links."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "stat notes.txt",
+      "explain": "Show all metadata."
+    },
+    "intermediate": {
+      "cmd": "stat -c '%n %a %U' notes.txt",
+      "explain": "Print name, octal permissions and owner on one line."
+    }
+  },
+  "sampleOutput": "  File: notes.txt\n  Size: 220       Blocks: 8          IO Block: 4096   regular file\nAccess: (0644/-rw-r--r--)  Uid: ( 1000/ student)   Gid: ( 1000/ student)\nModify: 2026-12-01 09:58:12.000000000 +0000",
+  "outputExplained": "Access, Modify and Change are three different timestamps. Modify is content change, Change is metadata change.",
+  "commonErrors": [
+    {
+      "error": "stat: cannot statx 'x': No such file or directory",
+      "cause": "The file does not exist.",
+      "fix": "Check the path."
+    }
+  ],
+  "securityUses": [
+    "Compare timestamps to build a timeline of activity.",
+    "Check exact permissions in octal."
+  ],
+  "related": [
+    "ls",
+    "file"
+  ],
+  "exercise": "Use stat before and after chmod and see which timestamp changes.",
+  "safety": "Read-only.",
+  "check": [
+    "stat"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "stat (GNU coreutils) 9.4",
+    "checked": "2026-12-03"
+  }
+}

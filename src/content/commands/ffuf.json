@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "ffuf",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A fast web fuzzer for discovering content and testing parameters.",
+  "tool": "ffuf",
+  "verification": {
+    "status": "unverified"
+  }
+}

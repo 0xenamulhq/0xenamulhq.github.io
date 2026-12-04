@@ -1,0 +1,95 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Mobile Application Penetration Tester",
+  "overview": "Tests Android and iOS apps and the services behind them for security flaws.",
+  "does": "Examines how an app stores data, talks to its servers and protects itself, and reports problems to developers with fixes.",
+  "daily": [
+    "Set up a test device or emulator",
+    "Inspect local storage and app configuration",
+    "Intercept and review the app's network traffic",
+    "Test the backend API the app uses",
+    "Write findings with fixes"
+  ],
+  "examples": [
+    "Found that an app stored an access token in plain text on the device.",
+    "Found that an API accepted another user's identifier when requested by the app."
+  ],
+  "foundations": [
+    "How Android and iOS apps are built and sandboxed",
+    "HTTP and TLS",
+    "API authentication",
+    "Basic reverse engineering ideas"
+  ],
+  "technical": [
+    "Mobile storage and platform security",
+    "Network traffic inspection",
+    "API testing",
+    "Static and dynamic analysis of apps",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Java",
+      "need": "useful"
+    },
+    {
+      "name": "Kotlin",
+      "need": "useful"
+    },
+    {
+      "name": "Swift",
+      "need": "optional"
+    },
+    {
+      "name": "JavaScript",
+      "need": "useful"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Android emulator or test device",
+    "Proxy tools",
+    "Linux"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Wireshark",
+    "Browser DevTools"
+  ],
+  "projects": [
+    "Test an intentionally vulnerable mobile app and write the report",
+    "Compare how two apps store session tokens"
+  ],
+  "certifications": [
+    "eMAPT",
+    "OSWE (for the web side)"
+  ],
+  "progression": {
+    "beginner": "Learn how mobile apps work and test their API with a proxy.",
+    "intermediate": "Analyse app storage and traffic on a real device or emulator.",
+    "advanced": "Review app code, bypass protections in a lab, advise developers on design."
+  },
+  "related": [
+    "mobile-application-security-engineer",
+    "web-application-penetration-tester",
+    "api-security-specialist"
+  ],
+  "trends": [
+    "Apps use more shared frameworks and APIs, so supply chain risk is increasing"
+  ],
+  "suits": "People who like both app code and web traffic.",
+  "lessSuited": "People who dislike device setup and tooling updates.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

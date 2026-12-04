@@ -1,0 +1,69 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Social Engineering Specialist",
+  "overview": "Tests how well people follow security procedures, and trains them to resist manipulation.",
+  "does": "Designs approved awareness tests such as phishing simulations and phone checks, measures results, and turns them into training and policy improvements.",
+  "daily": [
+    "Agree rules and limits with the client",
+    "Design realistic but safe campaigns",
+    "Measure who reports or follows the process",
+    "Report results without blaming individuals",
+    "Run awareness training"
+  ],
+  "examples": [
+    "Ran a phishing simulation and showed that most staff reported it within an hour.",
+    "Redesigned a help-desk identity check that was too easy to bypass."
+  ],
+  "foundations": [
+    "Human factors and psychology basics",
+    "Email and web basics",
+    "Legal, privacy and ethics",
+    "Clear communication"
+  ],
+  "technical": [
+    "Phishing simulation design",
+    "Security awareness programmes",
+    "Process and policy review",
+    "Metrics and reporting"
+  ],
+  "languages": [],
+  "environments": [
+    "Email security tools",
+    "Awareness platforms"
+  ],
+  "tools": [
+    "Simulation platforms",
+    "Reporting tools"
+  ],
+  "projects": [
+    "Design a short awareness quiz and measure learning"
+  ],
+  "certifications": [
+    "Security awareness certifications"
+  ],
+  "progression": {
+    "beginner": "Learn how attacks use people and how to explain it.",
+    "intermediate": "Run campaigns for a team and measure them.",
+    "advanced": "Lead the programme and connect it to policy."
+  },
+  "related": [
+    "physical-security-tester",
+    "penetration-tester",
+    "grc-analyst"
+  ],
+  "trends": [
+    "AI-written messages make phishing harder to spot, so training must change"
+  ],
+  "suits": "People who are good with people and want measurable behaviour change.",
+  "lessSuited": "People who dislike teaching and communication.",
+  "profile": {
+    "programming": 1,
+    "networking": 1,
+    "systems": 1,
+    "research": 2,
+    "writing": 5,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

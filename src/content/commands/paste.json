@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "paste",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Joins lines from files side by side.",
+  "verification": {
+    "status": "unverified"
+  }
+}

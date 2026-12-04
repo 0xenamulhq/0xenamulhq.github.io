@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "whereis",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Locates the binary, source and manual page of a command.",
+  "verification": {
+    "status": "unverified"
+  }
+}

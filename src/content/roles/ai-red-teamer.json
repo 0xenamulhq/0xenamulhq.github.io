@@ -1,0 +1,79 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "AI Red Teamer",
+  "overview": "Tests AI systems the way an adversary would, within an agreed scope, to find safety and security failures.",
+  "does": "Plans test scenarios against models and applications, tries to make them fail, records results and works with builders on fixes.",
+  "daily": [
+    "Agree scope and goals",
+    "Plan and run test scenarios",
+    "Record and rate failures",
+    "Discuss fixes with builders",
+    "Retest after changes"
+  ],
+  "examples": [
+    "Found a way to make a support bot reveal internal notes and the fix was verified.",
+    "Built a test set that tracked regression over releases."
+  ],
+  "foundations": [
+    "Security testing methodology",
+    "How AI systems are built",
+    "Safety and misuse categories",
+    "Reporting"
+  ],
+  "technical": [
+    "Adversarial testing",
+    "Prompt and input manipulation concepts",
+    "Application security",
+    "Risk rating"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Hosted and local models",
+    "Test harnesses"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Python"
+  ],
+  "projects": [
+    "Run a documented red team exercise on your own lab chatbot",
+    "Create a reusable test set and report template"
+  ],
+  "certifications": [
+    "General penetration testing certifications plus AI-specific training as available"
+  ],
+  "progression": {
+    "beginner": "Learn pentest methods and AI basics.",
+    "intermediate": "Lead test exercises.",
+    "advanced": "Build red team programmes for AI."
+  },
+  "related": [
+    "llm-security-researcher",
+    "ai-security-engineer",
+    "penetration-tester"
+  ],
+  "trends": [
+    "Organisations increasingly require AI testing before release"
+  ],
+  "suits": "People with offensive testing skills who like creative problem solving.",
+  "lessSuited": "People who want strictly technical, non-policy work.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 4,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

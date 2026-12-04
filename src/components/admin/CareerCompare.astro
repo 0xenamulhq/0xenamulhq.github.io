@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import { PROFILE_AXES, AXIS_LABEL } from '../../lib/kms-schema.mjs';
+import { url } from '../../utils/url';
+const roles = (await getCollection('roles')).filter((r) => r.data.status === 'detailed').sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<section class="mx-auto max-w-6xl px-5 py-12 sm:px-8" data-compare>
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Compare roles</h1>
+  <p class="mt-2 max-w-2xl text-muted">Tick up to four roles to compare them side by side. Only roles with full pages can be compared.</p>
+  <p class="mt-2 font-mono text-xs text-emerald-300" data-compare-count aria-live="polite">0 selected</p>
+
+  <ul class="mt-4 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      roles.map((r) => (
+        <li>
+          <label class="flex cursor-pointer items-center gap-2 py-1 text-sm text-body">
+            <input type="checkbox" class="accent-emerald-400" data-pick={r.id} />
+            {r.data.title}
+          </label>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-8 overflow-x-auto" data-compare-table hidden>
+    <table class="w-full min-w-[40rem] text-left text-sm">
+      <thead>
+        <tr class="border-b border-line-hi"><th class="py-2 pr-4 font-normal text-muted">Role</th>{PROFILE_AXES.map((a) => <th class="py-2 pr-4 font-normal text-muted">{AXIS_LABEL[a]}</th>)}<th class="py-2 font-normal text-muted">Page</th></tr>
+      </thead>
+      <tbody>
+        {
+          roles.map((r) => (
+            <tr class="border-b border-line" data-row={r.id} hidden>
+              <th scope="row" class="py-2 pr-4 text-left font-semibold text-bright">{r.data.title}</th>
+              {PROFILE_AXES.map((a) => <td class="py-2 pr-4 font-mono text-bright">{(r.data as any).profile[a]}/5</td>)}
+              <td class="py-2"><a class="text-emerald-300 hover:text-emerald-200" href={url(`/admin/career/role/${r.id}/`)}>Open</a></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-compare]');
+  if (root) {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-pick]'));
+    const table = root.querySelector<HTMLElement>('[data-compare-table]')!;
+    const count = root.querySelector<HTMLElement>('[data-compare-count]')!;
+    const MAX = 4;
+    function refresh() {
+      const on = boxes.filter((b) => b.checked);
+      boxes.forEach((b) => { if (!b.checked) b.disabled = on.length >= MAX; });
+      const ids = new Set(on.map((b) => b.dataset.pick));
+      root!.querySelectorAll<HTMLElement>('tr[data-row]').forEach((tr) => { tr.hidden = !ids.has(tr.dataset.row); });
+      table.hidden = on.length === 0;
+      count.textContent = `${on.length} selected (max ${MAX})`;
+    }
+    boxes.forEach((b) => b.addEventListener('change', refresh));
+    refresh();
+  }
+</script>

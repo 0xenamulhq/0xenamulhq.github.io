@@ -1,0 +1,55 @@
+{
+  "title": "PortSwigger: reflected and stored XSS",
+  "topics": [
+    "cross-site-scripting-xss"
+  ],
+  "difficulty": "beginner",
+  "minutes": 90,
+  "objective": "Find where input is reflected or stored, work out the output context, and explain why encoding by context is the defence.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the cross-site scripting topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Map every place an input is echoed back by sending a harmless unique marker and searching the response for it.",
+    "For each place, note the context: HTML body, attribute, script or URL.",
+    "Launch the first beginner reflected and stored labs and complete them, noting which context each exploited.",
+    "For each, write what output encoding or sanitisation would have prevented it.",
+    "Check the response headers for a content security policy and note what it would have changed."
+  ],
+  "observations": [
+    "The same input is treated differently in each output context.",
+    "Stored cases affect other users without them clicking a crafted link.",
+    "Headers such as a content security policy limit impact but do not replace encoding."
+  ],
+  "questions": [
+    "Why is blocking the word script not a defence?",
+    "What is the difference in risk between reflected and stored XSS?",
+    "Which cookie flag limits what injected script can read, and what does it not stop?"
+  ],
+  "evidence": "Per lab: context, root cause, fix. Save the marker request and the place it appeared in the response.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite",
+    "browser-devtools"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: cross-site scripting",
+      "url": "https://portswigger.net/web-security/cross-site-scripting",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

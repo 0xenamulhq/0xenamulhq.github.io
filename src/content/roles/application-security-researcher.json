@@ -1,0 +1,93 @@
+{
+  "status": "detailed",
+  "domain": "application-security",
+  "title": "Application Security Researcher",
+  "overview": "Studies how applications and frameworks fail and publishes new findings, techniques or tools.",
+  "does": "Digs into specific software or classes of flaws, builds reproducible proofs, reports to vendors responsibly and writes up the results.",
+  "daily": [
+    "Read source code and documentation of a target",
+    "Form and test hypotheses about flaws",
+    "Build a minimal proof that reproduces a bug",
+    "Report to the vendor and track the fix",
+    "Write up the technique"
+  ],
+  "examples": [
+    "Found a flaw in how a framework parsed input and worked with the maintainers on a fix.",
+    "Published a write-up showing a new way to bypass a common filter."
+  ],
+  "foundations": [
+    "Strong web and programming fundamentals",
+    "How frameworks and parsers work",
+    "Reading unfamiliar code",
+    "Responsible disclosure"
+  ],
+  "technical": [
+    "Source-code auditing",
+    "Parser and protocol differentials",
+    "Vulnerability root-cause analysis",
+    "Writing and presenting research"
+  ],
+  "languages": [
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "PHP",
+      "need": "useful"
+    },
+    {
+      "name": "Java",
+      "need": "useful"
+    },
+    {
+      "name": "Go",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Local test environments",
+    "Debuggers"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Semgrep",
+    "Browser DevTools"
+  ],
+  "projects": [
+    "Reproduce a published CVE in a lab and write the root cause",
+    "Audit a small open-source library"
+  ],
+  "certifications": [
+    "OSWE"
+  ],
+  "progression": {
+    "beginner": "Reproduce public vulnerabilities and write the root cause.",
+    "intermediate": "Find bugs in real open-source projects.",
+    "advanced": "Publish original research and present it."
+  },
+  "related": [
+    "vulnerability-researcher",
+    "web-application-penetration-tester",
+    "secure-code-reviewer"
+  ],
+  "trends": [
+    "Research on request parsing, caching and client-side behaviour keeps producing new classes"
+  ],
+  "suits": "People who love deep investigation and can tolerate long periods without a finding.",
+  "lessSuited": "People who need frequent, visible wins.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 5,
+    "writing": 5,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

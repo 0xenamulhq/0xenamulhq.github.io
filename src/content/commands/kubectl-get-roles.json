@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "kubectl get roles",
+  "platform": "kubectl",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Lists RBAC roles in a namespace.",
+  "verification": {
+    "status": "unverified"
+  }
+}

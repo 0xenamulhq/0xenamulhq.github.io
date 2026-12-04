@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "renice",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Changes the priority of a running process.",
+  "verification": {
+    "status": "unverified"
+  }
+}

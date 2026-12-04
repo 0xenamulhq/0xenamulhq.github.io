@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../../utils/url';
+const domains = (await getCollection('domains')).filter((d) => d.data.kind === 'knowledge').sort((a, b) => a.data.order - b.data.order);
+const topics = await getCollection('topics');
+const FOCUS = { current: 'Current focus', interest: 'Long-term interest' } as const;
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Knowledge map</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    {domains.length} domains and {topics.length} topics, in learning order. Every topic is listed once; a topic that fits
+    two domains is cross-listed. Topic pages are written in batches, so some show an outline only. This map does not claim
+    to cover everything in cybersecurity.
+  </p>
+  {
+    (() => {
+      const w = topics.filter((t) => t.data.written).length;
+      const pct = Math.round((w / topics.length) * 100);
+      return (
+        <div class="mt-5 max-w-2xl rounded-xl border border-line bg-card p-4" data-written-counter>
+          <p class="font-mono text-sm text-bright"><span class="text-emerald-300">{w}</span> of {topics.length} topics have a full written page</p>
+          <div class="mt-2 h-2 overflow-hidden rounded bg-line" role="img" aria-label={`${w} of ${topics.length} topics written`}>
+            <div class="h-full bg-emerald-400" style={`width:${Math.max(pct, 1)}%`}></div>
+          </div>
+          <p class="mt-2 text-xs text-muted">Topics marked <span class="text-amber-200">Outline</span> only show where they sit in the curriculum. They are not broken; the explanation has not been written yet.</p>
+        </div>
+      );
+    })()
+  }
+  <p class="mt-4"><a class="font-mono text-sm text-emerald-300 hover:text-emerald-200" href={url('/admin/search/')}>Search everything</a></p>
+
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+    {
+      domains.map((d) => {
+        const mine = topics.filter((t) => t.data.domain === d.id);
+        const written = mine.filter((t) => t.data.written).length;
+        const core = mine.filter((t) => t.data.importance === 'core').length;
+        return (
+          <li class="rounded-xl border border-line bg-card p-5">
+            <p class="font-mono text-xs text-muted">{d.data.code}</p>
+            <h2 class="mt-1 text-lg font-semibold text-bright">
+              <a href={url(`/admin/knowledge/${d.id}/`)} class="hover:text-emerald-300">{d.data.title}</a>
+            </h2>
+            {d.data.focus && (
+              <p class="mt-1 inline-block rounded border border-emerald-400/40 px-2 py-0.5 font-mono text-xs text-emerald-300">{FOCUS[d.data.focus]}</p>
+            )}
+            <p class="mt-2 text-body">{d.data.summary}</p>
+            <p class="mt-3 font-mono text-xs text-muted">{mine.length} topics, {core} core, <span class={written ? 'text-emerald-300' : 'text-amber-200'}>{written} written</span>, {mine.length - written} outline</p>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

@@ -1,0 +1,82 @@
+{
+  "name": "journalctl",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Reads logs collected by systemd-journald.",
+  "why": "Central place for service and system logs on systemd distributions.",
+  "syntax": "journalctl [OPTIONS...] [MATCHES...]",
+  "flags": [
+    {
+      "flag": "-u UNIT",
+      "meaning": "Show logs of one service unit."
+    },
+    {
+      "flag": "-f",
+      "meaning": "Follow new entries."
+    },
+    {
+      "flag": "-n N",
+      "meaning": "Show only the last N entries."
+    },
+    {
+      "flag": "--since TIME",
+      "meaning": "Entries since a time such as \"1 hour ago\"."
+    },
+    {
+      "flag": "-p LEVEL",
+      "meaning": "Filter by priority such as err."
+    },
+    {
+      "flag": "-b",
+      "meaning": "Entries from the current boot."
+    },
+    {
+      "flag": "-r",
+      "meaning": "Newest entries first."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "journalctl -u ssh -n 20",
+      "explain": "Last 20 SSH service entries."
+    },
+    "intermediate": {
+      "cmd": "journalctl -p err --since '1 hour ago'",
+      "explain": "Errors in the last hour."
+    }
+  },
+  "sampleOutput": "Dec 01 10:12:01 lab sshd[512]: Failed password for invalid user test from 10.0.0.9 port 51122 ssh2",
+  "outputExplained": "Each line has time, host, unit and message.",
+  "commonErrors": [
+    {
+      "error": "No journal files were found",
+      "cause": "Persistent journal is off or you lack permission.",
+      "fix": "Run with sudo or enable persistent storage."
+    }
+  ],
+  "securityUses": [
+    "Review authentication and service logs in incident response on your own systems."
+  ],
+  "related": [
+    "tail",
+    "grep",
+    "systemctl"
+  ],
+  "exercise": "Find when a service last restarted.",
+  "safety": "Safe to read; logs may contain personal data.",
+  "check": [
+    "journalctl"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "systemd 255 (255.4-1ubuntu8.18)",
+    "checked": "2026-12-03"
+  }
+}

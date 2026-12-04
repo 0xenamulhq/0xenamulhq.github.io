@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "fls",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Sleuth Kit tool that lists files and directories in a disk image, including deleted ones.",
+  "verification": {
+    "status": "unverified"
+  }
+}

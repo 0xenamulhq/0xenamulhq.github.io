@@ -1,0 +1,212 @@
+---
+import { render } from 'astro:content';
+import Crumbs from './Crumbs.astro';
+import TopicProgress from './TopicProgress.astro';
+import { url } from '../../utils/url';
+const { topic, domain, prereqs, unlocks, alsoIn, commands, tools, roles, related, careerDomains, topicLabs = [] } = Astro.props as any;
+const d = topic.data;
+const { Content } = await render(topic);
+---
+
+<section class="mx-auto max-w-3xl px-5 py-12 sm:px-8" data-topic-page data-topic={topic.id}>
+  <Crumbs
+    items={[
+      { label: 'Knowledge map', href: url('/admin/knowledge/') },
+      { label: domain.data.title, href: url(`/admin/knowledge/${domain.id}/`) },
+      { label: d.subject },
+      { label: d.title },
+    ]}
+  />
+  <div class="mt-6 flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-3xl font-semibold tracking-tight text-bright">{d.title}</h1>
+    <button type="button" data-fav-toggle aria-pressed="false" class="rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-body hover:border-emerald-400/60 hover:text-emerald-300">
+      Add to favourites
+    </button>
+  </div>
+  <p class="mt-3 flex flex-wrap gap-2 font-mono text-xs">
+    <span class="rounded border border-line-hi px-2 py-0.5 text-cyan-300">{d.difficulty}</span>
+    <span class="rounded border border-line-hi px-2 py-0.5 text-emerald-300">{d.importance}</span>
+    <span class="rounded border border-line-hi px-2 py-0.5 text-muted">{d.tier} page</span>
+  </p>
+
+  <TopicProgress topic={topic} />
+
+  {
+    !d.written && (
+      <p class="mt-6 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100">
+        The explanation for this topic has not been written yet. This page shows where the topic sits in the curriculum, what to learn first and what it leads to.
+      </p>
+    )
+  }
+
+  {
+    d.written && (
+      <article class="prose prose-cyber mt-8 max-w-none" data-article>
+        <Content />
+      </article>
+    )
+  }
+
+  {
+    d.subtopics.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Subtopics</h2>
+        <ul class="mt-3 space-y-1.5 text-body">
+          {d.subtopics.map((s: any) => <li class="flex gap-3"><span class="font-mono text-emerald-400" aria-hidden="true">+</span><span>{s.title}</span></li>)}
+        </ul>
+      </>
+    )
+  }
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Learn these first</h2>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    {prereqs.map((p: any) => (
+      <li><a href={url(`/admin/topics/${p.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{p.data.title}</a></li>
+    ))}
+    {prereqs.length === 0 && <li class="text-muted">No prerequisite topics. You can start here.</li>}
+  </ul>
+
+  {
+    unlocks.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">This leads to</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {unlocks.map((p: any) => (
+            <li><a href={url(`/admin/topics/${p.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{p.data.title}</a></li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    alsoIn.length > 0 && (
+      <p class="mt-10 text-body">
+        <span class="text-bright">Also listed in:</span>
+        {alsoIn.map((a: any, i: number) => (
+          <>
+            {i > 0 ? ', ' : ' '}
+            <a class="text-emerald-300 hover:text-emerald-200" href={url(`/admin/knowledge/${a.id}/`)}>{a.data.title}</a>
+          </>
+        ))}
+      </p>
+    )
+  }
+
+  {
+    topicLabs.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Practical labs</h2>
+        <ul class="mt-3 space-y-2">
+          {topicLabs.map((l: any) => (
+            <li class="flex flex-wrap items-baseline justify-between gap-x-4 rounded-lg border border-line bg-card px-4 py-2.5">
+              <a href={url(`/admin/labs/${l.id}/`)} class="text-bright hover:text-emerald-300">{l.data.title}</a>
+              <span class="font-mono text-xs text-muted">{l.data.difficulty} · about {l.data.minutes} min</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    commands.length + tools.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Commands and tools</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {commands.map((c: any) => <li><a href={url(`/admin/commands/${c.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 font-mono text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{c.data.name}</a></li>)}
+          {tools.map((t: any) => <li><a href={url(`/admin/tools/${t.id}/`)} class="inline-block rounded-md border border-cyan-400/30 px-3 py-1.5 text-sm text-cyan-300 hover:border-cyan-400/70">{t.data.name}</a></li>)}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    roles.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Career roles that use this</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {roles.map((r: any) => (
+            <li>
+              {r.data.status === 'detailed' ? (
+                <a href={url(`/admin/career/role/${r.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{r.data.title}</a>
+              ) : (
+                <span class="inline-block rounded-md border border-line px-3 py-1.5 text-sm text-muted">{r.data.title} (planned)</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">Related topics</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {related.map((p: any) => <li><a href={url(`/admin/topics/${p.id}/`)} class="inline-block rounded-md border border-line-hi px-3 py-1.5 text-sm text-bright hover:border-emerald-400/60 hover:text-emerald-300">{p.data.title}</a></li>)}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    d.references.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold text-bright">References</h2>
+        <ul class="mt-3 space-y-1.5">
+          {d.references.map((r: any) => (
+            <li class="text-body">
+              <a href={r.url} target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200">{r.title}</a>
+              <span class="ml-2 font-mono text-xs text-muted">{r.kind}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">My notes</h2>
+  <p class="mt-1 text-sm text-muted">Saved only in this browser. They are not part of the site and are not backed up. Plain text, up to 5,000 characters.</p>
+  <label for="topic-note" class="sr-only">My notes on {d.title}</label>
+  <textarea id="topic-note" data-note rows="6" maxlength="5000" class="mt-2 w-full rounded-md border border-line-hi bg-card px-3 py-2 text-bright placeholder:text-muted focus:border-emerald-400/60 focus:outline-none" placeholder="What I understood, what confused me, what to revisit"></textarea>
+  <p data-note-status class="mt-1 font-mono text-xs text-muted" aria-live="polite"></p>
+
+  <p class="mt-12 border-t border-line pt-4 font-mono text-xs text-muted">
+    {d.lastReviewed ? `Last reviewed ${d.lastReviewed}.` : 'Not reviewed yet.'}
+  </p>
+</section>
+
+<script>
+  import { isFav, setFav, pushRecent, loadNote, saveNote } from '../../scripts/kms-store';
+  import { enhanceCodeBlocks } from '../../scripts/code-blocks';
+  const root = document.querySelector<HTMLElement>('[data-topic-page]');
+  if (root) {
+    const id = root.dataset.topic ?? '';
+    const btn = root.querySelector<HTMLButtonElement>('[data-fav-toggle]')!;
+    const paint = () => {
+      const on = isFav(id);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? 'Favourited (click to remove)' : 'Add to favourites';
+    };
+    btn.addEventListener('click', () => {
+      setFav(id, !isFav(id));
+      paint();
+    });
+    paint();
+    pushRecent(id);
+    enhanceCodeBlocks(root);
+    const note = root.querySelector<HTMLTextAreaElement>('[data-note]')!;
+    const noteStatus = root.querySelector<HTMLElement>('[data-note-status]')!;
+    note.value = loadNote(id);
+    let timer: number | undefined;
+    note.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        saveNote(id, note.value);
+        noteStatus.textContent = 'Saved in this browser';
+      }, 400);
+    });
+  }
+</script>

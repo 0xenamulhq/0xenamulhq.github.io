@@ -1,0 +1,35 @@
+---
+import news from '../data/news.json';
+import { safeUrl } from '../lib/safe';
+
+const fmt = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const items = news.items as { title: string; url: string; source: string; date: string | null }[];
+const updated = news.updated ? fmt.format(new Date(news.updated)) : null;
+---
+
+<div>
+  {
+    items.length === 0 ? (
+      <p class="rounded-xl border border-dashed border-line-hi p-6 text-muted">
+        No headlines yet. The daily build fetches them from the public feeds listed in scripts/feeds.json.
+      </p>
+    ) : (
+      <>
+        {updated && <p class="mb-3 font-mono text-xs text-muted">Updated {updated}</p>}
+        <ul class="divide-y divide-line rounded-xl border border-line bg-card">
+          {items.map((n) => (
+            <li>
+              <a href={safeUrl(n.url)} target="_blank" rel="noopener noreferrer" class="group block px-5 py-3.5">
+                <span class="block text-body transition-colors group-hover:text-cyan-300">{n.title}</span>
+                <span class="mt-0.5 block font-mono text-xs text-muted">
+                  {n.source}
+                  {n.date ? `, ${fmt.format(new Date(n.date))}` : ''}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</div>

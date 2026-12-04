@@ -1,0 +1,89 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Kernel Security Researcher",
+  "overview": "Looks for security flaws in operating system kernels and drivers.",
+  "does": "Audits kernel and driver code, tests system interfaces, analyses crashes, and works with maintainers on fixes and hardening.",
+  "daily": [
+    "Study a kernel subsystem",
+    "Fuzz system interfaces",
+    "Review driver code",
+    "Analyse crashes",
+    "Report and discuss fixes with maintainers"
+  ],
+  "examples": [
+    "Found a missing check in a driver's input handling and sent a patch.",
+    "Documented a subsystem to make later audits faster."
+  ],
+  "foundations": [
+    "Operating system internals",
+    "C and assembly",
+    "Memory management and privilege levels",
+    "Debugging"
+  ],
+  "technical": [
+    "Kernel architecture",
+    "Driver and system-call attack surface",
+    "Fuzzing",
+    "Hardening features"
+  ],
+  "languages": [
+    {
+      "name": "C",
+      "need": "essential"
+    },
+    {
+      "name": "Assembly",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Rust",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux kernel build environment",
+    "Virtual machines",
+    "Kernel debuggers"
+  ],
+  "tools": [
+    "GDB",
+    "Fuzzers such as syzkaller",
+    "Ghidra"
+  ],
+  "projects": [
+    "Build and boot a kernel in a VM and read a subsystem",
+    "Study a public kernel CVE fix"
+  ],
+  "certifications": [
+    "None standard"
+  ],
+  "progression": {
+    "beginner": "Learn operating systems and C well.",
+    "intermediate": "Study public kernel fixes and fuzz interfaces.",
+    "advanced": "Specialise in a subsystem and contribute fixes."
+  },
+  "related": [
+    "vulnerability-researcher",
+    "exploit-developer",
+    "firmware-security-researcher"
+  ],
+  "trends": [
+    "Kernel hardening and Rust in the kernel are changing the field"
+  ],
+  "suits": "People who like the deepest layer of the system.",
+  "lessSuited": "People who want fast feedback.",
+  "profile": {
+    "programming": 5,
+    "networking": 2,
+    "systems": 5,
+    "research": 5,
+    "writing": 3,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

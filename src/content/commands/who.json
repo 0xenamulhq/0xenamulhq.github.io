@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "who",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Shows who is logged in.",
+  "verification": {
+    "status": "unverified"
+  }
+}

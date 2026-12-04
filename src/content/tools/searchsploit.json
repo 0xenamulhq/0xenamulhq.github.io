@@ -1,0 +1,121 @@
+{
+  "name": "Searchsploit",
+  "category": "Network, Traffic & Exploitation",
+  "aliases": [],
+  "tagline": "A command line search tool for the local Exploit-DB archive, used to match discovered software versions to public advisories and proof-of-concept code.",
+  "levels": {
+    "basic": {
+      "goal": "Search the local exploit database for a product and read the results.",
+      "concepts": [
+        "Searchsploit searches an offline copy of Exploit-DB, so it works without internet access",
+        "Results list a title and a path, and the path shows the platform and type such as webapps or remote",
+        "A match means public code exists for some version, not that your target is vulnerable"
+      ],
+      "commands": [
+        {"cmd": "searchsploit apache 2.4", "note": "Search for entries matching both terms."},
+        {"cmd": "searchsploit -t wordpress plugin", "note": "Search only in titles to reduce unrelated results."},
+        {"cmd": "searchsploit -x 12345", "note": "Examine (read) an exploit by its EDB-ID without copying it."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Refine searches and copy exploit files into a working folder for review.",
+      "concepts": [
+        "Version strings matter, so search with fewer words first and then narrow down",
+        "Mirroring copies a file to your current directory so you can edit it safely",
+        "The database must be updated regularly to include recent entries"
+      ],
+      "commands": [
+        {"cmd": "searchsploit -m 12345", "note": "Copy the exploit with that EDB-ID to the current directory."},
+        {"cmd": "searchsploit --exclude='dos' openssh", "note": "Search while filtering out denial of service entries."},
+        {"cmd": "searchsploit -u", "note": "Update the local database and tools to the latest version."}
+      ]
+    },
+    "advanced": {
+      "goal": "Feed Searchsploit with scan data and process results with scripts.",
+      "concepts": [
+        "Nmap XML output can be passed directly to find matches for every detected service",
+        "JSON output allows filtering by code, type, platform and CVE with other tools",
+        "Case sensitivity and spacing in version strings change what is matched"
+      ],
+      "commands": [
+        {"cmd": "searchsploit --nmap scan.xml", "note": "Match services from an Nmap XML scan (created with -sV and -oX) against the database."},
+        {"cmd": "searchsploit -j apache | jq '.RESULTS_EXPLOIT[].Title'", "note": "Output results as JSON and extract only the titles with jq."},
+        {"cmd": "searchsploit --cve 2021-41773", "note": "Search by CVE identifier."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand the data behind the tool and where its results mislead.",
+      "concepts": [
+        "The tool reads a CSV index (files_exploits.csv) next to the archived exploit files and does plain text matching, not true version comparison",
+        "Entries are not curated for reliability, so many need editing or fail against patched or customized builds",
+        "Public exploit code is untrusted input, so it must be read fully before running"
+      ],
+      "commands": [
+        {"cmd": "searchsploit -p 12345", "note": "Show the full path and details of an entry, useful for scripting or referencing in notes."},
+        {"cmd": "searchsploit -w apache", "note": "Show the Exploit-DB web URL for each result, useful when documenting evidence in a report."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Match a service version in a lab box",
+      "context": "In a TryHackMe style lab, an Nmap scan reports an old version of an FTP server. You are authorized to test the machine.",
+      "approach": [
+        "Take the product and version from the scan",
+        "Run searchsploit with the product name and version",
+        "Read the matching entries with the examine option",
+        "Check that the version and conditions match the target",
+        "Copy the relevant file and review it before use"
+      ],
+      "outcome": "You find a plausible public exploit and know exactly which conditions it needs."
+    },
+    {
+      "title": "Triage a whole subnet scan in a practice network",
+      "context": "You scanned an authorized practice network and have XML output for many hosts. You need to find which services deserve manual attention first.",
+      "approach": [
+        "Run the scan with service detection and XML output",
+        "Pass the XML to searchsploit with the nmap option",
+        "Sort the output by host and service",
+        "Discard denial of service and unrelated platform results",
+        "Prioritize remote code execution and authentication bypass entries"
+      ],
+      "outcome": "You produce a short prioritized list of candidate weaknesses to verify manually."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Scan, search, then verify in Metasploit",
+      "steps": [
+        {"tool": "Nmap", "cmd": "nmap -sV -oX scan.xml 10.10.10.10", "why": "Detects service versions and saves them in XML for the next step."},
+        {"tool": "Searchsploit", "cmd": "searchsploit --nmap scan.xml", "why": "Matches detected services against known public exploits."},
+        {"tool": "Metasploit", "cmd": "msfconsole -q -x 'search type:exploit name:vsftpd'", "why": "Checks whether a maintained module exists for the match you found."}
+      ]
+    },
+    {
+      "title": "From a web fingerprint to a reviewed proof of concept",
+      "steps": [
+        {"tool": "WhatWeb", "cmd": "whatweb http://10.10.10.10", "why": "Identifies the web server and framework versions."},
+        {"tool": "Searchsploit", "cmd": "searchsploit -t joomla", "why": "Looks for public entries for the identified product."},
+        {"tool": "Searchsploit", "cmd": "searchsploit -m 12345", "why": "Copies the chosen entry to a working folder for manual review."},
+        {"tool": "Python", "cmd": "python3 12345.py --help", "why": "Reads the usage of the reviewed script before running it against the lab target."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Metasploit search", "useWhen": "You want maintained modules with integrated payload handling instead of raw scripts."},
+    {"name": "Exploit-DB website", "useWhen": "You need the full web interface with filters and verified flags."},
+    {"name": "NVD and CVE search", "useWhen": "You want authoritative vulnerability details and affected version ranges."},
+    {"name": "Vulners and GitHub search", "useWhen": "You need newer proofs of concept not yet in Exploit-DB."}
+  ],
+  "pitfalls": [
+    "Only run exploit code against targets that are in scope and authorized, and never run it on a production system without explicit approval.",
+    "Public exploit files can be broken, outdated or even malicious, so read the code and use an isolated VM.",
+    "A name match is not proof of vulnerability, because backported patches and different builds often keep the same version string."
+  ],
+  "interviewQs": [
+    {"q": "What does Searchsploit do and where does its data come from?", "a": "It searches a local copy of the Exploit-DB archive. The copy is installed with the exploitdb package and updated with the update option."},
+    {"q": "Why can searchsploit give false positives?", "a": "It matches text, not real version ranges, and does not know about backported patches. Every hit needs manual confirmation."},
+    {"q": "How do you use Searchsploit with Nmap?", "a": "Run Nmap with -sV and -oX to save XML, then use searchsploit with the nmap option and that file. It searches for each detected service."},
+    {"q": "Why should you not run downloaded exploit code blindly?", "a": "It may contain bugs, hardcoded addresses or malicious behavior. You should read it, adjust it to your lab target and run it in an isolated environment."}
+  ]
+}

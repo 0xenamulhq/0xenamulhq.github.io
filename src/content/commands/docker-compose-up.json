@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker compose up",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Starts the services defined in a Compose file.",
+  "verification": {
+    "status": "unverified"
+  }
+}

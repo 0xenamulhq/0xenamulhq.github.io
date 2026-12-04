@@ -1,0 +1,39 @@
+---
+import Icon from '../Icon.astro';
+import { url } from '../../utils/url';
+const { domain, roles } = Astro.props;
+const d = domain.data;
+const sorted = [...roles].sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<section class="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+  <a href={url('/admin/career/')} class="inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300">
+    <Icon name="arrow-left" /> Career map
+  </a>
+  <p class="mt-6 font-mono text-xs text-muted">{d.code}</p>
+  <h1 class="mt-1 text-3xl font-semibold tracking-tight text-bright">{d.title}</h1>
+  <p class="mt-3 max-w-2xl text-body">{d.summary}</p>
+  {d.focusNote && <p class="mt-3 text-muted">{d.focusNote}</p>}
+
+  <ul class="mt-8 space-y-3">
+    {
+      sorted.map((r) => (
+        <li class="rounded-xl border border-line bg-card p-4">
+          {r.data.status === 'detailed' ? (
+            <>
+              <h2 class="font-semibold text-bright">
+                <a href={url(`/admin/career/role/${r.id}/`)} class="hover:text-emerald-300">{r.data.title}</a>
+              </h2>
+              <p class="mt-1 text-body">{r.data.overview}</p>
+            </>
+          ) : (
+            <>
+              <h2 class="font-semibold text-bright">{r.data.title}</h2>
+              <p class="mt-1 font-mono text-xs text-muted">Planned: full page not written yet</p>
+            </>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "last",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Shows a history of logins from the login records.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "pip",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "The Python package installer.",
+  "verification": {
+    "status": "unverified"
+  }
+}

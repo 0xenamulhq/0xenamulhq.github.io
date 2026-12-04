@@ -1,0 +1,91 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Network Penetration Tester",
+  "overview": "Tests the networks and services of an organisation, from the internet edge to internal segments.",
+  "does": "Finds exposed services, weak configurations and weak segmentation, shows what an attacker could reach, and recommends fixes.",
+  "daily": [
+    "Scan and map external and internal ranges",
+    "Identify service versions and weak configurations",
+    "Test credentials and trust relationships",
+    "Show what can be reached from each position",
+    "Write findings and retest"
+  ],
+  "examples": [
+    "Found a management interface exposed to the internet and showed the data it controlled.",
+    "Showed that a flat network let a guest device reach a database server."
+  ],
+  "foundations": [
+    "TCP/IP, routing and subnetting",
+    "Common protocols (DNS, SMB, SSH, HTTP)",
+    "Firewall and segmentation concepts",
+    "Windows and Linux administration"
+  ],
+  "technical": [
+    "Scanning and service enumeration",
+    "Credential and authentication weaknesses",
+    "Misconfiguration review",
+    "Pivoting concepts",
+    "Reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Kali Linux",
+    "Windows and Linux hosts",
+    "Virtual networks"
+  ],
+  "tools": [
+    "Nmap",
+    "Wireshark",
+    "Metasploit",
+    "Netcat",
+    "Hashcat"
+  ],
+  "projects": [
+    "Build a segmented lab network and test it",
+    "Write up network-focused machines"
+  ],
+  "certifications": [
+    "CCNA",
+    "eJPT",
+    "PNPT",
+    "OSCP"
+  ],
+  "progression": {
+    "beginner": "Learn networking properly, then scanning and enumeration in labs.",
+    "intermediate": "Test whole network ranges and explain risk in business terms.",
+    "advanced": "Plan and lead network and infrastructure tests, review designs."
+  },
+  "related": [
+    "internal-infrastructure-penetration-tester",
+    "network-security-engineer",
+    "penetration-tester"
+  ],
+  "trends": [
+    "Cloud networks and zero trust change what a flat internal network means"
+  ],
+  "suits": "People who enjoy how networks fit together.",
+  "lessSuited": "People who prefer application code over infrastructure.",
+  "profile": {
+    "programming": 2,
+    "networking": 5,
+    "systems": 4,
+    "research": 3,
+    "writing": 4,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "egrep",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Historic name for grep -E, extended regular expressions.",
+  "verification": {
+    "status": "unverified"
+  }
+}

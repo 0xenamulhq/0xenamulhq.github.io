@@ -1,0 +1,17 @@
+---
+const { platform } = Astro.props as { platform: string };
+const MAP: Record<string, [string, string]> = {
+  linux: ['Linux', 'border-emerald-400/40 text-emerald-300'],
+  'windows-cmd': ['Windows CMD', 'border-sky-400/40 text-sky-300'],
+  powershell: ['PowerShell', 'border-indigo-400/40 text-indigo-300'],
+  aws: ['AWS CLI', 'border-amber-400/40 text-amber-300'],
+  azure: ['Azure CLI', 'border-sky-400/40 text-sky-300'],
+  gcp: ['gcloud', 'border-rose-400/40 text-rose-300'],
+  kubectl: ['kubectl', 'border-cyan-400/40 text-cyan-300'],
+  docker: ['Docker', 'border-cyan-400/40 text-cyan-300'],
+  tool: ['Tool', 'border-line-hi text-muted'],
+};
+const [label, cls] = MAP[platform] ?? [platform, 'border-line-hi text-muted'];
+---
+
+<span class={`rounded border px-1.5 py-0.5 font-mono text-xs ${cls}`}>{label}</span>

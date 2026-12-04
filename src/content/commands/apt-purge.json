@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "apt purge",
+  "platform": "linux",
+  "category": "C5",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Removes packages and their configuration files.",
+  "verification": {
+    "status": "unverified"
+  }
+}

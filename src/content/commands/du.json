@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "du",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Reports how much disk space files and directories use.",
+  "verification": {
+    "status": "unverified"
+  }
+}

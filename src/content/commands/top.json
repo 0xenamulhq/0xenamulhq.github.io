@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "top",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows live process and resource usage.",
+  "verification": {
+    "status": "unverified"
+  }
+}

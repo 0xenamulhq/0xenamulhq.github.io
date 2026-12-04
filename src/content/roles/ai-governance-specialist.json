@@ -1,0 +1,70 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "AI Governance Specialist",
+  "overview": "Helps organisations set rules, risk processes and evidence for responsible AI use.",
+  "does": "Maps AI use in the organisation, assesses risks, writes policies, tracks regulation and standards, and prepares evidence for audits.",
+  "daily": [
+    "Inventory AI systems",
+    "Assess risk",
+    "Write and update policy",
+    "Track regulation and standards",
+    "Prepare audit evidence"
+  ],
+  "examples": [
+    "Created an AI use register and risk rating process.",
+    "Prepared documentation for an internal review."
+  ],
+  "foundations": [
+    "Risk management",
+    "Security and privacy basics",
+    "Regulation and standards",
+    "Writing and communication"
+  ],
+  "technical": [
+    "Risk assessment",
+    "Policy design",
+    "AI risk frameworks",
+    "Audit preparation"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Documents and registers",
+    "GRC tools"
+  ],
+  "tools": [],
+  "projects": [
+    "Draft an AI use policy and risk register for a fictional company"
+  ],
+  "certifications": [
+    "Governance and privacy certifications"
+  ],
+  "progression": {
+    "beginner": "Learn risk and policy basics.",
+    "intermediate": "Own AI governance processes.",
+    "advanced": "Lead programme and advise leadership."
+  },
+  "related": [
+    "grc-analyst",
+    "ai-security-engineer"
+  ],
+  "trends": [
+    "Regulation is increasing across regions, so processes matter"
+  ],
+  "suits": "People who like policy, structure and communication.",
+  "lessSuited": "People who want hands-on technical testing.",
+  "profile": {
+    "programming": 1,
+    "networking": 1,
+    "systems": 2,
+    "research": 3,
+    "writing": 5,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

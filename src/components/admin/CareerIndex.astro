@@ -1,0 +1,43 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../../utils/url';
+
+const domains = (await getCollection('domains')).filter((d) => d.data.kind === 'career').sort((a, b) => a.data.order - b.data.order);
+const roles = await getCollection('roles');
+const FOCUS = { current: 'Current focus', interest: 'Long-term interest' } as const;
+---
+
+<section class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Career map</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    {domains.length} domains and {roles.length} roles. Roles marked "planned" are listed so the map is complete; their full
+    pages are written in batches. Nothing here says a role is easy to get or that a certificate is required.
+  </p>
+  <p class="mt-3 flex flex-wrap gap-4 font-mono text-sm">
+    <a class="text-emerald-300 hover:text-emerald-200" href={url('/admin/career/compare/')}>Compare roles</a>
+  </p>
+
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+    {
+      domains.map((d) => {
+        const mine = roles.filter((r) => r.data.domain === d.id);
+        const full = mine.filter((r) => r.data.status === 'detailed').length;
+        return (
+          <li class="rounded-xl border border-line bg-card p-5">
+            <p class="font-mono text-xs text-muted">{d.data.code}</p>
+            <h2 class="mt-1 text-lg font-semibold text-bright">
+              <a href={url(`/admin/career/domain/${d.id}/`)} class="hover:text-emerald-300">{d.data.title}</a>
+            </h2>
+            {d.data.focus && (
+              <p class="mt-1 inline-block rounded border border-emerald-400/40 px-2 py-0.5 font-mono text-xs text-emerald-300">
+                {FOCUS[d.data.focus]}
+              </p>
+            )}
+            <p class="mt-2 text-body">{d.data.summary}</p>
+            <p class="mt-3 font-mono text-xs text-muted">{mine.length} roles, {full} with full pages</p>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>

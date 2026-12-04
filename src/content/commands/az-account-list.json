@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "az account list",
+  "platform": "azure",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists Azure subscriptions you can access.",
+  "verification": {
+    "status": "unverified"
+  }
+}

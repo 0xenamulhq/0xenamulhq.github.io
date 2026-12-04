@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "amass",
+  "platform": "tool",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "Maps attack surface with subdomain enumeration and related techniques.",
+  "tool": "amass",
+  "verification": {
+    "status": "unverified"
+  }
+}

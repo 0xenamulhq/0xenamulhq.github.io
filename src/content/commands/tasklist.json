@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "tasklist",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Lists running processes on Windows.",
+  "verification": {
+    "status": "unverified"
+  }
+}

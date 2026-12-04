@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "docker exec",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Runs a command inside a running container.",
+  "verification": {
+    "status": "unverified"
+  }
+}

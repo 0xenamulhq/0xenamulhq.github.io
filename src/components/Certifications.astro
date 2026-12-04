@@ -1,0 +1,60 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { certifications } from '../data/certifications';
+---
+
+<section id="certifications" class="border-t border-line py-20 lg:py-24">
+  <div class="mx-auto max-w-7xl px-5 sm:px-8">
+    <SectionHeading
+      title="Certifications & Training"
+      blurb="Credentials I hold, plus the one I am preparing for now."
+    />
+
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        certifications.map((cert) => (
+          <li class="flex flex-col justify-between rounded-xl border border-line bg-card p-5 transition-colors hover:border-line-hi">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <p class="font-mono text-sm text-muted">{cert.issuer}</p>
+                {cert.status === 'in-progress' && (
+                  <span class="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-xs text-cyan-300">
+                    In Progress
+                  </span>
+                )}
+              </div>
+              <h3 class="mt-3 text-lg font-semibold leading-snug text-bright">{cert.title}</h3>
+              {cert.covers && (
+                <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Topics covered">
+                  {cert.covers.map((c) => (
+                    <li class="rounded border border-line-hi px-2 py-0.5 font-mono text-xs text-body">{c}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+              <p class="font-mono text-sm text-body">{cert.date}</p>
+              {cert.status === 'in-progress' ? (
+                <span class="font-mono text-xs text-muted">Exam pending</span>
+              ) : cert.verifyUrl ? (
+                <a
+                  href={cert.verifyUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 font-mono text-sm text-emerald-300 hover:text-emerald-200"
+                >
+                  Verify
+                  <Icon name="external" class="h-3.5 w-3.5" />
+                </a>
+              ) : (
+                <span class="font-mono text-xs text-muted">Verify link pending</span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "realpath",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Prints the absolute path with symbolic links resolved.",
+  "verification": {
+    "status": "unverified"
+  }
+}

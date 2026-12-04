@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "groupadd",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Creates a group.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "mtr",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Combines ping and traceroute into a live display of each hop.",
+  "verification": {
+    "status": "unverified"
+  }
+}

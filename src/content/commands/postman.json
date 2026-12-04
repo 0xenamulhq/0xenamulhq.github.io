@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "Postman",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "An API client for building and testing requests.",
+  "verification": {
+    "status": "unverified"
+  }
+}

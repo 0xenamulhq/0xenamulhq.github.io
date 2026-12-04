@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "whatweb",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Identifies technologies used by a website.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Nuclei",
+  "platform": "tool",
+  "category": "C11",
+  "alsoIn": [],
+  "domains": [
+    "b7-penetration-testing-and-offensive-security",
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Template-based scanner that checks targets for known issues.",
+  "verification": {
+    "status": "unverified"
+  }
+}

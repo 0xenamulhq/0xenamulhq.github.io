@@ -1,0 +1,16 @@
+{
+  "depth": "outline",
+  "name": "Volatility",
+  "platform": "tool",
+  "category": "C22",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis",
+    "b22-security-research-methodology"
+  ],
+  "what": "A framework for analysing memory images.",
+  "tool": "volatility",
+  "verification": {
+    "status": "unverified"
+  }
+}

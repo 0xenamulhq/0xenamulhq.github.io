@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "python -m venv",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "Creates an isolated Python environment.",
+  "verification": {
+    "status": "unverified"
+  }
+}

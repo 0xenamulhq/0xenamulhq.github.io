@@ -1,0 +1,71 @@
+{
+  "name": "ping",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Sends ICMP echo requests to test reachability and round-trip time.",
+  "why": "The first test of whether a host is up and the path works.",
+  "syntax": "ping [options] destination",
+  "flags": [
+    {
+      "flag": "-c N",
+      "meaning": "Stop after N packets."
+    },
+    {
+      "flag": "-i SEC",
+      "meaning": "Wait SEC seconds between packets."
+    },
+    {
+      "flag": "-s SIZE",
+      "meaning": "Set payload size in bytes."
+    },
+    {
+      "flag": "-t TTL",
+      "meaning": "Set the IP time-to-live."
+    },
+    {
+      "flag": "-W SEC",
+      "meaning": "Time to wait for a reply, in seconds."
+    },
+    {
+      "flag": "-4 / -6",
+      "meaning": "Use IPv4 or IPv6."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ping -c 4 192.168.56.1",
+      "explain": "Send four packets to a host."
+    },
+    "intermediate": {
+      "cmd": "ping -c 3 -W 2 example.test",
+      "explain": "Give up on each reply after two seconds."
+    }
+  },
+  "sampleOutput": "PING 192.168.56.1: 56 data bytes\n64 bytes from 192.168.56.1: icmp_seq=1 ttl=64 time=0.41 ms\n--- 4 packets transmitted, 4 received, 0% packet loss",
+  "outputExplained": "ttl hints at the path length or the system type; loss shows failures.",
+  "commonErrors": [
+    {
+      "error": "100% packet loss",
+      "cause": "Host down, filtered ICMP or no route.",
+      "fix": "Check routing and firewall; a silent host is not always down."
+    }
+  ],
+  "securityUses": [
+    "Basic reachability checks during network troubleshooting."
+  ],
+  "related": [
+    "traceroute",
+    "ip-route",
+    "nmap"
+  ],
+  "exercise": "Compare ping results for a reachable and an unreachable address in a lab.",
+  "safety": "Only ping hosts you own or may test. Flood options are not covered here.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

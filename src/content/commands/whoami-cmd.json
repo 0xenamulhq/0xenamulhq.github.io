@@ -1,0 +1,70 @@
+{
+  "name": "whoami",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Shows the current user, and with options its groups and privileges (Windows).",
+  "why": "Tells you which account and privileges a Windows session runs with.",
+  "syntax": "whoami [/upn | /fqdn | /logonid | /user | /groups | /priv | /all] [/fo format]",
+  "flags": [
+    {
+      "flag": "/user",
+      "meaning": "Show the user name and security identifier (SID)."
+    },
+    {
+      "flag": "/groups",
+      "meaning": "Show group memberships."
+    },
+    {
+      "flag": "/priv",
+      "meaning": "Show the privileges of the current token and whether they are enabled."
+    },
+    {
+      "flag": "/all",
+      "meaning": "Show user, groups and privileges together."
+    },
+    {
+      "flag": "/fo FORMAT",
+      "meaning": "Output format: table, list or csv."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "whoami",
+      "explain": "Print DOMAIN\\user."
+    },
+    "intermediate": {
+      "cmd": "whoami /groups",
+      "explain": "List groups, for example whether the account is in Administrators."
+    },
+    "advanced": {
+      "cmd": "whoami /priv",
+      "explain": "List privileges such as SeDebugPrivilege and their state."
+    }
+  },
+  "sampleOutput": "LAB\\student\n\nPRIVILEGES INFORMATION\nSeChangeNotifyPrivilege   Bypass traverse checking   Enabled",
+  "outputExplained": "Disabled privileges exist on the token but are not active.",
+  "commonErrors": [
+    {
+      "error": "'whoami' is not recognized",
+      "cause": "Very old Windows or a restricted path.",
+      "fix": "Use %USERNAME% or run from system32."
+    }
+  ],
+  "securityUses": [
+    "First check after getting a session in a Windows lab, and for privilege review."
+  ],
+  "related": [
+    "net",
+    "systeminfo"
+  ],
+  "exercise": "Compare whoami /priv for a standard and an elevated prompt on your Windows VM.",
+  "safety": "Read-only.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

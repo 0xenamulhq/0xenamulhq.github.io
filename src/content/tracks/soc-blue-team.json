@@ -1,0 +1,120 @@
+{
+  "title": "SOC and Blue Team",
+  "order": 5,
+  "difficulty": "Intermediate",
+  "estimatedWeeks": 8,
+  "summary": "Collect logs, write detections and investigate alerts the way a Level 1 analyst does.",
+  "prerequisites": [
+    "Networking fundamentals",
+    "Linux and Windows logging basics",
+    "A lab where you can generate normal and attack-like events"
+  ],
+  "stages": [
+    {
+      "id": "learn",
+      "kind": "learn",
+      "title": "Foundations",
+      "goal": "Understand what a SOC does and how alerts are triaged.",
+      "items": [
+        {
+          "id": "soc-roles",
+          "text": "SOC tiers, alert triage, escalation and incident response phases"
+        },
+        {
+          "id": "attack-framework",
+          "text": "MITRE ATT&CK tactics and techniques",
+          "platform": "MITRE",
+          "url": "https://attack.mitre.org/"
+        },
+        {
+          "id": "log-sources",
+          "text": "Common log sources: Windows events, Linux auth, web, proxy and firewall"
+        },
+        {
+          "id": "threat-intel",
+          "text": "Threat intelligence basics: indicators, sharing and MISP"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "kind": "tools",
+      "title": "Tools",
+      "goal": "Collect and search the data.",
+      "items": [
+        {
+          "id": "splunk-basics",
+          "text": "Install Splunk in a lab, ingest logs and write searches with SPL"
+        },
+        {
+          "id": "splunk-detect",
+          "text": "Write a failed-login detection and an alert"
+        },
+        {
+          "id": "wazuh-basics",
+          "text": "Install Wazuh, enrol an agent and read alerts",
+          "platform": "Wazuh",
+          "url": "https://wazuh.com/"
+        },
+        {
+          "id": "wazuh-rule",
+          "text": "Write and test a custom rule with wazuh-logtest"
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Hands-on",
+      "goal": "Practise triage on realistic data.",
+      "items": [
+        {
+          "id": "thm-soc",
+          "text": "Finish the TryHackMe SOC Level 1 path",
+          "platform": "TryHackMe",
+          "url": "https://tryhackme.com/"
+        },
+        {
+          "id": "threat-hunt",
+          "text": "Run a small threat hunt in a detection lab and note the hypothesis"
+        },
+        {
+          "id": "use-case",
+          "text": "Develop one detection use case from idea to tuned alert"
+        },
+        {
+          "id": "false-positive",
+          "text": "Tune one noisy alert and document the change"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "kind": "checkpoint",
+      "title": "Checkpoint",
+      "goal": "Prove the skill.",
+      "items": [
+        {
+          "id": "triage-explain",
+          "text": "Walk through how you triage one alert from start to escalation"
+        },
+        {
+          "id": "map-attack",
+          "text": "Map three detections to ATT&CK techniques"
+        },
+        {
+          "id": "incident-note",
+          "text": "Write a short incident note: summary, timeline, impact, actions"
+        }
+      ]
+    }
+  ],
+  "writeupIdeas": [
+    "A detection use case from log source to tuned alert",
+    "Splunk versus Wazuh: what each caught in the same lab",
+    "An alert triage walkthrough"
+  ],
+  "nextTracks": [
+    "digital-forensics"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "Nmap",
+  "category": "Network, Traffic & Exploitation",
+  "aliases": [],
+  "tagline": "A network scanning tool used to discover live hosts, open ports, running services, and operating system details on a network.",
+  "levels": {
+    "basic": {
+      "goal": "Discover live hosts and open ports on a target.",
+      "concepts": [
+        "A port scan checks which TCP/UDP ports respond, telling you what services might be running",
+        "Different scan types (SYN, connect, UDP) behave differently in stealth and reliability",
+        "Nmap can scan a single IP, a range, or a CIDR block in one command"
+      ],
+      "commands": [
+        {"cmd": "nmap 10.10.10.10", "note": "Runs a default scan of the top 1000 TCP ports against a single host, a quick first look."},
+        {"cmd": "nmap -p- 10.10.10.10", "note": "Scans all 65535 TCP ports, useful when the default top-1000 scan might miss a service on a nonstandard port."},
+        {"cmd": "nmap -sn 10.10.10.0/24", "note": "Performs host discovery only (ping scan) across a subnet without port scanning, to find which hosts are alive."}
+      ]
+    },
+    "intermediate": {
+      "goal": "Identify service versions and operating systems, and tune scans for real engagement use.",
+      "concepts": [
+        "Version detection (-sV) and OS detection (-O) send extra probes to identify what is actually running on open ports",
+        "Timing templates (-T0 to -T5) trade off speed against stealth and reliability",
+        "Output formats (-oN, -oX, -oG, -oA) let you save and later parse scan results"
+      ],
+      "commands": [
+        {"cmd": "nmap -sV -O 10.10.10.10", "note": "Detects service versions and attempts OS fingerprinting on the target, giving a clearer picture of the stack in use."},
+        {"cmd": "nmap -sV -p 80,443,8080 -T4 10.10.10.10", "note": "Scans specific common web ports at an aggressive timing template, useful for quick web app recon."},
+        {"cmd": "nmap -sV -oA full_scan 10.10.10.10", "note": "Saves scan output in normal, XML, and grepable formats simultaneously for later review or parsing."}
+      ]
+    },
+    "advanced": {
+      "goal": "Use scripting, evasion, and output filtering for speed, accuracy, and reduced noise.",
+      "concepts": [
+        "The Nmap Scripting Engine (NSE) runs Lua scripts for vulnerability checks, enumeration, and brute forcing",
+        "Firewall/IDS evasion options (fragmentation, decoys, source port spoofing) can help in restrictive environments but increase scan time and complexity",
+        "Combining -sU with -sV for UDP services is slow and often needs targeted port lists rather than full-range scans"
+      ],
+      "commands": [
+        {"cmd": "nmap --script vuln -sV 10.10.10.10", "note": "Runs the vuln script category against detected services to flag known vulnerabilities, useful as a fast triage step."},
+        {"cmd": "nmap -sS -f -D RND:5 10.10.10.10", "note": "Performs a SYN scan with packet fragmentation and five random decoy IPs to reduce the likelihood of simple IDS attribution, in an authorized environment that permits evasion testing."}
+      ]
+    },
+    "expert": {
+      "goal": "Understand scan internals, automate Nmap at scale, and recognize where its results can mislead.",
+      "concepts": [
+        "SYN scans rely on the TCP handshake behavior; a host behind a stateful firewall dropping packets silently looks identical to a filtered port and an offline host without further probing",
+        "Nmap's OS and version detection rely on signature databases that can be outdated or spoofed, so results should be corroborated manually",
+        "At scale, Nmap output is typically parsed via its XML format into pipelines (e.g. feeding IPs/ports into other tools) rather than read manually"
+      ],
+      "commands": [
+        {"cmd": "nmap -iL targets.txt -sV -oX scan.xml --max-rate 500", "note": "Scans a list of targets from a file with a capped packet rate, then writes XML for downstream parsing in an automated pipeline."},
+        {"cmd": "xsltproc scan.xml -o scan.html", "note": "Converts Nmap's XML output into a readable HTML report, commonly used when handing results to a reporting pipeline."}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "title": "Initial recon on an authorized external pentest",
+      "context": "You have been given a scoped IP range for an external web application assessment. The client wants a non-disruptive scan given their production environment is live during business hours.",
+      "approach": [
+        "Confirm scope and allowed scan windows with the client before starting",
+        "Run a host discovery scan to confirm which IPs are live",
+        "Run a slower, less aggressive timing template (-T2 or -T3) during business hours to avoid service disruption",
+        "Enumerate service versions on discovered open ports",
+        "Save output in all formats for the report and for feeding into later tool chains"
+      ],
+      "outcome": "A documented, low-impact map of live hosts and exposed services to drive the rest of the assessment."
+    },
+    {
+      "title": "Full port sweep on a HackTheBox machine",
+      "context": "You are working through a HackTheBox machine where the intended path uses a service on a nonstandard port that the default top-1000 scan misses. You want to avoid wasting time stuck on the obvious ports.",
+      "approach": [
+        "Run a quick default scan first to get immediate low-hanging results",
+        "Run a full -p- scan in the background while reviewing the initial results",
+        "Cross-reference the full scan against the quick scan to find any additional open ports",
+        "Run -sV against the newly found ports to identify the service"
+      ],
+      "outcome": "The hidden nonstandard-port service is identified, unblocking the next stage of the box."
+    }
+  ],
+  "chains": [
+    {
+      "title": "Nmap to Searchsploit to Metasploit",
+      "steps": [
+        {"tool": "Nmap", "cmd": "nmap -sV 10.10.10.10", "why": "Identifies the exact service and version running on the target, which is the input needed for exploit lookup."},
+        {"tool": "Searchsploit", "cmd": "searchsploit vsftpd 2.3.4", "why": "Searches for known public exploits matching the identified service version."},
+        {"tool": "Metasploit", "cmd": "msfconsole -q -x \"use exploit/unix/ftp/vsftpd_234_backdoor; set RHOSTS 10.10.10.10; run\"", "why": "Loads and runs the matching exploit module against the confirmed vulnerable service."}
+      ]
+    },
+    {
+      "title": "Nmap scripting feeding into Wireshark verification",
+      "steps": [
+        {"tool": "Nmap", "cmd": "nmap --script http-title -p80 10.10.10.10", "why": "Confirms a web service is reachable and grabs its page title for quick identification."},
+        {"tool": "Wireshark", "cmd": "tshark -i eth0 -f \"host 10.10.10.10 and port 80\" -w web.pcapng", "why": "Captures the live traffic of the scan or follow-up requests so the exact packets can be reviewed afterward."},
+        {"tool": "Wireshark", "cmd": "tshark -r web.pcapng -Y http -T fields -e http.request.method -e http.request.uri", "why": "Extracts the HTTP requests from the capture to verify exactly what was exchanged with the target."}
+      ]
+    }
+  ],
+  "alternatives": [
+    {"name": "Masscan", "useWhen": "You need to scan very large IP ranges extremely fast and only need basic port state, not deep service detection."},
+    {"name": "RustScan", "useWhen": "You want fast initial port discovery that then hands results to Nmap for detailed scripting and version detection."},
+    {"name": "Unicornscan", "useWhen": "You need flexible asynchronous scanning for specialized stateless scan scenarios."}
+  ],
+  "pitfalls": [
+    "Scanning hosts or ranges outside the written scope of an engagement, which can be illegal and is the most common reason authorization must be confirmed before any scan.",
+    "Running full -p- or UDP scans with default timing on a time-constrained production network, which can be slow or cause unexpected load on fragile services.",
+    "Trusting default scan results as definitive; a filtered or closed result can mean a firewall is dropping packets rather than the service being absent, so findings should be cross-checked."
+  ],
+  "interviewQs": [
+    {"q": "What is the difference between a SYN scan and a connect scan in Nmap?", "a": "A SYN scan sends a SYN packet and reads the response without completing the TCP handshake, making it faster and stealthier, but it requires raw socket privileges. A connect scan completes the full handshake using the OS network stack, which is slower and more visible in logs but works without elevated privileges."},
+    {"q": "Why might an Nmap scan report a port as filtered instead of closed?", "a": "Filtered typically means a firewall or ACL dropped the probe without responding, so Nmap cannot confirm the port's true state. Closed means a RST was received, confirming no service is listening. This distinction matters for correctly interpreting firewall behavior."},
+    {"q": "When would you choose a UDP scan and why is it slower than a TCP scan?", "a": "UDP scans are needed to find services like DNS, SNMP, or DHCP that don't use TCP. They are slower because UDP has no handshake, so Nmap must wait for ICMP unreachable responses or timeouts to infer port state, and many networks rate-limit ICMP responses."},
+    {"q": "How does the Nmap Scripting Engine extend the tool beyond basic scanning?", "a": "NSE runs Lua scripts categorized by purpose such as discovery, vuln, auth, and brute, letting Nmap perform tasks like checking for specific CVEs, grabbing banners, or even brute-forcing credentials within the same framework used for scanning."}
+  ]
+}

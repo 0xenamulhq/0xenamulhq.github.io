@@ -1,0 +1,64 @@
+{
+  "title": "Create users and groups and control file access",
+  "topics": [
+    "linux-users-and-groups",
+    "ownership-and-permissions",
+    "file-permissions"
+  ],
+  "difficulty": "beginner",
+  "minutes": 45,
+  "objective": "Create two users and a group, set ownership and permissions on a shared directory, and prove by testing as each user that access works as designed.",
+  "prerequisites": [
+    "A Linux VM where you have administrator rights.",
+    "You can read the output of a long directory listing."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A throwaway Linux VM",
+    "setup": [
+      "Use a disposable VM, ideally with a snapshot taken first.",
+      "Open a terminal with permission to use administrator commands."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "Create a group named labteam and two users, alice and bob. Add only alice to labteam.",
+    "Create a directory /srv/labshare owned by root and the labteam group.",
+    "Set its mode so the owner and group can read, write and enter it, and everyone else has no access.",
+    "Switch to alice, create a file in the directory, then try the same as bob and record what happens.",
+    "Change the mode so group members can read but not write, and test again as alice.",
+    "Check the effect of the default creation mask on a new file and write down the resulting mode.",
+    "Delete the test users and group and remove the directory."
+  ],
+  "observations": [
+    "Bob is refused access to the directory, and the error names the permission.",
+    "Alice can create files while the group has write permission and cannot after you remove it.",
+    "New files do not get the execute bit by default."
+  ],
+  "questions": [
+    "Why can a user who is not in the group still be blocked even if the file is world-readable?",
+    "What would the sticky bit change if this directory were shared by several writers?",
+    "How would you audit who has access to this directory a year from now?"
+  ],
+  "evidence": "Save the listing of the directory before and after each mode change, plus the access-denied message, and note which line of the listing explains it.",
+  "safety": "Do this on a throwaway VM and clean up afterwards. Never practise user changes on a machine you depend on.",
+  "commands": [
+    "useradd",
+    "groupadd",
+    "usermod",
+    "chmod",
+    "chown",
+    "id",
+    "umask"
+  ],
+  "references": [
+    {
+      "title": "credentials(7), Linux manual page",
+      "url": "https://man7.org/linux/man-pages/man7/credentials.7.html",
+      "kind": "official"
+    }
+  ],
+  "domain": "b2-linux-fundamentals",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

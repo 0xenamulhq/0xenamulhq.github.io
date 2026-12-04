@@ -1,0 +1,54 @@
+{
+  "title": "PortSwigger: cross-site request forgery",
+  "topics": [
+    "cross-site-request-forgery"
+  ],
+  "difficulty": "beginner",
+  "minutes": 75,
+  "objective": "Understand why a browser attaches cookies to cross-site requests, and compare the defences: tokens and same-site cookies.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the CSRF topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Identify a state-changing request in the lab and list what makes it forgeable: cookie-only authentication and predictable parameters.",
+    "Complete the beginner lab using the platform's provided exploit server.",
+    "Explain how an anti-forgery token breaks the attack.",
+    "Check the session cookie's same-site attribute and explain its effect.",
+    "Write which defences you would combine in a real application."
+  ],
+  "observations": [
+    "The request succeeds because the browser sends the cookie automatically.",
+    "A token the attacker cannot read breaks the attack.",
+    "Same-site cookies reduce but do not remove the need for tokens."
+  ],
+  "questions": [
+    "Why does CSRF not let an attacker read the response?",
+    "Which requests are the best candidates to protect first?",
+    "When would a custom header be a sufficient defence?"
+  ],
+  "evidence": "Request, why it was forgeable, defence chosen.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: CSRF",
+      "url": "https://portswigger.net/web-security/csrf",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

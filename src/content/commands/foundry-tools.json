@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Foundry tools",
+  "platform": "tool",
+  "category": "C22",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis",
+    "b22-security-research-methodology"
+  ],
+  "what": "Forge, cast and anvil: a toolkit for developing and testing smart contracts.",
+  "verification": {
+    "status": "unverified"
+  }
+}

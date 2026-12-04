@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "xmllint",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Parses, validates and queries XML.",
+  "verification": {
+    "status": "unverified"
+  }
+}

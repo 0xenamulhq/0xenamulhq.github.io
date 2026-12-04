@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Get-LocalUser",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Lists local user accounts.",
+  "verification": {
+    "status": "unverified"
+  }
+}

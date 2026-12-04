@@ -1,0 +1,57 @@
+{
+  "title": "Inspect processes and their relationships",
+  "topics": [
+    "process-management",
+    "processes-and-threads"
+  ],
+  "difficulty": "beginner",
+  "minutes": 30,
+  "objective": "Read a process listing, follow the parent-child tree, and explain what a given process is doing and who owns it.",
+  "prerequisites": [
+    "A Linux VM or computer you own.",
+    "You know what a PID is."
+  ],
+  "environment": {
+    "kind": "own-vm",
+    "name": "A Linux VM you own",
+    "setup": [
+      "Open a terminal.",
+      "Optionally start a long-running command such as a sleep so you have something to find."
+    ]
+  },
+  "authorisation": "This runs only on a virtual machine you created and own, on a host-only or NAT network that no one else shares.",
+  "steps": [
+    "List every process with its user, PID, parent PID and command line.",
+    "Show the same data as a tree and find the process that started your terminal.",
+    "Start a background sleep, find it in the listing, and note its parent.",
+    "Send it a signal to stop it and confirm that it disappears.",
+    "Find the five processes using most memory and describe what each is.",
+    "Pick one process you do not recognise and work out what it is from its path and package."
+  ],
+  "observations": [
+    "Every process except the first has a parent, and the tree leads back to the init process.",
+    "A terminated process disappears from the listing after the signal is handled.",
+    "Command-line arguments can reveal what a process was started to do."
+  ],
+  "questions": [
+    "What does a process with a parent PID of 1 usually mean?",
+    "Why can command-line arguments be sensitive, and who can read them?",
+    "How would you tell a normal process from a suspicious one during an investigation?"
+  ],
+  "evidence": "Save the tree output and your short notes on the unfamiliar process, including how you identified it.",
+  "safety": "Send signals only to processes you started. Stopping system processes can break your VM.",
+  "commands": [
+    "ps",
+    "pstree"
+  ],
+  "references": [
+    {
+      "title": "Linux manual pages (man7.org)",
+      "url": "https://man7.org/linux/man-pages/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b2-linux-fundamentals",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "netstat",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Older tool for sockets and routing; replaced by ss on many systems.",
+  "verification": {
+    "status": "unverified"
+  }
+}

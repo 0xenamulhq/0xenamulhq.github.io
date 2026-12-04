@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "locate",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Finds files by name using a prebuilt database, which is fast but may be out of date.",
+  "verification": {
+    "status": "unverified"
+  }
+}

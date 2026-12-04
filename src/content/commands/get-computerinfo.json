@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Get-ComputerInfo",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Returns detailed information about the computer and operating system.",
+  "verification": {
+    "status": "unverified"
+  }
+}

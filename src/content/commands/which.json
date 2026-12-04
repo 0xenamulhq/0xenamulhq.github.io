@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "which",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shows which executable the shell would run for a command name.",
+  "verification": {
+    "status": "unverified"
+  }
+}

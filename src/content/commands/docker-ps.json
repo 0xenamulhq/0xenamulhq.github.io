@@ -1,0 +1,79 @@
+{
+  "name": "docker ps",
+  "platform": "docker",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Lists running Docker containers.",
+  "why": "Shows what runs on a Docker host, with images and exposed ports.",
+  "syntax": "docker ps [OPTIONS]",
+  "flags": [
+    {
+      "flag": "-a",
+      "meaning": "Show all containers, including stopped ones."
+    },
+    {
+      "flag": "-q",
+      "meaning": "Print only container IDs."
+    },
+    {
+      "flag": "-s",
+      "meaning": "Show container sizes."
+    },
+    {
+      "flag": "-n N",
+      "meaning": "Show the last N created containers."
+    },
+    {
+      "flag": "--no-trunc",
+      "meaning": "Do not shorten IDs and commands."
+    },
+    {
+      "flag": "--filter KEY=VALUE",
+      "meaning": "Filter, e.g. status=exited."
+    },
+    {
+      "flag": "--format TEMPLATE",
+      "meaning": "Custom output using a Go template."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "docker ps",
+      "explain": "Running containers."
+    },
+    "intermediate": {
+      "cmd": "docker ps -a --filter status=exited",
+      "explain": "Stopped containers."
+    },
+    "advanced": {
+      "cmd": "docker ps --format 'table {{.Names}}\\t{{.Image}}\\t{{.Ports}}'",
+      "explain": "Compact custom table."
+    }
+  },
+  "sampleOutput": "CONTAINER ID  IMAGE      COMMAND  CREATED  STATUS  PORTS                 NAMES\n3f2a1b9c0d11  nginx:1.27  \"/docker-entrypoint.…\"  2 hours ago  Up 2 hours  0.0.0.0:8080->80/tcp  web",
+  "outputExplained": "PORTS shows host-to-container mappings; 0.0.0.0 means published on all interfaces.",
+  "commonErrors": [
+    {
+      "error": "permission denied while trying to connect to the Docker daemon socket",
+      "cause": "User is not allowed to use the Docker socket.",
+      "fix": "Use sudo or an appropriate group, knowing that docker group access is effectively root."
+    }
+  ],
+  "securityUses": [
+    "Find containers that publish ports on all interfaces during review."
+  ],
+  "related": [
+    "docker-images",
+    "docker-inspect",
+    "docker-logs"
+  ],
+  "exercise": "Start a test container and find its published port using only docker ps.",
+  "safety": "Membership of the docker group is close to root access; treat it as such.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

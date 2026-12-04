@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ldapsearch",
+  "platform": "tool",
+  "category": "C17",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Queries LDAP directories from the command line.",
+  "verification": {
+    "status": "unverified"
+  }
+}

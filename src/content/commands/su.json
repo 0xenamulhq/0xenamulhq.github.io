@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "su",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Starts a shell as another user.",
+  "verification": {
+    "status": "unverified"
+  }
+}

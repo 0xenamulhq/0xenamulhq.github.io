@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "comm",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Compares two sorted files line by line.",
+  "verification": {
+    "status": "unverified"
+  }
+}

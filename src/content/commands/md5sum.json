@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "md5sum",
+  "platform": "linux",
+  "category": "C13",
+  "alsoIn": [],
+  "domains": [
+    "b15-cryptography"
+  ],
+  "what": "Computes or checks MD5 checksums. MD5 is not safe for security decisions.",
+  "verification": {
+    "status": "unverified"
+  }
+}

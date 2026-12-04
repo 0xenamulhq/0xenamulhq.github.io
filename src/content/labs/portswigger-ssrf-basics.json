@@ -1,0 +1,54 @@
+{
+  "title": "PortSwigger: SSRF in a controlled lab",
+  "topics": [
+    "server-side-request-forgery"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 90,
+  "objective": "See how a server-side feature that fetches a URL can be pointed at internal resources, and explain the defences.",
+  "prerequisites": [
+    "A free Web Security Academy account.",
+    "You can read an HTTP request and response in your proxy history."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "PortSwigger Web Security Academy",
+    "setup": [
+      "Sign in to the Web Security Academy and open the SSRF topic.",
+      "Use the browser and an intercepting proxy such as Burp Suite Community, and launch each lab instance from the platform."
+    ]
+  },
+  "authorisation": "PortSwigger Web Security Academy labs are provided for exactly this kind of practice. Stay inside the lab instance you launch, and do not point anything you learn at systems that are not yours or not a training target.",
+  "steps": [
+    "Find the feature in the lab that makes the server fetch a URL from user input.",
+    "Use the lab's own internal target, as the instructions describe, to confirm the server reaches resources the browser cannot.",
+    "Complete the beginner labs and note what each filter did and did not stop.",
+    "Write how an allowlist of destinations, rather than a blocklist, changes the result.",
+    "Note which cloud metadata or internal-service risks the same flaw would pose on a real deployment."
+  ],
+  "observations": [
+    "The response comes from a resource that is only reachable from the server.",
+    "Blocklists are easy to bypass, so allowlisting destinations works better.",
+    "Impact depends on what the server can reach."
+  ],
+  "questions": [
+    "Why is the server the right place to enforce a destination allowlist?",
+    "What should network egress rules add?",
+    "How would you describe the impact to a non-technical reader?"
+  ],
+  "evidence": "Per lab: the feature, what the server could reach and the defence you would put in place.",
+  "safety": "Work only inside the lab instance. Record what you observed and why it worked in your own words, and do not paste another person's solution as your evidence.",
+  "commands": [],
+  "tools": [
+    "burp-suite"
+  ],
+  "references": [
+    {
+      "title": "Web Security Academy: SSRF",
+      "url": "https://portswigger.net/web-security/ssrf",
+      "kind": "official"
+    }
+  ],
+  "domain": "b5-web-technologies-and-web-security",
+  "lastReviewed": "2026-12-04"
+}

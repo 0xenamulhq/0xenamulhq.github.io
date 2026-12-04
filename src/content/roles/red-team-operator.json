@@ -1,0 +1,92 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Red Team Operator",
+  "overview": "Runs long, realistic attack exercises against an organisation to test its detection and response, not only its software.",
+  "does": "Plans an objective-based operation with the client, works quietly like a real adversary within agreed limits, and helps the defenders learn from what was and was not detected.",
+  "daily": [
+    "Plan the operation and agree the limits",
+    "Research the target from public sources",
+    "Carry out agreed objectives step by step",
+    "Record each action and what the defenders saw",
+    "Debrief with the blue team"
+  ],
+  "examples": [
+    "Reached a defined crown-jewel system and showed which steps the monitoring missed.",
+    "Worked with defenders after the exercise to turn missed steps into new detections."
+  ],
+  "foundations": [
+    "Networking and operating systems in depth",
+    "Active Directory and identity",
+    "How defenders monitor (logs, EDR)",
+    "Operational discipline and documentation"
+  ],
+  "technical": [
+    "Adversary behaviour and the MITRE ATT&CK framework",
+    "Internal network and identity testing",
+    "Detection and logging concepts",
+    "Planning and reporting"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "PowerShell",
+      "need": "essential"
+    },
+    {
+      "name": "C#",
+      "need": "optional"
+    },
+    {
+      "name": "Bash",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Windows and Linux labs",
+    "Active Directory lab",
+    "Defensive tooling in a lab"
+  ],
+  "tools": [
+    "MITRE ATT&CK",
+    "BloodHound",
+    "Wireshark",
+    "Burp Suite"
+  ],
+  "projects": [
+    "Run a purple-team exercise in your own lab and document detections",
+    "Map a lab attack path to ATT&CK techniques"
+  ],
+  "certifications": [
+    "OSCP",
+    "CRTO",
+    "PNPT"
+  ],
+  "progression": {
+    "beginner": "Master penetration testing basics and Active Directory first.",
+    "intermediate": "Join exercises with a team, learn planning and reporting.",
+    "advanced": "Lead operations, design objectives, coach defenders."
+  },
+  "related": [
+    "adversary-emulation-specialist",
+    "penetration-tester",
+    "threat-hunter"
+  ],
+  "trends": [
+    "Purple teaming, where red and blue work together, is growing"
+  ],
+  "suits": "People who like patient, goal-driven work and teamwork with defenders.",
+  "lessSuited": "People who want fast, short projects.",
+  "profile": {
+    "programming": 3,
+    "networking": 4,
+    "systems": 5,
+    "research": 3,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}

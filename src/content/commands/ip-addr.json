@@ -1,0 +1,63 @@
+{
+  "name": "ip addr",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows and manages IP addresses on network interfaces (part of the iproute2 ip command).",
+  "why": "Replaces ifconfig on modern Linux for seeing which addresses a machine has.",
+  "syntax": "ip [OPTIONS] addr [show [dev IFNAME]]",
+  "flags": [
+    {
+      "flag": "show",
+      "meaning": "List addresses (default action)."
+    },
+    {
+      "flag": "dev IFNAME",
+      "meaning": "Limit to one interface."
+    },
+    {
+      "flag": "-br",
+      "meaning": "Brief, one line per interface."
+    },
+    {
+      "flag": "-4 / -6",
+      "meaning": "Show only IPv4 or IPv6 addresses."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ip addr",
+      "explain": "All interfaces and addresses."
+    },
+    "intermediate": {
+      "cmd": "ip -br -4 addr",
+      "explain": "One line per interface, IPv4 only."
+    }
+  },
+  "sampleOutput": "2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    inet 192.168.56.10/24 brd 192.168.56.255 scope global eth0",
+  "outputExplained": "inet is the IPv4 address with prefix length; UP means the interface is active.",
+  "commonErrors": [
+    {
+      "error": "Cannot find device \"x\"",
+      "cause": "Wrong interface name.",
+      "fix": "List names with ip link."
+    }
+  ],
+  "securityUses": [
+    "Confirm your lab VM is on the expected network before scanning anything."
+  ],
+  "related": [
+    "ip-route",
+    "ss",
+    "ping"
+  ],
+  "exercise": "Add a second address to a VM interface in a lab, then remove it.",
+  "safety": "Changing addresses can cut your own connection. Use a VM console.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

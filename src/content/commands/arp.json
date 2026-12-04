@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "arp",
+  "platform": "linux",
+  "category": "C6",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking"
+  ],
+  "what": "Shows or edits the ARP cache.",
+  "verification": {
+    "status": "unverified"
+  }
+}

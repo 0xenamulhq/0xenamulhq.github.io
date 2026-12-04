@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "JWT.io",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "A web page for decoding and inspecting JSON Web Tokens. Never paste real production tokens.",
+  "verification": {
+    "status": "unverified"
+  }
+}

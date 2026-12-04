@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "http",
+  "platform": "tool",
+  "category": "C8",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "HTTPie, a user-friendly HTTP client with readable syntax and coloured output.",
+  "verification": {
+    "status": "unverified"
+  }
+}

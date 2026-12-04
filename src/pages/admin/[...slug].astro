@@ -1,0 +1,172 @@
+---
+import { getCollection } from 'astro:content';
+import { loadTools } from '../../lib/tools';
+import { isAdmin } from '../../lib/access';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Dashboard from '../../components/admin/Dashboard.astro';
+import ToolsIndex from '../../components/admin/ToolsIndex.astro';
+import Tracker from '../../components/admin/Tracker.astro';
+import ReportBuilder from '../../components/admin/ReportBuilder.astro';
+import Guide from '../../components/admin/Guide.astro';
+import CareerIndex from '../../components/admin/CareerIndex.astro';
+import CareerDomain from '../../components/admin/CareerDomain.astro';
+import CareerCompare from '../../components/admin/CareerCompare.astro';
+import CommandIndex from '../../components/admin/CommandIndex.astro';
+import CommandCategory from '../../components/admin/CommandCategory.astro';
+import CommandDetail from '../../components/admin/CommandDetail.astro';
+import { CAREER_TO_KNOWLEDGE } from '../../data/domain-map.mjs';
+import { COMMAND_CATEGORIES } from '../../data/command-categories.mjs';
+import KnowledgeIndex from '../../components/admin/KnowledgeIndex.astro';
+import KnowledgeDomain from '../../components/admin/KnowledgeDomain.astro';
+import TopicPage from '../../components/admin/TopicPage.astro';
+import RevisionDashboard from '../../components/admin/RevisionDashboard.astro';
+import QuizRunner from '../../components/admin/QuizRunner.astro';
+import LabIndex from '../../components/admin/LabIndex.astro';
+import LabDetail from '../../components/admin/LabDetail.astro';
+import StoragePage from '../../components/admin/StoragePage.astro';
+import SearchPage from '../../components/admin/SearchPage.astro';
+import RoleDetail from '../../components/admin/RoleDetail.astro';
+import ToolDetail from '../../components/ToolDetail.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../utils/url';
+
+// In the public build this returns no paths, so /admin/ simply does not exist.
+export async function getStaticPaths() {
+  if (!isAdmin) return [];
+  const tools = await loadTools();
+  const domains = await getCollection('domains');
+  const roles = await getCollection('roles');
+  const topics = await getCollection('topics');
+  const commands = await getCollection('commands');
+  const labs = await getCollection('labs');
+  const kDomains = domains.filter((d) => d.data.kind === 'knowledge');
+  const domainOf = (id: string) => domains.find((d) => d.id === id)!;
+  return [
+    { params: { slug: undefined }, props: { view: 'dashboard' } },
+    { params: { slug: 'tools' }, props: { view: 'tools' } },
+    { params: { slug: 'tracker' }, props: { view: 'tracker' } },
+    { params: { slug: 'reports' }, props: { view: 'reports' } },
+    { params: { slug: 'guide' }, props: { view: 'guide' } },
+    { params: { slug: 'career' }, props: { view: 'career' } },
+    { params: { slug: 'career/compare' }, props: { view: 'compare' } },
+    ...domains
+      .filter((d) => d.data.kind === 'career')
+      .map((domain) => ({
+        params: { slug: `career/domain/${domain.id}` },
+        props: { view: 'domain', domain, roles: roles.filter((r) => r.data.domain === domain.id) },
+      })),
+    ...roles
+      .filter((r) => r.data.status === 'detailed')
+      .map((role) => ({
+        params: { slug: `career/role/${role.id}` },
+        props: {
+          view: 'role',
+          role,
+          domain: domains.find((d) => d.id === role.data.domain),
+          studyDomains: (CAREER_TO_KNOWLEDGE[role.data.domain] ?? []).map((id) => domains.find((d) => d.id === id)).filter(Boolean),
+          roleTopics: topics.filter((t) => t.data.roles.includes(role.id)),
+          related: (role.data as any).related.map((id: string) => roles.find((r) => r.id === id)).filter(Boolean),
+        },
+      })),
+    { params: { slug: 'commands' }, props: { view: 'commands' } },
+    ...COMMAND_CATEGORIES.map((cat) => ({
+      params: { slug: `commands/category/${cat.code.toLowerCase()}` },
+      props: { view: 'ccategory', cat, commands: commands.filter((c) => c.data.category === cat.code || c.data.alsoIn.includes(cat.code)) },
+    })),
+    ...commands.map((command) => ({
+      params: { slug: `commands/${command.id}` },
+      props: {
+        view: 'command',
+        command,
+        domains: command.data.domains.map((id) => domainOf(id)).filter(Boolean),
+        related: command.data.depth === 'full' ? command.data.related.map((id) => commands.find((c) => c.id === id)).filter(Boolean) : [],
+        tool: command.data.tool ? tools.all.find((t) => t.id === command.data.tool) : undefined,
+        usedIn: topics.filter((t) => t.data.commands.includes(command.id)),
+      },
+    })),
+    { params: { slug: 'knowledge' }, props: { view: 'knowledge' } },
+    { params: { slug: 'search' }, props: { view: 'search' } },
+    { params: { slug: 'labs' }, props: { view: 'labs', labs, domainTitles: Object.fromEntries(domains.map((d) => [d.id, d.data.title])) } },
+    ...labs.map((l) => ({
+      params: { slug: `labs/${l.id}` },
+      props: {
+        view: 'lab',
+        lab: l,
+        domain: domainOf(l.data.domain),
+        labTopics: l.data.topics.map((id) => topics.find((t) => t.id === id)).filter(Boolean),
+        labCommands: l.data.commands.map((id) => commands.find((c) => c.id === id)).filter(Boolean),
+        labTools: l.data.tools.map((id) => tools.all.find((t) => t.id === id)).filter(Boolean),
+      },
+    })),
+    { params: { slug: 'storage' }, props: { view: 'storage' } },
+    { params: { slug: 'revision' }, props: { view: 'revision' } },
+    { params: { slug: 'revision/quiz' }, props: { view: 'quiz' } },
+    ...kDomains.map((domain) => ({
+      params: { slug: `knowledge/${domain.id}` },
+      props: {
+        view: 'kdomain',
+        domain,
+        careerDomains: domains.filter((d) => d.data.kind === 'career' && (CAREER_TO_KNOWLEDGE[d.id] ?? []).includes(domain.id)),
+        topics: topics.filter((t) => t.data.domain === domain.id),
+        crossListed: topics
+          .filter((t) => t.data.alsoIn.includes(domain.id))
+          .map((t) => Object.assign({}, t, { home: domainOf(t.data.domain).data.title })),
+      },
+    })),
+    ...topics.map((topic) => ({
+      params: { slug: `topics/${topic.id}` },
+      props: {
+        view: 'topic',
+        topic,
+        domain: domainOf(topic.data.domain),
+        prereqs: topic.data.prerequisites.map((id) => topics.find((t) => t.id === id)).filter(Boolean),
+        unlocks: topics.filter((t) => t.data.prerequisites.includes(topic.id)),
+        alsoIn: topic.data.alsoIn.map((id) => domainOf(id)),
+        commands: topic.data.commands.map((id) => commands.find((c) => c.id === id)).filter(Boolean),
+        tools: topic.data.tools.map((id) => tools.all.find((t) => t.id === id)).filter(Boolean),
+        roles: topic.data.roles.map((id) => roles.find((r) => r.id === id)).filter(Boolean),
+        related: topic.data.related.map((id) => topics.find((t) => t.id === id)).filter(Boolean),
+        topicLabs: labs.filter((l) => l.data.topics.includes(topic.id) || topic.data.labs.includes(l.id)),
+      },
+    })),
+    ...tools.all.map((tool) => ({ params: { slug: `tools/${tool.id}` }, props: { view: 'tool', tool } })),
+  ];
+}
+
+const { view, tool, domain, roles, role, related, topics, crossListed, topic, prereqs, unlocks, alsoIn, cat, commands, command, domains: cmdDomains, tools: topicTools, usedIn, careerDomains, studyDomains, roleTopics, labs: allLabs, domainTitles, lab, labTopics, labCommands, labTools, topicLabs } = Astro.props as any;
+---
+
+<BaseLayout title="Admin | Enamul" description="Private workspace.">
+  {view === 'dashboard' && <Dashboard />}
+  {view === 'tools' && <ToolsIndex />}
+  {view === 'tracker' && <Tracker />}
+  {view === 'reports' && <ReportBuilder />}
+  {view === 'guide' && <Guide />}
+  {view === 'commands' && <CommandIndex />}
+  {view === 'ccategory' && <CommandCategory cat={cat} commands={commands} />}
+  {view === 'command' && <CommandDetail command={command} related={related} domains={cmdDomains} tool={tool} usedIn={usedIn} />}
+  {view === 'knowledge' && <KnowledgeIndex />}
+  {view === 'search' && <SearchPage />}
+  {view === 'revision' && <RevisionDashboard />}
+  {view === 'quiz' && <QuizRunner />}
+  {view === 'storage' && <StoragePage />}
+  {view === 'labs' && <LabIndex labs={allLabs} domainTitles={domainTitles} />}
+  {view === 'lab' && <LabDetail lab={lab} domain={domain} topics={labTopics} commands={labCommands} tools={labTools} />}
+  {view === 'kdomain' && <KnowledgeDomain domain={domain} topics={topics} crossListed={crossListed} careerDomains={careerDomains} />}
+  {view === 'topic' && <TopicPage topic={topic} domain={domain} prereqs={prereqs} unlocks={unlocks} alsoIn={alsoIn} commands={commands} tools={topicTools} roles={roles} related={related} topicLabs={topicLabs} />}
+  {view === 'career' && <CareerIndex />}
+  {view === 'compare' && <CareerCompare />}
+  {view === 'domain' && <CareerDomain domain={domain} roles={roles} />}
+  {view === 'role' && <RoleDetail role={role} domain={domain} related={related} studyDomains={studyDomains} roleTopics={roleTopics} />}
+  {
+    view === 'tool' && tool && (
+      <div class="mx-auto max-w-5xl px-2 py-8 sm:px-6">
+        <a href={url('/admin/tools/')} class="ml-3 inline-flex items-center gap-2 font-mono text-sm text-muted hover:text-emerald-300 sm:ml-0">
+          <Icon name="arrow-left" />
+          Revision hub
+        </a>
+        <ToolDetail tool={tool} context="page" />
+      </div>
+    )
+  }
+</BaseLayout>

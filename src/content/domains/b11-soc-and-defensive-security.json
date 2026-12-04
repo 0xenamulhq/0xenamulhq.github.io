@@ -1,0 +1,8 @@
+{
+  "kind": "knowledge",
+  "code": "B11",
+  "title": "SOC and Defensive Security",
+  "summary": "Monitoring, detecting and responding to attacks.",
+  "order": 11,
+  "focus": null
+}

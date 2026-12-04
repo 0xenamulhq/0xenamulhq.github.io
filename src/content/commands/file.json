@@ -1,0 +1,73 @@
+{
+  "name": "file",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [
+    "C14"
+  ],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Identifies a file's type by looking at its contents, not its name.",
+  "why": "Names and extensions can lie. The first bytes usually do not.",
+  "syntax": "file [OPTION]... FILE...",
+  "flags": [
+    {
+      "flag": "-b",
+      "meaning": "Brief output without the file name."
+    },
+    {
+      "flag": "-i",
+      "meaning": "Print the MIME type instead of a description (--mime-type prints only the type)."
+    },
+    {
+      "flag": "-L",
+      "meaning": "Follow symbolic links."
+    },
+    {
+      "flag": "-s",
+      "meaning": "Also read block or character special files."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "file report.pdf",
+      "explain": "Report what kind of file it really is."
+    },
+    "intermediate": {
+      "cmd": "file -b --mime-type upload.bin",
+      "explain": "Print only the detected MIME type."
+    }
+  },
+  "sampleOutput": "report.pdf: PDF document, version 1.7\nupload.bin: ELF 64-bit LSB pie executable, x86-64",
+  "outputExplained": "The description comes from matching known signatures in the first bytes.",
+  "commonErrors": [
+    {
+      "error": "cannot open `x' (No such file or directory)",
+      "cause": "The path is wrong.",
+      "fix": "Check the path."
+    }
+  ],
+  "securityUses": [
+    "Spot executables disguised with image extensions in upload tests on your own lab applications.",
+    "First triage step in forensics."
+  ],
+  "related": [
+    "strings",
+    "xxd",
+    "stat"
+  ],
+  "exercise": "Rename a PNG to .txt and confirm file still reports PNG.",
+  "safety": "Safe. It does not run the file.",
+  "check": [
+    "file"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "file-5.45",
+    "checked": "2026-12-03"
+  }
+}

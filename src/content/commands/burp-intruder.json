@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Intruder",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Burp tool for automated, customised requests, used against authorised targets only.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

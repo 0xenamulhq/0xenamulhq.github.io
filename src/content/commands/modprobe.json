@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "modprobe",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Loads or removes kernel modules with their dependencies.",
+  "verification": {
+    "status": "unverified"
+  }
+}

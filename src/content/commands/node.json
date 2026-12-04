@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "node",
+  "platform": "linux",
+  "category": "C21",
+  "alsoIn": [],
+  "domains": [
+    "b4-programming-and-software-engineering"
+  ],
+  "what": "The Node.js JavaScript runtime.",
+  "verification": {
+    "status": "unverified"
+  }
+}

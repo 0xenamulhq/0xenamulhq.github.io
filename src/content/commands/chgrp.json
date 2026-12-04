@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "chgrp",
+  "platform": "linux",
+  "category": "C3",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b9-privilege-escalation"
+  ],
+  "what": "Changes the group of files.",
+  "verification": {
+    "status": "unverified"
+  }
+}

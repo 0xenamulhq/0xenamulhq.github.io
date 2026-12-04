@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "dnsrecon",
+  "platform": "tool",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "DNS enumeration tool for domains you are authorised to test.",
+  "verification": {
+    "status": "unverified"
+  }
+}

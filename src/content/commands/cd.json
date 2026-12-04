@@ -1,0 +1,72 @@
+{
+  "name": "cd",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Changes the current working directory. It is a shell built-in, not a separate program.",
+  "why": "You move through the filesystem with it before running other commands.",
+  "syntax": "cd [-L|-P] [directory]",
+  "flags": [
+    {
+      "flag": "-",
+      "meaning": "Go back to the previous directory."
+    },
+    {
+      "flag": "~ or no argument",
+      "meaning": "Go to your home directory."
+    },
+    {
+      "flag": "..",
+      "meaning": "Go up one directory."
+    },
+    {
+      "flag": "-P",
+      "meaning": "Resolve symbolic links to the physical directory."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "cd /var/log",
+      "explain": "Move to an absolute path."
+    },
+    "intermediate": {
+      "cmd": "cd -",
+      "explain": "Switch back to where you were."
+    }
+  },
+  "sampleOutput": "(no output on success)",
+  "outputExplained": "Success prints nothing. Use pwd to see where you are.",
+  "commonErrors": [
+    {
+      "error": "bash: cd: x: No such file or directory",
+      "cause": "The directory does not exist.",
+      "fix": "Check the path with ls."
+    },
+    {
+      "error": "bash: cd: x: Not a directory",
+      "cause": "The path is a file.",
+      "fix": "Use the parent directory."
+    },
+    {
+      "error": "bash: cd: x: Permission denied",
+      "cause": "You lack execute permission on the directory.",
+      "fix": "Check permissions with ls -ld."
+    }
+  ],
+  "securityUses": [
+    "Navigate a target filesystem during lab work."
+  ],
+  "related": [
+    "pwd",
+    "ls"
+  ],
+  "exercise": "Use cd - repeatedly and explain how the shell remembers the previous directory.",
+  "safety": "Safe.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

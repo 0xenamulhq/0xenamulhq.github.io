@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "az vm list",
+  "platform": "azure",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists Azure virtual machines.",
+  "verification": {
+    "status": "unverified"
+  }
+}

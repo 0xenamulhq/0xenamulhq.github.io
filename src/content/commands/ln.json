@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ln",
+  "platform": "linux",
+  "category": "C1",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Creates hard links, or symbolic links with -s.",
+  "verification": {
+    "status": "unverified"
+  }
+}

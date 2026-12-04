@@ -1,0 +1,67 @@
+{
+  "title": "Triage a sample authentication log",
+  "topics": [
+    "alert-triage",
+    "log-collection"
+  ],
+  "difficulty": "beginner",
+  "minutes": 40,
+  "objective": "Read a short synthetic log, separate normal activity from suspicious activity, and write a triage note with a severity and recommended next steps.",
+  "prerequisites": [
+    "You know what SSH logins and sudo are.",
+    "You can read a timestamped log."
+  ],
+  "environment": {
+    "kind": "sample-data",
+    "name": "Synthetic log supplied on this page",
+    "setup": [
+      "The log below is invented for this exercise. It uses reserved documentation addresses and describes no real system or person."
+    ]
+  },
+  "authorisation": "The data is synthetic and supplied here. There is no live system involved.",
+  "sample": {
+    "title": "web01 authentication log (synthetic)",
+    "text": "2026-03-02T09:14:02Z host=web01 sshd result=failed user=admin src=203.0.113.45\n2026-03-02T09:14:04Z host=web01 sshd result=failed user=root src=203.0.113.45\n2026-03-02T09:14:06Z host=web01 sshd result=failed user=test src=203.0.113.45\n2026-03-02T09:14:09Z host=web01 sshd result=failed user=admin src=203.0.113.45\n2026-03-02T09:14:12Z host=web01 sshd result=failed user=deploy src=203.0.113.45\n2026-03-02T09:15:31Z host=web01 sshd result=failed user=deploy src=203.0.113.45\n2026-03-02T09:15:40Z host=web01 sshd result=success user=deploy src=203.0.113.45\n2026-03-02T09:16:02Z host=web01 sudo user=deploy command=/usr/bin/cat /etc/shadow\n2026-03-02T09:21:44Z host=web01 sshd result=success user=maria src=198.51.100.23\n2026-03-02T09:22:10Z host=web01 sshd result=failed user=maria src=198.51.100.23\n2026-03-02T10:02:55Z host=web01 sshd result=failed user=maria src=198.51.100.23\n2026-03-02T10:03:20Z host=web01 sshd result=success user=maria src=198.51.100.23"
+  },
+  "steps": [
+    "Read the whole log once and write what you think happened in two sentences.",
+    "Group the lines by source address and by user.",
+    "Mark the lines that, taken together, form a pattern, and the lines that look ordinary.",
+    "Decide the severity using a scale you define and justify it.",
+    "Write a triage note: what happened, what evidence supports it, what you do not know, and the next three actions.",
+    "Name the extra log sources you would ask for to confirm your view."
+  ],
+  "observations": [
+    "One address makes repeated failures against several different accounts and then succeeds on one.",
+    "The successful account runs a sensitive command shortly afterwards.",
+    "The second address shows a few failures followed by a success for one user, which is much weaker evidence on its own."
+  ],
+  "questions": [
+    "Which single line moves this from a failed attack to a likely compromise, and why?",
+    "What would make you more confident that the second address is benign?",
+    "Which containment steps are safe to take before the investigation is finished?"
+  ],
+  "evidence": "Your triage note, plus the grouping table you built from the log.",
+  "safety": "The data is synthetic. In real work, treat logs as sensitive and handle the personal data in them under your organisation's rules.",
+  "commands": [
+    "grep",
+    "awk",
+    "sort",
+    "uniq"
+  ],
+  "references": [
+    {
+      "title": "MITRE ATT&CK: Brute Force (T1110)",
+      "url": "https://attack.mitre.org/techniques/T1110/",
+      "kind": "official"
+    },
+    {
+      "title": "MITRE ATT&CK: Valid Accounts (T1078)",
+      "url": "https://attack.mitre.org/techniques/T1078/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b11-soc-and-defensive-security",
+  "lastReviewed": "2026-12-04",
+  "tools": []
+}

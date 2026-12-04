@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "killall",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Sends a signal to all processes with a given name.",
+  "verification": {
+    "status": "unverified"
+  }
+}

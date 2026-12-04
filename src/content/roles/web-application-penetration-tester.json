@@ -1,0 +1,101 @@
+{
+  "status": "detailed",
+  "domain": "offensive-security",
+  "title": "Web Application Penetration Tester",
+  "overview": "Tests websites and web APIs for security flaws and reports fixes developers can apply.",
+  "does": "Maps the application, tests how it handles input, sessions and permissions, proves impact without causing damage, and retests after fixes.",
+  "daily": [
+    "Map pages, endpoints and parameters with a proxy",
+    "Test login, session and access control logic",
+    "Test input handling for injection and script flaws",
+    "Write findings with request and response evidence",
+    "Discuss fixes with developers"
+  ],
+  "examples": [
+    "Found an access control flaw that let one customer read another customer's invoices.",
+    "Showed how a reflected script flaw plus a missing cookie flag allowed session theft in a test account."
+  ],
+  "foundations": [
+    "HTTP, cookies, sessions and browsers",
+    "Same-origin policy and CORS",
+    "Authentication and authorisation",
+    "Databases and SQL"
+  ],
+  "technical": [
+    "Injection (SQL, command, template)",
+    "Cross-site scripting and request forgery",
+    "Access control and IDOR",
+    "Server-side request forgery",
+    "API testing"
+  ],
+  "languages": [
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "SQL",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "useful"
+    },
+    {
+      "name": "PHP",
+      "need": "useful"
+    },
+    {
+      "name": "Java",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Burp Suite or ZAP",
+    "Browser developer tools"
+  ],
+  "tools": [
+    "Burp Suite",
+    "ffuf",
+    "sqlmap",
+    "Browser DevTools",
+    "Postman"
+  ],
+  "projects": [
+    "Solve the PortSwigger Web Security Academy labs and write up each class",
+    "Test an intentionally vulnerable app and produce a full report"
+  ],
+  "certifications": [
+    "PortSwigger BSCP",
+    "eJPT",
+    "eWPT",
+    "OSWA"
+  ],
+  "progression": {
+    "beginner": "Learn each bug class in labs. Read and send raw requests by hand.",
+    "intermediate": "Test whole applications, chain bugs, use source code when available.",
+    "advanced": "Find logic and business flaws, review code, write reports that change how a team builds."
+  },
+  "related": [
+    "api-security-specialist",
+    "web-security-specialist",
+    "application-security-engineer",
+    "penetration-tester"
+  ],
+  "trends": [
+    "APIs and single-page apps are most of the attack surface",
+    "Source-assisted testing is more common than pure black box"
+  ],
+  "suits": "People who like HTTP detail, logic puzzles and reading code.",
+  "lessSuited": "People who want to avoid writing and re-testing.",
+  "profile": {
+    "programming": 3,
+    "networking": 3,
+    "systems": 2,
+    "research": 3,
+    "writing": 5,
+    "pressure": 2
+  },
+  "lastReviewed": "2026-12-03"
+}

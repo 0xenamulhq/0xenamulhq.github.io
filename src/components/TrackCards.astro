@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import { isAdmin } from '../lib/access';
+import { url } from '../utils/url';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit } = Astro.props;
+const all = (await getCollection('tracks')).sort((a, b) => a.data.order - b.data.order);
+const tracks = limit ? all.slice(0, limit) : all;
+const total = (t: (typeof all)[number]) => t.data.stages.reduce((n, s) => n + s.items.length, 0);
+---
+
+{
+  tracks.length === 0 ? (
+    <p class="rounded-xl border border-dashed border-line-hi p-6 text-muted">
+      No tracks yet. Add a JSON file to <code class="font-mono text-body">src/content/tracks/</code>.
+    </p>
+  ) : (
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {tracks.map((t) => (
+        <li>
+          <a
+            href={url(`/explore/${t.id}/`)}
+            class="group flex h-full flex-col rounded-xl border border-line bg-card p-5 transition-colors hover:border-line-hi hover:bg-card-hi"
+          >
+            <p class="font-mono text-xs text-muted">
+              {t.data.difficulty} · about {t.data.estimatedWeeks} weeks
+            </p>
+            <h3 class="mt-2 text-lg font-semibold text-bright transition-colors group-hover:text-cyan-300">{t.data.title}</h3>
+            <p class="mt-2 text-sm text-body">{t.data.summary}</p>
+            {isAdmin && (
+              <p class="mt-auto pt-4 font-mono text-xs text-emerald-300" data-track-progress={t.id} data-total={total(t)}>
+                0 of {total(t)} done
+              </p>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<script>
+  import { loadTrk } from '../scripts/progress';
+
+  const trk = loadTrk();
+  document.querySelectorAll<HTMLElement>('[data-track-progress]').forEach((el) => {
+    const done = Object.keys(trk[el.dataset.trackProgress ?? ''] ?? {}).length;
+    el.textContent = `${done} of ${el.dataset.total} done`;
+  });
+</script>

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "jobs",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Shell built-in that lists background and stopped jobs of the current shell.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "OWASP ZAP",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "An open-source web application scanner and proxy.",
+  "verification": {
+    "status": "unverified"
+  }
+}

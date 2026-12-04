@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Get-Acl",
+  "platform": "powershell",
+  "category": "C16",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Shows the access control list of a file or registry key.",
+  "verification": {
+    "status": "unverified"
+  }
+}

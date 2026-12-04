@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "Kismet",
+  "platform": "tool",
+  "category": "C18",
+  "alsoIn": [],
+  "domains": [
+    "b10-network-and-wireless-security"
+  ],
+  "what": "A wireless network and device detector and sniffer.",
+  "verification": {
+    "status": "unverified"
+  }
+}

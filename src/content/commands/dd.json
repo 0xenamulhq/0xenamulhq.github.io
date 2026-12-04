@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "dd",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Copies and converts data at the block level; also used for disk images. A wrong target can destroy data.",
+  "verification": {
+    "status": "unverified"
+  }
+}

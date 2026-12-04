@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "mmls",
+  "platform": "linux",
+  "category": "C14",
+  "alsoIn": [],
+  "domains": [
+    "b12-digital-forensics-and-malware-analysis"
+  ],
+  "what": "Sleuth Kit tool that shows the partition layout of a disk image.",
+  "verification": {
+    "status": "unverified"
+  }
+}

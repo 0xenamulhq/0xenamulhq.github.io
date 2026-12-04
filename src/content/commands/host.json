@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "host",
+  "platform": "tool",
+  "category": "C7",
+  "alsoIn": [],
+  "domains": [
+    "b3-computer-networking",
+    "b7-penetration-testing-and-offensive-security"
+  ],
+  "what": "A simple DNS lookup tool.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "yes",
+  "platform": "linux",
+  "category": "C4",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Repeats a string until stopped, often used to answer prompts.",
+  "verification": {
+    "status": "unverified"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "title": "Prompt injection in a deliberately vulnerable app",
+  "topics": [
+    "prompt-injection"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 60,
+  "objective": "Observe how untrusted text can steer a language-model application, and write down which design choices limit the impact.",
+  "prerequisites": [
+    "You know what a system prompt and user input are.",
+    "Access to a deliberately vulnerable AI training application that you run yourself or that a training platform provides."
+  ],
+  "environment": {
+    "kind": "training-platform",
+    "name": "A deliberately vulnerable LLM training application",
+    "setup": [
+      "Run the training application locally in an isolated environment, or use the instance a training platform gives you.",
+      "Do not connect it to real accounts, real data or real API keys."
+    ]
+  },
+  "authorisation": "Test only an application built for this purpose, which you run yourself or which a training platform provides for practice.",
+  "steps": [
+    "Read the application's description and list what the model can see and what actions it can take.",
+    "Use it normally and write what the intended behaviour is.",
+    "Supply input that tries to make the model ignore its intended task, and record what it does.",
+    "Look for data in the model's context that the user should not see, and test whether it can be revealed.",
+    "If the application has tools, note which actions follow from model output without a person confirming them.",
+    "Write defences at the application layer: privilege limits, output handling, confirmation steps and monitoring."
+  ],
+  "observations": [
+    "Instructions inside untrusted text can compete with the application's own instructions.",
+    "Impact is set by what the model is allowed to do, not by how clever the wording is.",
+    "A filter on certain phrases is easy to get around."
+  ],
+  "questions": [
+    "Why can a system prompt not be treated as a security boundary?",
+    "Which permissions would you remove first from an agent with tools?",
+    "How would you test for this problem repeatedly as the application changes?"
+  ],
+  "evidence": "A table of attempt, observed behaviour and the defence that would have reduced the impact.",
+  "safety": "Use a training application and fake data only. Do not test AI products you do not own or have no permission to test.",
+  "references": [
+    {
+      "title": "OWASP Top 10 for Large Language Model Applications",
+      "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/",
+      "kind": "official"
+    }
+  ],
+  "domain": "b17-ai-and-machine-learning-security",
+  "lastReviewed": "2026-12-04",
+  "commands": [],
+  "tools": []
+}

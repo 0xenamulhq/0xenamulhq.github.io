@@ -1,0 +1,81 @@
+{
+  "name": "ps",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals",
+    "b11-soc-and-defensive-security"
+  ],
+  "what": "Shows a snapshot of running processes.",
+  "why": "Tells you what is running, as whom, and what started it.",
+  "syntax": "ps [options]",
+  "flags": [
+    {
+      "flag": "aux",
+      "meaning": "BSD style: all processes with user, CPU, memory and command."
+    },
+    {
+      "flag": "-e, -f",
+      "meaning": "Standard style, usually typed together as ps -ef: -e selects all processes and -f gives a full listing including the parent process ID."
+    },
+    {
+      "flag": "-p PID",
+      "meaning": "Select a process by ID."
+    },
+    {
+      "flag": "-u USER",
+      "meaning": "Select processes by user."
+    },
+    {
+      "flag": "-o FIELDS",
+      "meaning": "Choose output columns, e.g. pid,ppid,user,cmd."
+    },
+    {
+      "flag": "--sort=KEY",
+      "meaning": "Sort by a key such as -%cpu."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "ps aux",
+      "explain": "All processes."
+    },
+    "intermediate": {
+      "cmd": "ps -eo pid,ppid,user,cmd --sort=-%cpu | head",
+      "explain": "Top CPU users with parent IDs."
+    }
+  },
+  "sampleOutput": "USER   PID %CPU %MEM COMMAND\nroot     1  0.0  0.1 /sbin/init\nstudent 812  0.2  0.4 python3 app.py",
+  "outputExplained": "Each row is a process; PPID shows its parent.",
+  "commonErrors": [
+    {
+      "error": "error: unsupported SysV option",
+      "cause": "Mixed BSD and SysV styles.",
+      "fix": "Use either aux or -ef."
+    }
+  ],
+  "securityUses": [
+    "Spot unexpected processes, odd parents and listeners during triage on your own hosts."
+  ],
+  "related": [
+    "top",
+    "kill",
+    "pstree",
+    "ss"
+  ],
+  "exercise": "Find the parent of your shell with ps -o.",
+  "safety": "Read-only. Command lines may show secrets passed as arguments.",
+  "check": [
+    "ps",
+    "--help",
+    "all"
+  ],
+  "depth": "full",
+  "verification": {
+    "status": "verified",
+    "method": "installed-help",
+    "tool": "ps from procps-ng 4.0.4",
+    "checked": "2026-12-03"
+  }
+}

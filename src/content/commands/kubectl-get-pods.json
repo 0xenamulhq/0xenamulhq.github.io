@@ -1,0 +1,83 @@
+{
+  "name": "kubectl get pods",
+  "platform": "kubectl",
+  "category": "C20",
+  "alsoIn": [],
+  "domains": [
+    "b14-containers-kubernetes-and-devsecops"
+  ],
+  "what": "Lists pods in a Kubernetes namespace.",
+  "why": "The basic view of what workloads run and their state.",
+  "syntax": "kubectl get pods [-n NAMESPACE] [-o FORMAT]",
+  "flags": [
+    {
+      "flag": "-n NAMESPACE",
+      "meaning": "Choose a namespace."
+    },
+    {
+      "flag": "-A / --all-namespaces",
+      "meaning": "All namespaces."
+    },
+    {
+      "flag": "-o wide",
+      "meaning": "Add node and IP columns."
+    },
+    {
+      "flag": "-o yaml / -o json",
+      "meaning": "Full object definitions."
+    },
+    {
+      "flag": "-l SELECTOR",
+      "meaning": "Filter by label, e.g. app=web."
+    },
+    {
+      "flag": "--field-selector",
+      "meaning": "Filter by field, e.g. status.phase=Running."
+    },
+    {
+      "flag": "-w",
+      "meaning": "Watch for changes."
+    },
+    {
+      "flag": "--show-labels",
+      "meaning": "Show labels as a column."
+    }
+  ],
+  "examples": {
+    "basic": {
+      "cmd": "kubectl get pods",
+      "explain": "Pods in the current namespace."
+    },
+    "intermediate": {
+      "cmd": "kubectl get pods -A -o wide",
+      "explain": "All namespaces with node and IP."
+    },
+    "advanced": {
+      "cmd": "kubectl get pods -l app=web -o yaml",
+      "explain": "Full definitions of labelled pods."
+    }
+  },
+  "sampleOutput": "NAME        READY  STATUS   RESTARTS  AGE\nweb-7d9c-x1  1/1    Running  0         3h",
+  "outputExplained": "READY shows ready containers over total; many RESTARTS can mean crashes.",
+  "commonErrors": [
+    {
+      "error": "The connection to the server localhost:8080 was refused",
+      "cause": "No valid kubeconfig/context.",
+      "fix": "Set the right context with kubectl config use-context."
+    }
+  ],
+  "securityUses": [
+    "Inventory workloads in a lab cluster; look for privileged pods in review."
+  ],
+  "related": [
+    "kubectl-describe-pod",
+    "kubectl-logs",
+    "kubectl-get-secrets"
+  ],
+  "exercise": "List pods with their IPs in a lab cluster and map them to services.",
+  "safety": "Read-only, but cluster credentials are sensitive. Use only a lab cluster.",
+  "depth": "full",
+  "verification": {
+    "status": "unverified"
+  }
+}

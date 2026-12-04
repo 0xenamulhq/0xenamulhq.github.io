@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "gcloud auth list",
+  "platform": "gcp",
+  "category": "C19",
+  "alsoIn": [],
+  "domains": [
+    "b13-cloud-security"
+  ],
+  "what": "Lists the accounts that gcloud is authenticated as.",
+  "verification": {
+    "status": "unverified"
+  }
+}

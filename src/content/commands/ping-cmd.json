@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "ping",
+  "platform": "windows-cmd",
+  "category": "C15",
+  "alsoIn": [],
+  "domains": [
+    "b8-windows-security-and-active-directory"
+  ],
+  "what": "Tests reachability with ICMP echo on Windows.",
+  "verification": {
+    "status": "unverified"
+  }
+}

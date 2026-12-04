@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "apt search",
+  "platform": "linux",
+  "category": "C5",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "Searches package names and descriptions.",
+  "verification": {
+    "status": "unverified"
+  }
+}

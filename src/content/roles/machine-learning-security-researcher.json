@@ -1,0 +1,77 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "Machine Learning Security Researcher",
+  "overview": "Studies attacks on the machine learning lifecycle: data, training, models and serving.",
+  "does": "Investigates data poisoning, model theft, privacy leakage and weaknesses in ML pipelines, and evaluates defences.",
+  "daily": [
+    "Review literature on ML attacks",
+    "Run experiments on small models",
+    "Evaluate defences",
+    "Write papers or reports",
+    "Build tools to measure robustness"
+  ],
+  "examples": [
+    "Measured how a small amount of bad training data changed a classifier.",
+    "Tested whether a model leaked memorised examples."
+  ],
+  "foundations": [
+    "Machine learning and statistics",
+    "Security fundamentals",
+    "Experiment design",
+    "Scientific writing"
+  ],
+  "technical": [
+    "Data poisoning concepts",
+    "Model extraction and privacy",
+    "Robustness evaluation",
+    "ML pipeline security"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "C/C++",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "ML frameworks",
+    "GPU or cloud notebooks"
+  ],
+  "tools": [
+    "Python ML libraries"
+  ],
+  "projects": [
+    "Reproduce a poisoning experiment on a small dataset and report the results",
+    "Summarise three papers in your own words"
+  ],
+  "certifications": [
+    "Mostly academic routes and self-study"
+  ],
+  "progression": {
+    "beginner": "Learn ML and statistics well.",
+    "intermediate": "Publish reproducible experiments.",
+    "advanced": "Lead a research group."
+  },
+  "related": [
+    "adversarial-ml-researcher",
+    "ai-security-researcher"
+  ],
+  "trends": [
+    "Privacy and robustness are growing concerns"
+  ],
+  "suits": "People who enjoy maths and experiments.",
+  "lessSuited": "People who dislike research uncertainty.",
+  "profile": {
+    "programming": 5,
+    "networking": 1,
+    "systems": 2,
+    "research": 5,
+    "writing": 4,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

@@ -1,0 +1,15 @@
+{
+  "depth": "outline",
+  "name": "Burp Sequencer",
+  "platform": "tool",
+  "category": "C10",
+  "alsoIn": [],
+  "domains": [
+    "b5-web-technologies-and-web-security"
+  ],
+  "what": "Burp tool that analyses the randomness of tokens.",
+  "tool": "burp-suite",
+  "verification": {
+    "status": "unverified"
+  }
+}

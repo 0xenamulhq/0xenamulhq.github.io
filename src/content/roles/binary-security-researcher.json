@@ -1,0 +1,94 @@
+{
+  "status": "detailed",
+  "domain": "vulnerability-research",
+  "title": "Binary Security Researcher",
+  "overview": "Studies native programs, libraries and protocols for memory safety and logic flaws.",
+  "does": "Audits compiled and native code, uses debugging and fuzzing to find weaknesses, and explains root causes and fixes.",
+  "daily": [
+    "Pick targets and set up harnesses",
+    "Run fuzzing and review code",
+    "Triage crashes",
+    "Confirm root causes",
+    "Report and write up"
+  ],
+  "examples": [
+    "Found a heap issue in an image-parsing library via fuzzing.",
+    "Wrote a harness that let the maintainers fuzz a protocol parser themselves."
+  ],
+  "foundations": [
+    "C and C++",
+    "Operating system memory management",
+    "Assembly",
+    "Debugging"
+  ],
+  "technical": [
+    "Memory safety bug classes",
+    "Fuzzing",
+    "Static and dynamic analysis",
+    "Crash triage"
+  ],
+  "languages": [
+    {
+      "name": "C",
+      "need": "essential"
+    },
+    {
+      "name": "C++",
+      "need": "essential"
+    },
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "Assembly",
+      "need": "useful"
+    },
+    {
+      "name": "Rust",
+      "need": "optional"
+    }
+  ],
+  "environments": [
+    "Linux",
+    "Debuggers",
+    "Build systems"
+  ],
+  "tools": [
+    "GDB",
+    "Ghidra",
+    "AFL++",
+    "Sanitizers"
+  ],
+  "projects": [
+    "Fuzz a small open-source library and write up the findings",
+    "Study how a memory bug was fixed in a public patch"
+  ],
+  "certifications": [
+    "OSED"
+  ],
+  "progression": {
+    "beginner": "Master C, memory and debugging basics.",
+    "intermediate": "Fuzz and audit open-source native code.",
+    "advanced": "Develop new analysis tools and publish."
+  },
+  "related": [
+    "vulnerability-researcher",
+    "exploit-developer",
+    "fuzzing-engineer"
+  ],
+  "trends": [
+    "Safer languages are reducing but not removing the need for this work"
+  ],
+  "suits": "People who enjoy systems programming.",
+  "lessSuited": "People who prefer web-level work.",
+  "profile": {
+    "programming": 5,
+    "networking": 2,
+    "systems": 5,
+    "research": 5,
+    "writing": 3,
+    "pressure": 1
+  },
+  "lastReviewed": "2026-12-03"
+}

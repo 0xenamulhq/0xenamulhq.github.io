@@ -1,0 +1,14 @@
+{
+  "depth": "outline",
+  "name": "htop",
+  "platform": "linux",
+  "category": "C2",
+  "alsoIn": [],
+  "domains": [
+    "b2-linux-fundamentals"
+  ],
+  "what": "An interactive process viewer with colours and easier sorting than top.",
+  "verification": {
+    "status": "unverified"
+  }
+}

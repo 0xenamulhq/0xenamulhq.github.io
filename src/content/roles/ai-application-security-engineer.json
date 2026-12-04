@@ -1,0 +1,85 @@
+{
+  "status": "detailed",
+  "domain": "ai-security",
+  "title": "AI Application Security Engineer",
+  "overview": "Secures applications that embed AI features, bridging classic application security and AI-specific risks.",
+  "does": "Reviews designs and code of AI-enabled products, tests for injection and data exposure, and builds guidance for developers.",
+  "daily": [
+    "Threat model AI features",
+    "Review code and integrations",
+    "Test AI endpoints",
+    "Write developer guidance",
+    "Track new AI weaknesses"
+  ],
+  "examples": [
+    "Found that an assistant's tool call lacked an authorisation check and got it fixed.",
+    "Wrote a secure-coding page for prompts and outputs."
+  ],
+  "foundations": [
+    "Application security",
+    "API security",
+    "How LLM apps are built",
+    "Authentication and authorisation"
+  ],
+  "technical": [
+    "Secure code review",
+    "API testing",
+    "Prompt injection concepts",
+    "Output handling"
+  ],
+  "languages": [
+    {
+      "name": "Python",
+      "need": "essential"
+    },
+    {
+      "name": "JavaScript",
+      "need": "essential"
+    },
+    {
+      "name": "TypeScript",
+      "need": "useful"
+    }
+  ],
+  "environments": [
+    "Web stacks",
+    "LLM frameworks",
+    "CI/CD"
+  ],
+  "tools": [
+    "Burp Suite",
+    "Semgrep",
+    "Python"
+  ],
+  "projects": [
+    "Review a sample LLM app's code and write findings with fixes",
+    "Create a checklist for AI endpoints"
+  ],
+  "certifications": [
+    "Application security certifications"
+  ],
+  "progression": {
+    "beginner": "Learn appsec and LLM app basics.",
+    "intermediate": "Own AI feature reviews.",
+    "advanced": "Lead AI application security."
+  },
+  "related": [
+    "application-security-engineer",
+    "ai-security-engineer",
+    "llm-security-researcher"
+  ],
+  "trends": [
+    "Most real AI risk comes through ordinary application flaws plus model behaviour"
+  ],
+  "suits": "People with an appsec focus who want to specialise in AI.",
+  "lessSuited": "People who want only research.",
+  "profile": {
+    "programming": 4,
+    "networking": 3,
+    "systems": 3,
+    "research": 3,
+    "writing": 4,
+    "pressure": 3
+  },
+  "lastReviewed": "2026-12-03"
+}
