@@ -29,10 +29,14 @@
     "authentication-vulnerabilities",
     "open-redirects",
     "jwt-vulnerabilities",
-    "cross-site-request-forgery"
+    "cross-site-request-forgery",
+    "oauth-2-0",
+    "openid-connect-security",
+    "jwt",
+    "authentication"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -49,109 +53,49 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: OAuth 2.0 authentication vulnerabilities",
+      "title": "PortSwigger Web Security Academy: OAuth 2.0 authentication vulnerabilities",
       "url": "https://portswigger.net/web-security/oauth",
       "kind": "tutorial"
     },
     {
-      "title": "RFC 9700: OAuth 2.0 Security Best Current Practice",
+      "title": "OAuth 2.0 Security Best Current Practice (RFC 9700)",
       "url": "https://www.rfc-editor.org/rfc/rfc9700",
       "kind": "standard"
-    },
-    {
-      "title": "OWASP OAuth 2.0 Cheat Sheet",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
-      "kind": "official"
     }
-  ]
+  ],
+  "depth": "standard"
 }
 ---
 ## In plain words
 
-"Sign in with Google" is OAuth in everyday use. Instead of giving a new website your password, you are sent to Google, you approve, and Google hands the website a **temporary pass** (a code, then a token). The website never sees your password. Attacks target the hand-over: if the pass can be sent to the wrong place or reused, an attacker gets into your account.
+The OAuth 2.0 bugs — `redirect_uri` flaws, missing `state`, token validation gaps, "log in with X" takeovers — are covered in full on the **[OAuth 2.0](../topics/oauth-2-0/)** deep-dive page. This is a short pointer; go there for the mental model, labs, chains and interview questions.
 
 ## Definition
 
-OAuth 2.0 is an authorisation framework that lets a client application obtain limited access to a user's resources on a server without receiving the user's credentials. It is often (mis)used for login; OpenID Connect adds a proper identity layer on top.
+OAuth 2.0 vulnerabilities are flaws in the authorization/authentication flow between the resource owner, client, authorization server and resource server — most commonly loose `redirect_uri` validation, missing/unchecked `state`, accepting tokens without audience checks, and unsafe use of OAuth for authentication. Detailed on the **[OAuth 2.0](../topics/oauth-2-0/)** page.
 
 ## Why it matters
 
-OAuth flaws lead directly to **account takeover**. The protocol has many options, and implementation mistakes in redirect handling, state and token storage are common.
+"Log in with X" is everywhere, so these bugs often mean account takeover across many apps. They are logic bugs scanners miss — strong bounty value. Full treatment on the OAuth page.
 
 ## Core concepts
 
-- **Roles**: resource owner (you), client (the website), authorisation server (Google), resource server (API).
-- **Authorization code flow**: the browser returns with a short-lived `code`, which the client's server exchanges for tokens.
-- **`redirect_uri`**: where the code or token is delivered after approval.
-- **`state`**: a random value that ties the response to the user's own request (protects against CSRF).
-- **PKCE**: an extra proof that the app that asked for the code is the one exchanging it.
-- **Scopes**: the permissions requested.
-- **Implicit flow**: tokens returned in the URL fragment. Older and discouraged.
+Levers (expanded on the OAuth page): `redirect_uri` (exact-match or capturable?), `state` (present, bound, verified?), token validation (audience/issuer/expiry), and whether OAuth access is wrongly used as proof of identity without OpenID Connect.
 
 ## How it works
 
-Step 1, the client sends the user to the provider:
-
-```http
-GET /authorize?response_type=code&client_id=APP123
-    &redirect_uri=https://app.example.test/callback
-    &scope=openid%20email&state=9f8a7b6c HTTP/1.1
-Host: auth.provider.test
-```
-
-Step 2, after approval the browser returns:
-
-```http
-GET /callback?code=SplxlOBeZQQYbYS6WxSbIA&state=9f8a7b6c HTTP/1.1
-Host: app.example.test
-```
-
-Step 3, the app exchanges the code on the server side, over a back channel, for tokens.
-
-## Worked example: a loose redirect_uri
-
-1. The provider only checks that `redirect_uri` **starts with** `https://app.example.test`.
-2. The tester finds an open redirect on `app.example.test` (`/go?url=...`).
-3. The crafted authorisation link uses `redirect_uri=https://app.example.test/go?url=https://evil.test/collect`.
-4. After the victim approves, the `code` is delivered to the redirect and forwarded to `evil.test`.
-5. The attacker uses the code (if the client secret or PKCE is not enforced) to log in as the victim.
-
-In a lab report: show the accepted `redirect_uri` and state that it must be matched exactly. Do not use a real person's account.
+The flow passes a code/token between parties; each bug is a step that failed to validate who the request came from, where the response may go, or whether a token belongs to this user and app. See the **[OAuth 2.0](../topics/oauth-2-0/)** page.
 
 ## Attack scenarios
 
-- Stealing the code or token through a weak `redirect_uri` plus an open redirect.
-- Missing or unchecked `state`, allowing a login CSRF that links the attacker's account to the victim.
-- Authorization code reuse or a code without PKCE.
-- Implicit flow tokens leaking through the browser history or Referer.
-- Trusting identity data the client supplied instead of validating the token (account mix-ups).
-- Excess scopes that give the app more than it needs.
-
-## Common mistakes
-
-- Pattern matching on `redirect_uri` instead of exact match.
-- Not generating and verifying `state` per request.
-- Putting tokens in URLs.
-- Using OAuth access tokens as proof of identity without OpenID Connect checks.
+Authorization-code capture via loose `redirect_uri` or an open redirect on an allowed domain, login CSRF via missing `state`, and token reuse across apps — all with labs on the OAuth page.
 
 ## Defences
 
-- Register exact redirect URIs and compare them exactly.
-- Use the authorization code flow with PKCE, never implicit.
-- Generate a random `state` for each request and verify it.
-- Validate tokens (issuer, audience, expiry, signature) and request minimum scopes.
-- Keep codes short-lived and single use.
-
-## Practical exercises
-
-1. Draw the authorization code flow and mark where `state` and `redirect_uri` are checked.
-2. Complete the PortSwigger OAuth lab on an unprotected `redirect_uri`.
-3. Read the scopes an app has requested on one of your own accounts and remove what it does not need.
+Exact-match `redirect_uri`; authorization code + PKCE; mandatory bound `state`; full token validation; OIDC for authentication. Full list on the **[OAuth 2.0](../topics/oauth-2-0/)** page.
 
 ## Revision questions
 
-1. What problem does OAuth solve?
-2. Why must `redirect_uri` be matched exactly?
-3. What does `state` protect against?
-4. What does PKCE add?
-5. Why is an OAuth access token alone not proof of who the user is?
+1. Which OAuth parameter is the most attacked, and why?
+2. What is `state` for?
+3. Which page here covers this topic in depth?

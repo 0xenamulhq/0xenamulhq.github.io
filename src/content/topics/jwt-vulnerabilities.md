@@ -29,10 +29,12 @@
     "jwt",
     "authentication",
     "access-tokens",
-    "digital-signatures"
+    "digital-signatures",
+    "oauth-2-0",
+    "sessions"
   ],
   "written": true,
-  "lastReviewed": "2026-12-03",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -49,73 +51,49 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: JWT attacks",
+      "title": "PortSwigger Web Security Academy: JWT attacks",
       "url": "https://portswigger.net/web-security/jwt",
       "kind": "tutorial"
     },
     {
-      "title": "RFC 7519: JSON Web Token (JWT)",
-      "url": "https://www.rfc-editor.org/rfc/rfc7519",
-      "kind": "standard"
-    },
-    {
-      "title": "RFC 8725: JSON Web Token Best Current Practices",
-      "url": "https://www.rfc-editor.org/rfc/rfc8725",
+      "title": "CWE-347: Improper Verification of Cryptographic Signature",
+      "url": "https://cwe.mitre.org/data/definitions/347.html",
       "kind": "standard"
     }
-  ]
+  ],
+  "depth": "standard"
 }
 ---
+## In plain words
+
+This topic — the specific bugs in JSON Web Tokens — is covered in full on the **[JWT](../topics/jwt/)** deep-dive page. This page is a short pointer so you land in the right place; study the JWT page for the mental model, the attacks, the whitebox view, the labs and the chains.
+
 ## Definition
 
-A JSON Web Token (JWT) is a signed set of claims, usually used as an access token. JWT vulnerabilities are mistakes in how an application creates, validates or trusts these tokens.
+JWT vulnerabilities are weaknesses in how applications verify and trust JSON Web Tokens: missing/weak signature verification, `alg: none`, weak `HS256` secrets, algorithm confusion (RS256→HS256), key injection via header fields, and unchecked claims. See the **[JWT](../topics/jwt/)** page (CWE-347).
 
 ## Why it matters
 
-If a server accepts a forged or altered token, an attacker can become any user. Because JWTs are self-contained, the server may not check anything else.
+Broken JWT verification usually means privilege escalation or full account takeover, and it is easy to test — a high-value bug-bounty and BSCP target. Full treatment is on the JWT page.
 
 ## Core concepts
 
-- **Structure**: three Base64URL parts separated by dots: header, payload (claims) and signature.
-- **Signing algorithms**: HMAC (shared secret, `HS256`) and public-key (`RS256`, `ES256`).
-- **Claims**: `sub` (subject), `exp` (expiry), `iss` (issuer), `aud` (audience).
-- **Signed, not encrypted**: anyone can read the payload; the signature only proves it was not changed.
-- **Validation** must check the signature, the algorithm, expiry, issuer and audience.
+The quick checklist (expanded on the JWT page): does the server verify the signature at all; is the algorithm pinned server-side; can the algorithm/key be influenced via the token (`alg: none`, `jwk`/`kid`/`jku`); is the `HS256` secret strong; are `exp`/`aud`/`iss` checked.
 
 ## How it works
 
-```text
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsInJvbGUiOiJ1c2VyIn0.<signature>
-header  = {"alg":"HS256","typ":"JWT"}
-payload = {"sub":"alice","role":"user"}
-```
-
-The server recomputes the signature over header and payload using its key and compares. If they match, it trusts the claims. Mistakes appear where this check is skipped or weakened.
+A JWT's claims are plaintext; only the signature proves them. Each vulnerability is a way the server's verification is missing, weak, or trickable. The **[JWT](../topics/jwt/)** page walks each one with the PortSwigger labs.
 
 ## Attack scenarios
 
-- **Signature not verified**: the server decodes the payload but never checks the signature, so any edit is accepted.
-- **`alg: none`** accepted by a library, which removes the signature requirement.
-- **Algorithm confusion**: a server that expects an RSA public-key signature also accepts HMAC and uses the public key as the HMAC secret.
-- **Weak HMAC secret** that can be guessed offline.
-- **Untrusted header fields** such as `jku`, `jwk` or `kid` that let an attacker point the server at their own key material.
-- **Chain**: a role claim is changed to `admin` and the application uses it for access control.
+Token forgery (edit a claim and be trusted), `alg: none` acceptance, cracked-secret forgery, algorithm confusion, and key injection — all detailed, with labs, on the JWT page.
 
 ## Defences
 
-- Use a well-maintained library and pin the accepted algorithms; never accept `none`.
-- Verify signature, `exp`, `iss` and `aud` on every request.
-- Use long random secrets or asymmetric keys, and rotate them.
-- Ignore `jwk`, `jku` and untrusted `kid` values, or restrict them to a known set.
-- Keep tokens short-lived, and keep revocation and sensitive state on the server.
-
-## Practical exercises
-
-1. Decode a token from a lab with `base64 -d` or Burp's Decoder and read its claims.
-2. Complete the PortSwigger JWT labs, writing down which validation step each one missed.
+Always verify the signature with a server-pinned algorithm and key; reject `alg: none`; strong secrets or asymmetric signing; validate `exp`/`aud`/`iss`. Full defence list on the **[JWT](../topics/jwt/)** page.
 
 ## Revision questions
 
-1. Why can anyone read the contents of a JWT, and what does the signature add?
-2. How does algorithm confusion work?
-3. Which claims should a server always validate?
+1. Where does a JWT's security actually live?
+2. What is the first, simplest JWT test to try?
+3. Which page here covers this topic in depth?
