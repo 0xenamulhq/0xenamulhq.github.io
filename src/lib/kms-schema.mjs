@@ -84,6 +84,9 @@ export const REFERENCE_HOSTS = [
   'cwe.mitre.org', 'cve.org', 'nvd.nist.gov', 'man7.org', 'learn.microsoft.com', 'docs.python.org',
   'developer.mozilla.org', 'rfc-editor.org', 'docs.aws.amazon.com', 'cloud.google.com', 'docs.docker.com',
   'kubernetes.io', 'openssf.org', 'nmap.org', 'wireshark.org', 'tryhackme.com',
+  // learning platforms and community references (added for deep-dive pages)
+  'academy.hackthebox.com', 'hackthebox.com', 'book.hacktricks.wiki', 'github.com', 'hackerone.com', 'pentesterlab.com',
+  'cheatsheetseries.owasp.org', 'mitre.org', 'cisa.gov', 'sans.org', 'ietf.org',
 ];
 export const reference = z.object({
   title: z.string().min(3),
@@ -105,6 +108,9 @@ export const REQUIRED_HEADINGS = {
   stub: ['Definition'],
 };
 
+// Extra sections every deep-dive page must have (on top of its tier's list).
+export const DEEP_HEADINGS = ['Mental model', 'Deep dive', 'Whitebox: source to sink', 'How an expert learns and practises this', 'Where to learn', 'Interview questions'];
+
 export const topic = z.object({
   domain: id, // knowledge domain id
   subject: z.string().min(2),
@@ -125,6 +131,8 @@ export const topic = z.object({
   references: z.array(reference).default([]),
   // false until the page body is written (Phase 5). Pages say so instead of showing filler.
   written: z.boolean().default(false),
+  // 'deep' = rewritten to the deep-dive standard (docs/CONTENT-PLAN.md): mental model, internals, whitebox, practice plan, resources.
+  depth: z.enum(['standard', 'deep']).default('standard'),
   lastReviewed: isoDate.optional(),
 });
 

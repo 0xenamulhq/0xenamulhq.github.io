@@ -2,7 +2,7 @@
 // Run: npm run check:content
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { domain, role, topic, command, lab, REQUIRED_HEADINGS } from '../src/lib/kms-schema.mjs';
+import { domain, role, topic, command, lab, REQUIRED_HEADINGS, DEEP_HEADINGS } from '../src/lib/kms-schema.mjs';
 import { COMMAND_CATEGORIES } from '../src/data/command-categories.mjs';
 
 const errors = [];
@@ -141,6 +141,7 @@ for (const t of topics) {
   if (t.data.written) {
     const headings = new Set([...t.body.matchAll(/^##\s+(.+?)\s*$/gm)].map((h) => h[1]));
     for (const need of REQUIRED_HEADINGS[t.data.tier]) if (!headings.has(need)) errors.push(`${t.file}: written ${t.data.tier} page is missing the "## ${need}" section`);
+    if (t.data.depth === 'deep') for (const need of DEEP_HEADINGS) if (![...headings].some((h) => h === need || h.startsWith(need))) errors.push(`${t.file}: deep-dive page is missing the "## ${need}" section`);
     if (t.data.references.length === 0) errors.push(`${t.file}: a written page needs at least one reference`);
     if (!t.data.lastReviewed) errors.push(`${t.file}: a written page needs lastReviewed`);
     if (t.body.trim().length < 400) errors.push(`${t.file}: marked written but the body is almost empty`);
@@ -182,7 +183,7 @@ for (const l of labs) {
 }
 for (const t of topics) for (const x of t.data.labs) if (!labIds.has(x)) errors.push(`${t.file}: lab "${x}" does not exist`);
 const fullCmds = commands.filter((c) => c.data.depth === 'full');
-console.log(`knowledge domains: ${knowledgeIds.size}, topics: ${topics.length} (${topics.filter((t) => t.data.written).length} written)`);
+console.log(`knowledge domains: ${knowledgeIds.size}, topics: ${topics.length} (${topics.filter((t) => t.data.written).length} written, ${topics.filter((t) => t.data.depth === "deep").length} deep dives)`);
 console.log(`commands: ${commands.length} in ${catCodes.size} categories (${fullCmds.length} full, ${fullCmds.filter((c) => c.data.verification.status === 'verified').length} flag-checked)`);
 
 console.log(`labs: ${labs.length} covering ${topicLabs.size} topics`);

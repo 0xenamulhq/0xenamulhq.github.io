@@ -16,10 +16,11 @@ const FOCUS = { current: 'Current focus', interest: 'Long-term interest' } as co
   {
     (() => {
       const w = topics.filter((t) => t.data.written).length;
+      const deep = topics.filter((t) => t.data.depth === 'deep').length;
       const pct = Math.round((w / topics.length) * 100);
       return (
         <div class="mt-5 max-w-2xl rounded-xl border border-line bg-card p-4" data-written-counter>
-          <p class="font-mono text-sm text-bright"><span class="text-emerald-300">{w}</span> of {topics.length} topics have a full written page</p>
+          <p class="font-mono text-sm text-bright"><span class="text-emerald-300">{w}</span> of {topics.length} topics have a full written page, <span class="text-emerald-300">{deep}</span> of them rewritten as deep dives</p>
           <div class="mt-2 h-2 overflow-hidden rounded bg-line" role="img" aria-label={`${w} of ${topics.length} topics written`}>
             <div class="h-full bg-emerald-400" style={`width:${Math.max(pct, 1)}%`}></div>
           </div>

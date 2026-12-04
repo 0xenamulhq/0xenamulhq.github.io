@@ -5,7 +5,8 @@ import TopicProgress from './TopicProgress.astro';
 import { url } from '../../utils/url';
 const { topic, domain, prereqs, unlocks, alsoIn, commands, tools, roles, related, careerDomains, topicLabs = [] } = Astro.props as any;
 const d = topic.data;
-const { Content } = await render(topic);
+const { Content, headings } = await render(topic);
+const toc = headings.filter((h) => h.depth === 2);
 ---
 
 <section class="mx-auto max-w-3xl px-5 py-12 sm:px-8" data-topic-page data-topic={topic.id}>
@@ -27,6 +28,7 @@ const { Content } = await render(topic);
     <span class="rounded border border-line-hi px-2 py-0.5 text-cyan-300">{d.difficulty}</span>
     <span class="rounded border border-line-hi px-2 py-0.5 text-emerald-300">{d.importance}</span>
     <span class="rounded border border-line-hi px-2 py-0.5 text-muted">{d.tier} page</span>
+    {d.depth === 'deep' && <span class="rounded border border-emerald-400/60 bg-emerald-400/10 px-2 py-0.5 text-emerald-300">Deep dive</span>}
   </p>
 
   <TopicProgress topic={topic} />
@@ -36,6 +38,19 @@ const { Content } = await render(topic);
       <p class="mt-6 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-100">
         The explanation for this topic has not been written yet. This page shows where the topic sits in the curriculum, what to learn first and what it leads to.
       </p>
+    )
+  }
+
+  {
+    d.written && toc.length > 8 && (
+      <nav aria-label="On this page" class="mt-8 rounded-xl border border-line bg-card p-4">
+        <p class="font-mono text-xs text-muted">On this page</p>
+        <ol class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          {toc.map((h, i) => (
+            <li><a href={`#${h.slug}`} class="text-emerald-300 hover:underline"><span class="font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span> {h.text}</a></li>
+          ))}
+        </ol>
+      </nav>
     )
   }
 

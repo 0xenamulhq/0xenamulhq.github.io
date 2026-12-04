@@ -5,9 +5,9 @@
 
 export const site = {
   name: 'Enamul',
-  handle: 'enamul', // shown in the hero terminal prompt
+  handle: '0xenamulhq', // shown in the hero terminal prompt
   logo: '0xenamulhq', // shown in the nav logo (top left)
-  host: 'kali', // terminal prompt host: enamul@kali
+  host: 'kali', // terminal prompt host: 0xenamulhq@kali
   title: 'Enamul | Cybersecurity Practitioner',
   description:
     'Portfolio of Enamul: web application pentesting, SOC operations, write-ups and a Markdown security knowledge base.',
