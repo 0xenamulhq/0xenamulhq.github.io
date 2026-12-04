@@ -16,10 +16,11 @@
     "http-headers",
     "csp",
     "cross-site-request-forgery",
-    "browser-security-model"
+    "browser-security-model",
+    "same-origin-policy"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -36,7 +37,7 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: Clickjacking",
+      "title": "PortSwigger Web Security Academy: Clickjacking",
       "url": "https://portswigger.net/web-security/clickjacking",
       "kind": "tutorial"
     },
@@ -46,97 +47,141 @@
       "kind": "official"
     },
     {
-      "title": "MDN: X-Frame-Options",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options",
+      "title": "CWE-1021: Improper Restriction of Rendered UI Layers or Frames",
+      "url": "https://cwe.mitre.org/data/definitions/1021.html",
+      "kind": "standard"
+    },
+    {
+      "title": "MDN: CSP frame-ancestors",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors",
       "kind": "official"
+    },
+    {
+      "title": "HackTricks: clickjacking",
+      "url": "https://book.hacktricks.wiki/",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "deep"
 }
 ---
 ## In plain words
 
-Clickjacking is a trick with **layers**. The attacker's page shows an attractive button ("Win a prize"). On top of it, invisible, sits your real website in a frame, lined up so that the prize button is exactly over your "Delete my account" button. The victim thinks they clicked the prize. The browser delivered the click to your site, which treats it as a real click by a logged-in user.
+Clickjacking loads the real site inside an invisible frame on the attacker's page, laid over fake buttons. You think you are clicking "Play" on the attacker's page, but your click actually lands on "Delete account" (or "Confirm transfer", "Grant access") on the real site underneath — which is logged in as you.
+
+Analogy: a "spin to win" button taped over the real button of a cash machine. You press what looks like a game; underneath, you authorised a withdrawal.
 
 ## Definition
 
-Clickjacking (UI redressing) is an attack that tricks a user into clicking something different from what they see, by loading the target site inside a transparent or disguised frame on a page the attacker controls.
+Clickjacking (CWE-1021), or UI redress, is an attack where a target site is framed and visually disguised so the victim's clicks (or keystrokes) are directed at the target's interface without their knowledge, causing unintended actions in their authenticated session.
 
 ## Why it matters
 
-The click is a genuine, authenticated action, so cookies are sent and CSRF tokens are valid. Anything done with one or two clicks can be hijacked: deleting an account, changing a setting, making a payment, approving a permission, "liking", or following. The fix is a single header, which makes missing protection a very common finding.
+- It turns a victim's trust and clicks into actions on a site where they are logged in — account changes, authorisations, purchases.
+- The fix is simple and well-known, so finding a site *without* it is a legitimate (if often lower-severity) finding, and it chains with sensitive one-click actions.
+- It teaches framing controls (`X-Frame-Options`, CSP `frame-ancestors`) that matter for defence everywhere.
+
+## Mental model
+
+> **Clickjacking is CSRF's visual cousin: instead of forging a request, the attacker borrows the victim's *real* click on the *real* site, hidden under a decoy. It works only if the site can be framed by the attacker and has a sensitive action completable in a click or two.**
+
+Two conditions:
+
+1. **Can the target be framed by another origin?** If `X-Frame-Options`/CSP `frame-ancestors` forbid it, clickjacking fails.
+2. **Is there a sensitive action completable with clicks** (no re-auth, no CAPTCHA, no confirmation the attacker cannot pre-align)?
 
 ## Core concepts
 
-- **Framing**: a page can embed another page with `<iframe>` unless the target forbids it.
-- **Transparent overlay**: the attacker's CSS sets the frame to `opacity: 0` and positions it over a decoy.
-- **Frame protections**: the `X-Frame-Options` header (`DENY` or `SAMEORIGIN`), and the modern `Content-Security-Policy: frame-ancestors` directive.
-- **Frame busting scripts** (JavaScript that tries to break out of frames) are weak and can be defeated, for example with the `sandbox` attribute of an iframe.
-- **Multistep clickjacking**: several decoys for a workflow that needs several clicks.
-- **Prefilled forms**: some pages accept values from the URL, so the attacker frames a form already filled out.
+- **Framing**: loading another page in an `<iframe>`. The attack overlays/aligns it invisibly.
+- **`X-Frame-Options` (XFO)**: legacy header, `DENY` or `SAMEORIGIN`, to forbid framing.
+- **CSP `frame-ancestors`**: the modern, more flexible control; `frame-ancestors 'none'` or a specific allowlist.
+- **Opacity/overlay**: the frame is made transparent and positioned so a decoy aligns with the target button.
+- **Multi-step / drag variants**: more advanced versions align several interactions or use drag-and-drop to fill fields.
 
 ## How it works
 
-The attacker's page, in simplified form:
+The attacker's page frames the target, sets the frame nearly transparent, and positions it so the target's sensitive button sits exactly under an enticing decoy. The victim, logged into the target, clicks the decoy; the click passes to the framed target button and the action executes in their session. The browser sees a genuine same-origin click on the target. In a lab you build the framing page the lab provides, align the decoy, and confirm the action fires; defence is whether framing is blocked at all.
 
-```html
-<style>
-  iframe { position:absolute; width:700px; height:500px; opacity:0.0001; z-index:2; }
-  .decoy { position:absolute; top:360px; left:60px; z-index:1; }
-</style>
-<div class="decoy"><button>Click to claim your prize</button></div>
-<iframe src="https://app.example.test/account/delete"></iframe>
-```
+## Deep dive
 
-The invisible iframe is above the decoy button. The victim, logged in to `app.example.test` in the same browser, clicks what looks like the prize button and instead presses the real "Delete" button.
+### It is a framing-policy bug, and the fix is one header
+Unlike most web vulns, clickjacking has a near-complete, simple defence: tell browsers not to let other origins frame your site. The modern way is CSP `frame-ancestors` (with `X-Frame-Options` as a legacy fallback). So testing is largely "can I frame this page?" and defending is "set the header." The nuance is applying it to *every* sensitive page, not just the home page.
 
-## Worked example: testing and fixing
+### Why not rely on JavaScript "frame-busting"
+Old sites used JS to detect and break out of frames. Attackers bypass frame-busting scripts in several ways (sandboxed iframes neutralise the script, timing tricks, etc.). So JS frame-busting is not a reliable control; the HTTP headers enforced by the browser are. Recognising a site relying on JS frame-busting is a finding.
 
-To test a page in an authorised lab, create a local HTML file with an `<iframe src="TARGET">` and open it in your browser. If the target page appears inside the frame, it can be framed and is potentially vulnerable. Then check the response headers:
+### Severity depends on the one-click action
+A frameable page is only impactful if a sensitive action can be completed with the clicks the attacker can orchestrate. Sites that require re-authentication, a typed confirmation, or a CAPTCHA for sensitive actions blunt clickjacking even if framing were possible. So you assess both framing *and* the action behind it.
 
-```bash
-curl -sI https://app.example.test/account/delete | grep -iE 'x-frame-options|content-security-policy'
-```
+### Beyond clicks
+Advanced variants capture drag-and-drop to populate fields, or combine with other UI-redress tricks. The concept generalises to "the victim's interaction with the attacker's page is secretly delivered to the target," which is worth keeping in mind for creative chains.
 
-If neither header is present, add one:
+## Worked example
 
-```http
-Content-Security-Policy: frame-ancestors 'none'
-X-Frame-Options: DENY
-```
+On PortSwigger's clickjacking labs:
 
-Use `frame-ancestors 'self'` (and `SAMEORIGIN`) if your own site frames its own pages. Reload the test file: the frame is now blank, and the browser console shows a message that the page refused to be framed.
+1. Check whether the target sets `X-Frame-Options` / CSP `frame-ancestors`. If not, it is frameable.
+2. Build the framing page (the lab gives you the structure), align the decoy over the sensitive button using opacity and positioning.
+3. Confirm the action fires on the framed target as the logged-in victim.
+4. Do the labs that add a prefilled-form or multi-step twist.
 
 ## Attack scenarios
 
-- A fake "free gift" page hides a "Change email address" button.
-- A game that makes you click repeatedly, with each click landing on a different real control.
-- Tricking a user into granting a permission in a framed OAuth consent page.
-- Cursor and drag tricks that fill a framed text field with attacker-chosen text.
+- Tricking a logged-in victim into changing account settings, deleting data, or authorising something in one click.
+- Granting the attacker access (e.g. confirming an OAuth consent) via a disguised click.
+- Combined with prefilled forms, submitting attacker-chosen data as the victim.
+
+## Whitebox: source to sink
+
+This is a missing-header issue, not application logic. The "fix in code/config" is to send framing-protection headers on all responses (especially sensitive pages):
+
+```text
+Content-Security-Policy: frame-ancestors 'none';     # or 'self' / explicit allowlist
+X-Frame-Options: DENY                                # legacy fallback
+```
+
+In review/config, confirm these headers are present on authenticated and sensitive pages, and that sensitive actions require confirmation/re-auth.
 
 ## Common mistakes
 
-- Relying on a JavaScript frame-buster.
-- Setting protection on the home page but not on sensitive pages.
-- Only sending `X-Frame-Options` and forgetting that CSP is the current standard (sending both is fine).
-- Allowing `frame-ancestors *`.
+- **Testers**: reporting "frameable" without identifying a sensitive one-click action to show impact.
+- **Developers**: setting the header only on some pages; relying on JS frame-busting; omitting `frame-ancestors` and using only the legacy header (or vice versa) without checking browser support needs.
 
 ## Defences
 
-- Send `Content-Security-Policy: frame-ancestors 'none'` (or `'self'`) on all responses, and `X-Frame-Options` as a fallback for old browsers.
-- Use `SameSite=Lax` or `Strict` session cookies, so a cross-site frame does not carry the login in modern browsers.
-- Add re-authentication or an extra confirmation for dangerous actions, such as typing a password or a code.
-- Do not rely on a JavaScript frame-buster.
+1. **CSP `frame-ancestors`** set appropriately (`'none'` or a strict allowlist) on all responses.
+2. **`X-Frame-Options`** as a legacy fallback.
+3. **Require confirmation/re-authentication** for sensitive actions, so a single hijacked click is not enough.
+4. Do not depend on JavaScript frame-busting.
 
-## Practical exercises
+## Practise this (labs, in order)
 
-1. Make a local HTML file that frames a page from your own test app. Add the header and watch it break.
-2. Use your browser Network tab to check which of three sites you use send `frame-ancestors` or `X-Frame-Options`.
-3. List which actions in an app should require an extra confirmation step.
+1. **PortSwigger — all clickjacking labs** (basic, prefilled form, frame-buster bypass, multistep): https://portswigger.net/web-security/clickjacking
+2. **OWASP Clickjacking Defense Cheat Sheet** for the header specifics: https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
+3. **HackTricks — clickjacking** for variations: https://book.hacktricks.wiki/
+
+## Chains
+
+- **Clickjacking → one-click sensitive action → account change** (impact depends on the action).
+- **Clickjacking → OAuth consent hijack → access granted to attacker**.
+- Pairs conceptually with **CSRF** (both perform actions as the victim; different mechanisms) — compare them in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, search **"clickjacking"** — note which ones tied a frameable page to a genuinely sensitive one-click action (those get paid): https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. How is clickjacking similar to and different from CSRF?
+2. What is the modern, reliable defence, and the legacy one?
+3. Why is JavaScript frame-busting unreliable?
+4. Why does severity depend on the action behind the click?
+5. What makes a page exploitable via clickjacking?
 
 ## Revision questions
 
-1. How does an attacker make the framed page invisible but clickable?
-2. Which two headers prevent framing?
-3. Why do CSRF tokens not stop clickjacking?
-4. Why is a JavaScript frame-buster unreliable?
-5. What does `frame-ancestors 'none'` mean?
+1. What does the attacker overlay in a clickjacking attack?
+2. Which CSP directive prevents framing?
+3. What is the legacy header equivalent?
+4. Why is "frameable" alone not always high severity?
+5. Name one defence besides framing headers.
