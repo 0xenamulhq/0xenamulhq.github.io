@@ -14,7 +14,10 @@
     "cross-site-scripting-xss",
     "command-injection",
     "nosql-injection",
-    "file-upload-vulnerabilities"
+    "file-upload-vulnerabilities",
+    "input-validation",
+    "insecure-deserialization",
+    "sql-injection"
   ],
   "written": true,
   "lastReviewed": "2026-12-04",
@@ -34,103 +37,196 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: Server-side template injection",
+      "title": "PortSwigger Web Security Academy: Server-side template injection",
       "url": "https://portswigger.net/web-security/server-side-template-injection",
       "kind": "tutorial"
     },
     {
-      "title": "OWASP: Testing for SSTI",
-      "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/18-Testing_for_Server-side_Template_Injection",
+      "title": "CWE-1336: Improper Neutralization of Special Elements Used in a Template Engine",
+      "url": "https://cwe.mitre.org/data/definitions/1336.html",
+      "kind": "standard"
+    },
+    {
+      "title": "OWASP Web Security Testing Guide: Testing for Server-side Template Injection",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
       "kind": "official"
     },
     {
-      "title": "CWE-1336: Improper Neutralization in a Template Engine",
-      "url": "https://cwe.mitre.org/data/definitions/1336.html",
-      "kind": "standard"
+      "title": "OWASP Injection Prevention Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html",
+      "kind": "official"
+    },
+    {
+      "title": "Hack The Box Academy (web modules)",
+      "url": "https://academy.hackthebox.com/",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "deep"
 }
 ---
 ## In plain words
 
-A template is a page with blanks: "Hello, {{name}}". The engine fills the blanks. That is safe when **your** text is the template and the user's text is a value. It becomes dangerous if the **user's text is used as the template**. Then the user can write blanks of their own, and blanks are small programs.
+Web apps often build pages from **templates**: a skeleton with placeholders that get filled in, like a mail-merge letter. Server-side template injection (SSTI) is when your input ends up inside the template *as template code*, not as a value the template displays. Because templates can run expressions and reach the language underneath, this often leads to running code on the server.
+
+Analogy: a form letter says "Dear [name]". Normally the office types your name into the blank. SSTI is when the office pastes your text into the *instructions* for producing the letter, and your text says "and also attach the contents of the safe".
 
 ## Definition
 
-Server-side template injection (SSTI) happens when user input is embedded into a template that the server then evaluates, so the attacker can run template expressions, often leading to reading data or executing code on the server.
+SSTI (CWE-1336) is a flaw where user input is embedded into a server-side template in a way that lets the input be interpreted by the template engine. Impact ranges from information disclosure to, in many engines, full remote code execution, because template engines expose access to objects and functions of the host language.
 
 ## Why it matters
 
-Template engines can reach into the application runtime. In many engines an expression can go from "print a value" to "run a command". Impact is often remote code execution.
+- In many engines SSTI leads straight to **remote code execution**, so it is high impact.
+- It is a favourite of certification labs and bug bounties, and it rewards understanding how a specific engine evaluates expressions.
+- It sharpens the general injection instinct while adding a new interpreter (the template engine) to your mental library.
+
+## Mental model
+
+> **A template engine is an interpreter. SSTI is injection where the interpreter is the template engine, so your input can become an *expression the engine evaluates* instead of text it prints.**
+
+Two questions decide everything:
+
+1. **Does my input reach the template as code?** This happens when the app builds a template *from* user input (dynamic templates), rather than passing user input *as data into* a fixed template. The second is safe; the first is the bug.
+2. **Which engine is it?** Jinja2, Twig, Freemarker, Velocity, ERB and others have different syntax and different reachable capabilities, so confirmation and impact differ per engine.
+
+Distinguishing "template built from input" (dangerous) from "input rendered by a template" (safe) is the whole concept.
 
 ## Core concepts
 
-- **Template engine**: Jinja2 (Python), Twig (PHP), Freemarker and Velocity (Java), ERB (Ruby), Handlebars, Pug.
-- **Value vs template**: passing input as data is safe; concatenating it into the template string is not.
-- **Detection payloads**: harmless maths such as `{{7*7}}` that print `49` if evaluated.
-- **Engine identification**: different engines answer differently to the same probe, which tells you what you face.
-- **Sandbox**: some engines restrict dangerous features, but escapes are known.
-- **Client-side template injection** is a related but separate issue in front-end frameworks.
+- **Templating engine**: software that turns a template plus data into output (Jinja2 in Python/Flask, Twig in PHP, Freemarker/Velocity in Java, ERB in Ruby, etc.).
+- **Data context vs code context**: passing `name` *to* a template is data; concatenating `name` *into* the template string is code. SSTI lives only in the second.
+- **Expression evaluation**: templates can evaluate expressions and often reach the host language's objects, which is why RCE is common.
+- **Engine fingerprinting**: small, safe probes reveal which engine is running, because each evaluates basic expressions differently.
+- **Sandboxing**: some engines offer sandboxed modes; they reduce but do not always eliminate risk, and have been escaped.
 
 ## How it works
 
-Vulnerable Flask code:
+The unsafe pattern is building the template from input. In a Flask/Jinja2 app:
 
 ```python
-from flask import Flask, request, render_template_string
-app = Flask(__name__)
-
-@app.route("/greet")
-def greet():
-    name = request.args.get("name", "guest")
-    return render_template_string("<h1>Hello " + name + "</h1>")   # input becomes template
+# DANGEROUS: user input becomes part of the template source
+template = "<p>Hello " + request.args["name"] + "</p>"
+return render_template_string(template)
 ```
 
-`/greet?name=Sam` shows `Hello Sam`. But `/greet?name={{7*7}}` shows `Hello 49`, because the engine evaluated the input.
-
-## Worked example: confirm, identify, stop
-
-1. **Detect.** Send a polyglot of common syntaxes and watch for errors or evaluation: `${{<%[%'"}}%\`. An error message from an engine is a strong clue.
-2. **Confirm.** Send `{{7*7}}`. If `49` appears, an expression was evaluated. Try `${7*7}` and `<%= 7*7 %>` if not.
-3. **Identify.** `{{7*'7'}}` gives `49` in Twig but `7777777` in Jinja2. The different answers name the engine.
-4. **Stop.** In an authorised lab you would next read the engine's documentation for its exploitation route. For a report, the evaluated `49` and the engine name are sufficient proof of the flaw.
-
-Fix:
+Here `name` is not data passed to a template; it *is* part of the template, so anything in it that looks like Jinja2 syntax is evaluated by the engine. The safe version passes the value as data:
 
 ```python
-return render_template_string("<h1>Hello {{ name }}</h1>", name=name)   # input is data only
+# SAFE: fixed template, user input is data
+return render_template_string("<p>Hello {{ name }}</p>", name=request.args["name"])
 ```
+
+To confirm SSTI in a lab you submit a tiny arithmetic expression in the engine's syntax and see whether the *result* appears instead of the literal text. If `{{ 7*7 }}`-style input renders as `49`, the engine evaluated it — that is the proof. What comes after confirmation (reaching the host language) is engine-specific and is exactly what the PortSwigger labs teach step by step.
+
+## Deep dive
+
+### "Built from input" vs "input into a fixed template"
+This single distinction separates a catastrophic bug from normal, safe templating. Normal apps render fixed templates and pass user data into them; the engine auto-escapes that data for output (which is also why it usually is not XSS). SSTI appears when a developer makes the *template itself* dynamic — often for a feature like customisable emails, themes, or user-editable report formats. When you review code, the red flag is a template string concatenated from, or chosen by, user input.
+
+### Why SSTI so often becomes RCE
+Template engines are designed to be expressive: they evaluate expressions and, to support real features, expose objects from the host language. That expressiveness is the danger. Once your input is evaluated as an expression, you can often walk the object graph of the language to reach functions that read files or run commands. The specifics differ by engine, but the reason is the same everywhere: an interpreter with access to the runtime is now taking your input as code.
+
+### Fingerprint before anything else
+Because capabilities and syntax are engine-specific, experts first identify the engine with small, safe probes that behave differently per engine, then look up that engine's documented behaviour. Guessing payloads blindly wastes time and risks noisy, destructive actions; identifying the engine turns exploitation into reading the manual.
+
+### SSTI vs XSS
+Both can involve `{{ }}`-looking input, but they are different: XSS runs in the *browser* and is about HTML/JS output; SSTI runs on the *server* inside the template engine. A quick way to tell them apart in a lab is whether a server-side expression is *evaluated* (SSTI) or merely reflected and executed in the browser (XSS).
+
+## Worked example
+
+On PortSwigger's "Basic server-side template injection" lab:
+
+1. Find a feature that reflects input (often a preview or a customisable field).
+2. Submit a minimal arithmetic expression in a template syntax and check whether the *computed result* appears. That confirms evaluation.
+3. Use a safe probe to fingerprint the engine, then read that engine's docs/lab guidance for how expressions reach the runtime.
+4. Write, in one sentence, why this feature built the template from input. The design mistake is the real finding; the payload is a consequence.
 
 ## Attack scenarios
 
-- Reading configuration and secrets exposed to the template context.
-- Remote code execution through engine features.
-- Sites that let users edit email or page templates (marketing tools, CMS).
-- Error pages and notification messages built from user text.
+- Remote code execution on the server (common across many engines).
+- Reading server-side files, configuration and secrets via template expressions.
+- Information disclosure even where RCE is blocked by a sandbox.
+- Using the foothold for privilege escalation and lateral movement.
+
+## Whitebox: source to sink
+
+Vulnerable (template built from input):
+
+```python
+# SOURCE: request param   SINK: render_template_string on a built template
+return render_template_string("Hi " + request.args["name"])
+```
+
+Safe (fixed template, input as data):
+
+```python
+return render_template_string("Hi {{ name }}", name=request.args["name"])
+```
+
+In review, search for template-rendering calls whose template argument is concatenated from, or selected by, user input. A fixed template string with variables passed separately is safe; a template string that includes user input is the bug.
+
+## Detection and evidence
+
+- Grep for dynamic template construction (`render_template_string`, engine `.from_string`/`Template(...)` with user input).
+- At runtime, template-engine errors in logs and unexpected child processes (if RCE was reached) are signals.
+- For evidence, a benign evaluated expression (arithmetic rendering to its result) proves SSTI without running destructive code.
 
 ## Common mistakes
 
-- Building templates by string concatenation.
-- Allowing "customisable" templates without a sandbox.
-- Confusing it with XSS. `{{7*7}}` evaluated on the **server** is SSTI. If only the browser shows 49, it may be client-side.
+- **Testers**: confusing SSTI with XSS; firing engine-specific RCE payloads before fingerprinting.
+- **Developers**: making templates dynamic from user input for convenience; trusting a sandbox as a complete defence; allowing user-editable templates without strong isolation.
 
 ## Defences
 
-- Never put user input into the template string. Pass it as a variable.
-- If users must edit templates, use a logic-less engine (for example Mustache) or a strict sandbox, and run it in a locked-down process.
-- Keep dangerous objects out of the template context.
-- Use least privilege for the application account.
+1. **Never build templates from user input**; pass user data as variables into fixed templates.
+2. **If user-editable templates are a real requirement**, use a logic-less or strongly sandboxed engine and isolate rendering (separate, locked-down process/container).
+3. **Validate and constrain** any input that influences template selection.
+4. **Least privilege** so that even successful RCE is contained.
+5. **Keep engines updated**, since sandbox escapes are patched over time.
+
+## How an expert learns and practises this
+
+1. **Understand** the "template built from input vs input into a template" distinction well enough to teach it; this is the crux.
+2. **Reproduce by hand** the PortSwigger SSTI labs, confirming evaluation before anything else.
+3. **Fingerprint first**: practise identifying the engine with safe probes.
+4. **Build and break your own**: a Flask app using `render_template_string` on concatenated input, confirm evaluation, then refactor to pass data and confirm it is inert.
+5. **Compare engines**: read how two engines differ, so you internalise that impact is engine-specific.
+6. **Read code** for dynamic template construction in real projects.
+7. **Explain** it as a five-part note, including the SSTI-vs-XSS distinction.
+
+## Where to learn
+
+Free first, beginner to advanced:
+
+- **PortSwigger Web Security Academy: Server-side template injection** — labs that teach confirmation, fingerprinting and engine-specific steps. Start here.
+- **OWASP WSTG: Testing for Server-side Template Injection** — the methodology.
+- **CWE-1336** — precise definition.
+- **OWASP Injection Prevention Cheat Sheet** — general injection defence principles.
+- **Hack The Box Academy / TryHackMe** web modules for guided practice.
+
+## Real-world cases
+
+SSTI has produced critical RCE findings in bug bounties against well-known platforms, typically via a feature that let users influence a template (email templates, custom themes, report formats). The recurring lesson in these disclosures is that the vulnerable feature intentionally made templates dynamic; the fix was to treat user content as data, never as template source. Read responsible disclosure write-ups to see the pattern.
 
 ## Practical exercises
 
-1. Do the first two PortSwigger SSTI labs.
-2. Fix the Flask example and test with `{{7*7}}`.
-3. Make a table of probes and expected outputs for three engines.
+1. Build the vulnerable Flask endpoint, confirm an expression is evaluated, then refactor to pass data and confirm it is now printed literally.
+2. Solve the PortSwigger basic SSTI lab and a fingerprinting-focused one, writing the engine you identified.
+3. Explain in writing the difference between SSTI and XSS using one example each.
+
+## Interview questions
+
+1. What is the single code pattern that causes SSTI?
+2. Why does SSTI so often lead to remote code execution?
+3. How do you confirm SSTI safely, and why fingerprint the engine first?
+4. How is SSTI different from XSS?
+5. If user-editable templates are a hard requirement, how would you make them safe(r)?
 
 ## Revision questions
 
-1. What is the difference between template data and template code?
-2. What does `{{7*7}}` prove?
-3. How can `7*'7'` help identify the engine?
-4. How is SSTI different from XSS?
-5. What is the main fix?
+1. SSTI puts your input into the template as data or as code?
+2. Which is safe: a template built from input, or input passed into a fixed template?
+3. Why are template engines prone to RCE when injected?
+4. What is the first thing to do after confirming evaluation?
+5. Name the primary defence in one sentence.
