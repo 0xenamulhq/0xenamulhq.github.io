@@ -237,6 +237,23 @@ Command injection and related "input reaches a shell" flaws have driven many cri
 4. How do you prove blind command injection without returned output?
 5. Why does least privilege matter even though it does not prevent the injection?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all OS command injection labs** (in-band and blind). https://portswigger.net/web-security/os-command-injection
+2. **HTB Academy — Command Injection module** (guided, sandboxed): https://academy.hackthebox.com/
+3. **HackTricks — command injection** for bypasses and blind techniques: https://book.hacktricks.wiki/
+
+## Chains
+
+- **Command injection → RCE → credential/secret theft → lateral movement** (then see the privilege-escalation topics).
+- **File upload / SSTI → code execution** are sibling routes to the same RCE goal; learn to recognise which one a target exposes.
+Drill the "foothold → escalate" flow in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, weakness **Command Injection / RCE**: https://hackerone.com/hacktivity
+- Appliance and router CVEs are a rich source; read vendor advisories for how the shell call was reached and fixed.
+
 ## Revision questions
 
 1. Command injection lets an attacker run commands with whose privileges?

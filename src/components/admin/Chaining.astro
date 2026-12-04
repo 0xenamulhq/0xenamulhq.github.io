@@ -1,0 +1,113 @@
+---
+import { url } from '../../utils/url';
+// Chaining playbook: turning single bugs into real impact. This is the skill that pays.
+
+// How to think when a single bug "isn't enough".
+const method = [
+  ['Name what you have', 'Write the primitive precisely: not “XSS” but “I can run JS in the victim’s session on app.example.com”. Not “IDOR” but “I can read any object by changing an integer id”.'],
+  ['List what it gives you', 'Each primitive grants a capability: read data, write data, act as a user, reach an internal host, control a redirect, leak a token. Write the capability, not the bug name.'],
+  ['Find the next door', 'Ask: with this capability, what is now reachable that was not before? A token I can read → an account I can enter. An internal host I can reach → an admin panel with no auth.'],
+  ['Repeat until impact', 'Keep converting capability → access → new capability until you hit something a bounty triages as High/Critical: account takeover, data exposure at scale, RCE, privilege escalation.'],
+  ['Prove minimally', 'Demonstrate each link with the least action needed, using test accounts/your own data only. The report is the chain, link by link.'],
+];
+
+// Common, well-documented chains to learn by doing. Each has labs that force it.
+const chains = [
+  {
+    name: 'Reflected/Stored XSS → Account takeover',
+    steps: 'XSS runs as the victim’s origin → read or act with their session → change email/password or exfiltrate a non-HttpOnly token → full account control.',
+    practise: 'PortSwigger XSS “exploiting” labs (steal cookies / perform actions); then the stored-XSS-to-account labs.',
+    reports: 'HackerOne Hacktivity → filter weakness “Cross-site Scripting (XSS)”, sort by bounty, read the impact sections.',
+  },
+  {
+    name: 'IDOR/BOLA → Mass data exposure',
+    steps: 'One missing object check → iterate ids → leak every user’s records. Impact jumps from “one object” to “whole dataset”.',
+    practise: 'PortSwigger access-control labs; then re-do them thinking “how would I show scale, not just one record?”.',
+    reports: 'Hacktivity weakness “IDOR” / “Broken Access Control”.',
+  },
+  {
+    name: 'SSRF → Cloud metadata → Cloud account',
+    steps: 'URL fetch you control → reach the metadata address → read instance-role credentials → act in the cloud API. The classic public-bug-to-cloud-compromise.',
+    practise: 'PortSwigger SSRF labs (basic, against back-end, blind); then a free cloud metadata lab.',
+    reports: 'Hacktivity weakness “SSRF”; read how researchers escalated to internal services/credentials.',
+  },
+  {
+    name: 'Open redirect / Host header → Token theft → ATO',
+    steps: 'A redirect or reset link you can point elsewhere → victim’s token lands on your host → log in as them. Low-severity bugs become critical when chained.',
+    practise: 'PortSwigger OAuth, password-reset and host-header labs.',
+    reports: 'Hacktivity: search “password reset” and “open redirect” disclosed reports.',
+  },
+  {
+    name: 'File upload → Path traversal → RCE',
+    steps: 'Upload a file whose name/type/path you influence → write it where it will be executed or served → code execution or stored XSS.',
+    practise: 'PortSwigger file-upload labs; path-traversal labs.',
+    reports: 'Hacktivity weaknesses “File upload”, “Path traversal”.',
+  },
+  {
+    name: 'CSRF + weak CORS → Cross-origin data/actions',
+    steps: 'A state-changing request with no token, or an over-permissive CORS policy → an attacker page reads data or acts as the victim.',
+    practise: 'PortSwigger CSRF and CORS labs.',
+    reports: 'Hacktivity weaknesses “CSRF”, “CORS misconfiguration”.',
+  },
+];
+
+const links = [
+  ['HackerOne Hacktivity — read disclosed chains daily', 'https://hackerone.com/hacktivity'],
+  ['PortSwigger labs — the ones with “exploit” in the goal force chaining', 'https://portswigger.net/web-security/all-labs'],
+  ['PortSwigger Mystery Lab — unknown-vuln recon practice', 'https://portswigger.net/web-security/learning-paths'],
+  ['PayloadsAllTheThings — techniques per bug class', 'https://github.com/swisskyrepo/PayloadsAllTheThings'],
+  ['HackTricks — practical escalation/chaining notes', 'https://book.hacktricks.wiki/'],
+];
+---
+
+<section class="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Chaining Playbook</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    Finding a vuln is step one. The money and the real-world impact are in <strong class="text-body">chaining</strong>:
+    turning a low-impact primitive into account takeover, mass data exposure or RCE. This is the skill most people
+    get stuck on, so drill it deliberately.
+  </p>
+
+  <h2 class="mt-8 text-xl font-semibold text-bright">The method: think in capabilities, not bug names</h2>
+  <ol class="mt-4 space-y-3">
+    {method.map(([t, d], i) => (
+      <li class="flex gap-4 rounded-xl border border-line bg-card p-4">
+        <span class="font-mono text-emerald-400" aria-hidden="true">{i + 1}</span>
+        <div>
+          <p class="font-semibold text-bright">{t}</p>
+          <p class="mt-1 text-sm text-muted">{d}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Chains to learn by doing</h2>
+  <p class="mt-1 text-sm text-muted">Do the labs, then read 3-5 disclosed reports of the same chain and copy the thinking into your notes.</p>
+  <div class="mt-4 space-y-4">
+    {chains.map((c) => (
+      <div class="rounded-xl border border-line bg-card p-5">
+        <h3 class="font-semibold text-emerald-300">{c.name}</h3>
+        <p class="mt-2 text-sm text-body"><span class="font-mono text-xs text-muted">Chain:</span> {c.steps}</p>
+        <p class="mt-1.5 text-sm text-body"><span class="font-mono text-xs text-muted">Practise:</span> {c.practise}</p>
+        <p class="mt-1.5 text-sm text-body"><span class="font-mono text-xs text-muted">Real reports:</span> {c.reports}</p>
+      </div>
+    ))}
+  </div>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Where to practise and study chains</h2>
+  <ul class="mt-3 space-y-1.5 text-sm">
+    {links.map(([label, href]) => (
+      <li><a href={href} target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline">↗ {label}</a></li>
+    ))}
+  </ul>
+
+  <div class="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
+    Rules: chain only inside labs you own or a bug bounty scope you have read. Prove each link with the least action needed,
+    using test accounts and your own data. The finding is the chain, written up link by link.
+  </div>
+
+  <p class="mt-6 text-sm text-muted">
+    Plan the weeks around this in the
+    <a href={url('/admin/roadmap/')} class="text-emerald-300 hover:underline"> Roadmap</a>.
+  </p>
+</section>

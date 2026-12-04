@@ -256,6 +256,24 @@ SSRF reaching a cloud metadata service was central to at least one very large, w
 4. Where in an application would you look for SSRF?
 5. Why must destination validation happen after DNS resolution?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all SSRF labs**: basic, against another back-end, then the blind labs with an out-of-band server. https://portswigger.net/web-security/ssrf
+2. A **free cloud metadata lab** (HTB Academy / TryHackMe) to see the credential-theft chain end to end.
+3. **HackTricks — SSRF** for bypasses and internal-recon tricks: https://book.hacktricks.wiki/
+
+## Chains
+
+- **SSRF → cloud metadata → instance credentials → cloud API** (the classic escalation).
+- **SSRF → reach internal admin panel with no auth → further compromise**.
+- **SSRF → internal service → secondary exploit** (e.g. an unauthenticated internal API).
+Drill in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, weakness **SSRF**: https://hackerone.com/hacktivity
+- Note how researchers escalated from "server fetches a URL" to internal access or credentials.
+
 ## Revision questions
 
 1. In SSRF, what does the attacker borrow from the server?

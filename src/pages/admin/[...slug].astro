@@ -8,6 +8,8 @@ import ToolsIndex from '../../components/admin/ToolsIndex.astro';
 import Tracker from '../../components/admin/Tracker.astro';
 import ReportBuilder from '../../components/admin/ReportBuilder.astro';
 import Guide from '../../components/admin/Guide.astro';
+import Roadmap from '../../components/admin/Roadmap.astro';
+import Chaining from '../../components/admin/Chaining.astro';
 import CareerIndex from '../../components/admin/CareerIndex.astro';
 import CareerDomain from '../../components/admin/CareerDomain.astro';
 import CareerCompare from '../../components/admin/CareerCompare.astro';
@@ -47,6 +49,8 @@ export async function getStaticPaths() {
     { params: { slug: 'tracker' }, props: { view: 'tracker' } },
     { params: { slug: 'reports' }, props: { view: 'reports' } },
     { params: { slug: 'guide' }, props: { view: 'guide' } },
+    { params: { slug: 'roadmap' }, props: { view: 'roadmap' } },
+    { params: { slug: 'chaining' }, props: { view: 'chaining' } },
     { params: { slug: 'career' }, props: { view: 'career' } },
     { params: { slug: 'career/compare' }, props: { view: 'compare' } },
     ...domains
@@ -142,6 +146,8 @@ const { view, tool, domain, roles, role, related, topics, crossListed, topic, pr
   {view === 'tracker' && <Tracker />}
   {view === 'reports' && <ReportBuilder />}
   {view === 'guide' && <Guide />}
+  {view === 'roadmap' && <Roadmap />}
+  {view === 'chaining' && <Chaining />}
   {view === 'commands' && <CommandIndex />}
   {view === 'ccategory' && <CommandCategory cat={cat} commands={commands} />}
   {view === 'command' && <CommandDetail command={command} related={related} domains={cmdDomains} tool={tool} usedIn={usedIn} />}

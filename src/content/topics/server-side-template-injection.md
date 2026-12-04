@@ -223,6 +223,23 @@ SSTI has produced critical RCE findings in bug bounties against well-known platf
 4. How is SSTI different from XSS?
 5. If user-editable templates are a hard requirement, how would you make them safe(r)?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all SSTI labs**: basic, fingerprinting, then the engine-specific exploitation labs. https://portswigger.net/web-security/server-side-template-injection
+2. Build a tiny vulnerable Flask/Jinja2 endpoint, confirm evaluation, then fix it (see the whitebox section).
+3. **HackTricks — SSTI** for per-engine payloads and fingerprinting: https://book.hacktricks.wiki/
+
+## Chains
+
+- **SSTI → RCE → credential theft → lateral movement** (same downstream as command injection).
+- **SSTI in a template-editing feature → server compromise** — identify the feature that made templates dynamic.
+Drill "foothold → escalate" in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, weakness **Server-Side Template Injection / RCE**: https://hackerone.com/hacktivity
+- Note the feature that let users influence a template (emails, themes, report formats).
+
 ## Revision questions
 
 1. SSTI puts your input into the template as data or as code?

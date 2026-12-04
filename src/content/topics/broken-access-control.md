@@ -246,6 +246,25 @@ Broken access control, especially IDOR/BOLA on APIs, is behind many of the large
 5. How would you test a whole app's access control efficiently?
 6. Why might you return `404` instead of `403` for an object the user may not see?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all access control labs** (horizontal, vertical, context-dependent). Do every one: https://portswigger.net/web-security/access-control
+2. Re-run them with the **Autorize** Burp extension so you feel what automation catches and misses.
+3. **PortSwigger Mystery Lab** for discovery: https://portswigger.net/web-security/learning-paths
+4. **HackTricks — access control / IDOR** notes: https://book.hacktricks.wiki/
+
+## Chains
+
+- **IDOR → mass enumeration → full dataset exposure**.
+- **Vertical escalation → admin function → takeover of other accounts**.
+- **IDOR on a token/reset endpoint → account takeover**.
+Practise in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, weaknesses **IDOR** and **Broken Access Control** — among the most-paid classes: https://hackerone.com/hacktivity
+- Note how reporters showed scale (many IDs) responsibly, using only their own/test objects.
+
 ## Revision questions
 
 1. What three things must the server check on every request?

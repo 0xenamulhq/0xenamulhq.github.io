@@ -21,8 +21,9 @@ A page marked **Deep dive** (`"depth": "deep"` in its front matter) follows this
 | Detection and evidence | What defenders and logs see, so you can also work blue team |
 | Common mistakes | Mistakes made by testers and by developers |
 | Defences | What actually fixes it, in order of strength |
-| **How an expert learns and practises this** | A staged practice plan: understand, reproduce by hand, automate, find in real code, explain |
-| **Where to learn** | Curated external resources, free first, ordered from beginner to advanced |
+| **Practise this (labs, in order)** | Named labs to do, in order (PortSwigger topic labs by tier, HTB Academy, your own build-and-break). Practical first. |
+| **Chains** | What this bug chains into and what chains into it, pointing at the Chaining playbook |
+| **Study real reports** | Links to disclosed HackerOne reports / advisories of this class, with what to notice |
 | Real-world cases | Publicly reported incidents or bug classes, described carefully |
 | Practical exercises | Hands-on tasks you can do in your own lab |
 | **Interview questions** | Questions you would be asked for a junior pentester or AppSec role |

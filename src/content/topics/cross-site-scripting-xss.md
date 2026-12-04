@@ -270,6 +270,25 @@ Stored XSS in user-generated content (comments, profiles, support tickets) has r
 4. What does `HttpOnly` protect against, and what does it not?
 5. How does CSP reduce XSS impact, and why is it not a replacement for encoding?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all XSS labs**: reflected, stored, DOM, then the "exploiting XSS" labs that steal cookies / perform actions. Do every one: https://portswigger.net/web-security/cross-site-scripting
+2. Repeat the three context labs (HTML, attribute, JS) until the break-out is automatic.
+3. **PortSwigger Mystery Lab** for discovery practice: https://portswigger.net/web-security/learning-paths
+4. **HackTricks — XSS** for filter-bypass and context notes: https://book.hacktricks.wiki/
+
+## Chains
+
+- **Stored XSS in an admin-viewed field → admin account takeover** (the high-value one).
+- **XSS → steal non-HttpOnly token → ATO**, or **XSS → act as the user** (change email, then password).
+- **Self-XSS + another bug (CSRF/login-CSRF) → delivered XSS**.
+Drill these in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, weakness **Cross-site Scripting (XSS)**: https://hackerone.com/hacktivity
+- For each, note where the input was stored, who viewed it, and how they turned an alert into real impact.
+
 ## Revision questions
 
 1. XSS is a problem of handling input or output?

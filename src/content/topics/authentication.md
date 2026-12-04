@@ -237,6 +237,24 @@ Large-scale account-takeover waves driven by credential stuffing (reusing passwo
 4. Why is the password-reset flow often the weakest path, and what hardens it?
 5. How does MFA fail in practice even when the cryptography is fine?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all authentication labs**: login flaws, brute-force protections, reset flows, MFA bypass. https://portswigger.net/web-security/authentication
+2. **PortSwigger — OAuth and JWT labs** next, since real auth bugs often live there: https://portswigger.net/web-security/oauth
+3. **HackTricks — authentication / reset / OAuth** notes: https://book.hacktricks.wiki/
+
+## Chains
+
+- **Username enumeration → password spraying → ATO**.
+- **Weak reset token / host-header injection → reset link to attacker → ATO**.
+- **MFA step skippable → bypass → full access**.
+Drill in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, search **"password reset"**, **"account takeover"**, **"MFA bypass"**: https://hackerone.com/hacktivity
+- Note which *path* (not the login) was the weak one in each.
+
 ## Revision questions
 
 1. Name the three factor types with an example of each.

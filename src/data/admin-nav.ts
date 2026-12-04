@@ -22,6 +22,7 @@ export const adminGroups: AdminGroup[] = [
     question: 'What should I do now?',
     links: [
       { label: 'Dashboard', href: '/admin/', what: 'Current path, next topic, revision due, goals, study time.' },
+      { label: 'Roadmap', href: '/admin/roadmap/', what: 'Your 6-8 month web-app-pentest plan, lab by lab.' },
       { label: 'Search', href: '/admin/search/', what: 'Find any topic, command, role or lab across the workspace.' },
     ],
   },
@@ -43,6 +44,7 @@ export const adminGroups: AdminGroup[] = [
     question: 'Can I actually do it, and do I still remember it?',
     links: [
       { label: 'Labs', href: '/admin/labs/', what: 'Hands-on exercises with steps, evidence and challenge mode.' },
+      { label: 'Chaining playbook', href: '/admin/chaining/', what: 'Turn single bugs into real impact: method, chains, real reports.' },
       { label: 'Study revision', href: '/admin/revision/', what: 'Spaced repetition and quizzes for knowledge-map topics.' },
       { label: 'Revision hub', href: '/admin/tools/', what: 'Tools at four levels (Basic to Expert) with interview questions.' },
       { label: 'Tracker', href: '/admin/tracker/', what: 'Journal, goals and study hours (local copy only).' },

@@ -273,6 +273,25 @@ SQL injection has featured in many publicly reported breaches over the years and
 5. Difference between in-band, blind boolean and blind time-based, and what each tells you.
 6. How would least privilege on the database account reduce impact?
 
+## Practise this (labs, in order)
+
+1. **PortSwigger — all SQL injection labs**, Apprentice first, then Practitioner, then the one Expert lab. Do every one: https://portswigger.net/web-security/sql-injection
+2. Re-solve two of them **from memory**, no notes, a week later.
+3. **PortSwigger Mystery Lab** once you are comfortable, so you have to *discover* it is SQLi: https://portswigger.net/web-security/learning-paths
+4. **HackTricks — SQL injection** for extra techniques and per-database tricks: https://book.hacktricks.wiki/
+
+## Chains
+
+- **SQLi → credential dump → account takeover**: read password hashes, crack weak ones offline, log in.
+- **SQLi → read secrets/tokens → access another system** that trusts those tokens.
+- **SQLi → file read / stacked queries → RCE** where DB permissions allow it (see command-injection and privesc next).
+Work each in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, filter weakness **SQL Injection**, sort by bounty, read the impact and chain: https://hackerone.com/hacktivity
+- Note for each: what single parameter, what data, how they proved scale without dumping everything.
+
 ## Revision questions
 
 1. What crosses from the data part into the code part in an SQL injection?

@@ -109,7 +109,7 @@ export const REQUIRED_HEADINGS = {
 };
 
 // Extra sections every deep-dive page must have (on top of its tier's list).
-export const DEEP_HEADINGS = ['Mental model', 'Deep dive', 'Whitebox: source to sink', 'How an expert learns and practises this', 'Where to learn', 'Interview questions'];
+export const DEEP_HEADINGS = ['Mental model', 'Deep dive', 'Whitebox: source to sink', 'Practise this', 'Chains', 'Study real reports', 'Interview questions'];
 
 export const topic = z.object({
   domain: id, // knowledge domain id

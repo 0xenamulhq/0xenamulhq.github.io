@@ -1,0 +1,161 @@
+---
+import { url } from '../../utils/url';
+// Practical web-app-pentest roadmap: ~30 weeks at 30-35 h/week.
+// Lab-driven, chaining-focused, built on free/low-cost platforms.
+const weekly = [
+  ['Mon-Fri, ~5 h/day', 'Labs: work the current topic on PortSwigger end to end (Apprentice then Practitioner). One topic at a time.'],
+  ['2 evenings', 'Write one note/write-up in your workspace: mechanism, recon signal, the working request, source-to-sink, fix.'],
+  ['Weekend, 3-4 h', 'Study 3-5 disclosed HackerOne reports for the current topic. Copy the chain into your Chaining playbook notes.'],
+  ['Weekend, 2 h', 'Revision: redo one older lab from memory, no notes. If you cannot, it is not learned yet.'],
+  ['Daily, 15 min', 'Spaced-repetition quiz in the workspace on topics already covered.'],
+];
+
+const phases = [
+  {
+    id: 0,
+    name: 'Phase 0 — Setup & method',
+    weeks: 'Weeks 1-2',
+    goal: 'Burp fluency and a repeatable method, so the rest is fast.',
+    do: [
+      'Install Burp (Community is fine to start) and drive it blind: proxy, Repeater, Intruder, Decoder, target scope, match-and-replace.',
+      'Do the PortSwigger “Burp Suite” getting-started labs and the first entries of the learning path.',
+      'Understand HTTP cold: methods, status codes, headers, cookies, same-origin. You already have these topics in the Knowledge map — skim, do not dwell.',
+      'Set your note template (this workspace): one write-up per lab from day one.',
+    ],
+    milestone: 'You can intercept, edit and replay any request without thinking about the tool.',
+    links: [
+      ['PortSwigger learning path (follow its order)', 'https://portswigger.net/web-security/learning-paths'],
+      ['All Web Security Academy labs', 'https://portswigger.net/web-security/all-labs'],
+    ],
+  },
+  {
+    id: 1,
+    name: 'Phase 1 — Core vuln classes (all Apprentice + Practitioner)',
+    weeks: 'Weeks 3-12',
+    goal: 'Hands-on fluency in every core web vuln. This is the backbone; do every lab.',
+    do: [
+      'One topic per few days, in this order: SQL injection → authentication → access control/IDOR → XSS → CSRF → SSRF → path traversal → OS command injection → file upload → information disclosure → business logic → directory/auth flaws.',
+      'For each topic: read its deep-dive page here for the mental model, then do ALL Apprentice and Practitioner labs for it on PortSwigger.',
+      'After each topic, study disclosed HackerOne reports of that class and note how impact was shown.',
+      'Mark each topic Practised in the workspace only after you can solve its labs without hints.',
+    ],
+    milestone: 'Every Apprentice + Practitioner lab solved; one write-up per topic; you can explain each bug and its fix out loud.',
+    links: [
+      ['PortSwigger labs by topic', 'https://portswigger.net/web-security/all-labs'],
+      ['HackerOne Hacktivity (filter by weakness)', 'https://hackerone.com/hacktivity'],
+      ['HackTricks — pentest web (practical techniques)', 'https://book.hacktricks.wiki/'],
+    ],
+  },
+  {
+    id: 2,
+    name: 'Phase 2 — Advanced classes + deliberate chaining',
+    weeks: 'Weeks 13-18',
+    goal: 'The bugs that pay, and turning single bugs into real impact.',
+    do: [
+      'Advanced topics: HTTP request smuggling, web cache poisoning & deception, prototype pollution, insecure deserialization, OAuth/JWT, GraphQL, race conditions, NoSQL injection, XXE.',
+      'Do the Practitioner and Expert labs for these.',
+      'Start the PortSwigger Mystery Lab daily: it hides the vuln class, which forces real recon instead of pattern-matching.',
+      'Chaining drills from your Chaining playbook: deliberately combine two bugs per week (e.g. XSS→account takeover, SSRF→metadata, IDOR→mass exposure).',
+    ],
+    milestone: 'You solve Expert labs and can chain at least five bug pairs from memory.',
+    links: [
+      ['PortSwigger Mystery Lab (unknown-vuln practice)', 'https://portswigger.net/web-security/all-labs'],
+      ['PortSwigger Research (how experts find new classes)', 'https://portswigger.net/research'],
+      ['HackTricks', 'https://book.hacktricks.wiki/'],
+    ],
+  },
+  {
+    id: 3,
+    name: 'Phase 3 — BSCP: the practical exam',
+    weeks: 'Weeks 19-22',
+    goal: 'A real, timed, chaining-heavy exam that proves the skill to employers and to yourself.',
+    do: [
+      'Target the Burp Suite Certified Practitioner (BSCP). It is scenario-based: find and chain bugs under time pressure across three apps.',
+      'Prep by re-running labs grouped the way the exam tests them, and by speed: recon → foothold → privilege → admin.',
+      'Keep your methodology checklist tight; the exam rewards a repeatable process, not luck.',
+    ],
+    milestone: 'BSCP passed (or booked and prepped). Alongside your TryHackMe WEB1, this is strong proof.',
+    links: [
+      ['BSCP certification', 'https://portswigger.net/web-security/certification'],
+    ],
+  },
+  {
+    id: 4,
+    name: 'Phase 4 — Real targets: bug bounty + machines',
+    weeks: 'Weeks 23-30',
+    goal: 'Apply everything to live scope and build a public track record.',
+    do: [
+      'Start with VDPs (vulnerability disclosure programs) and newer programs — lower competition, better for learning. Read scope carefully and stay in it.',
+      'Build a recon → test → report loop. Study disclosed reports on your target’s class before testing.',
+      'Write every finding as a clear report: impact, steps, request/response, fix. Your workspace report builder is for this.',
+      'In parallel, do HTB web-focused machines and Pro Labs for chaining inside a network, and keep publishing write-ups.',
+    ],
+    milestone: 'First valid bug reported; a public portfolio of write-ups; a documented personal methodology.',
+    links: [
+      ['HackerOne — programs & Hacktivity', 'https://hackerone.com/hacktivity'],
+      ['Hack The Box — web machines & Pro Labs', 'https://www.hackthebox.com/'],
+      ['PentesterLab — focused web exercises', 'https://pentesterlab.com/'],
+    ],
+  },
+];
+
+const rules = [
+  'Only test PortSwigger/HTB/your own labs, or targets inside a bug bounty scope you have read. Nothing else, ever.',
+  'A topic is “done” when you can solve its labs from memory AND write its five-part note AND chain it with one other bug.',
+  'Labs build speed; disclosed reports build imagination; chaining drills build the thing you get stuck on. Do all three weekly.',
+  'Depth over breadth: finish web before touching other domains. Know the rest only well enough to understand a report.',
+];
+---
+
+<section class="mx-auto max-w-4xl px-5 py-12 sm:px-8">
+  <h1 class="text-3xl font-semibold tracking-tight text-bright">Web App Pentest Roadmap</h1>
+  <p class="mt-2 max-w-2xl text-muted">
+    A practical ~30-week plan at 30-35 hours/week to reach professional web-app-pentest and bug-bounty level.
+    Lab-first, report-driven, chaining-focused. Theory is only here to make the labs make sense.
+  </p>
+
+  <div class="mt-6 rounded-xl border border-emerald-400/30 bg-card p-5">
+    <h2 class="font-mono text-sm text-emerald-300">Weekly rhythm (~32 h)</h2>
+    <ul class="mt-3 space-y-2 text-sm">
+      {weekly.map(([when, what]) => (
+        <li class="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+          <span class="shrink-0 font-mono text-xs text-muted sm:w-40">{when}</span>
+          <span class="text-body">{what}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <ol class="mt-8 space-y-5">
+    {phases.map((p) => (
+      <li class="rounded-xl border border-line bg-card p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-xl font-semibold text-bright">{p.name}</h2>
+          <span class="font-mono text-xs text-emerald-300">{p.weeks}</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">{p.goal}</p>
+        <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-body">
+          {p.do.map((d) => <li>{d}</li>)}
+        </ul>
+        <p class="mt-3 rounded-md border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-sm text-emerald-200">
+          <span class="font-mono text-xs text-muted">Milestone:</span> {p.milestone}
+        </p>
+        <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {p.links.map(([label, href]) => (
+            <a href={href} target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline">↗ {label}</a>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <h2 class="mt-10 text-xl font-semibold text-bright">Rules for yourself</h2>
+  <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-body">
+    {rules.map((r) => <li>{r}</li>)}
+  </ul>
+
+  <p class="mt-8 text-sm text-muted">
+    Stuck on chaining? That is the usual wall. Work the
+    <a href={url('/admin/chaining/')} class="text-emerald-300 hover:underline"> Chaining playbook</a>.
+  </p>
+</section>
