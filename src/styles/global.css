@@ -309,6 +309,11 @@ body::after {
   opacity: 0.35;
 }
 body > * { position: relative; z-index: 1; }
+/* The rule above must not undo the sticky header, and the workspace menus must open above it. */
+body > header.sticky { position: sticky; top: 0; z-index: 50; }
+body > .admin-bar { z-index: 60; }
+body > a[href="#main"] { position: absolute; }
+body > a[href="#main"]:focus { position: fixed; z-index: 70; }
 
 /* Navigation: a thin neon line under the bar */
 header.sticky {
