@@ -13,97 +13,42 @@ function isCurrentPage(section: string) {
 ---
 
 <header class="sticky top-0 z-50 border-b border-line bg-page/85 backdrop-blur">
-  <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Primary">
+  <nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 sm:px-8 xl:h-16 xl:flex-nowrap xl:py-0" aria-label="Primary">
     <a href={url('/#home')} class="font-mono text-sm font-medium text-bright" aria-label={`${site.name} home`}>
       <span class="text-emerald-400">~/</span>{site.logo}<span class="text-cyan-400">$</span>
     </a>
 
-    <ul class="hidden items-center gap-0.5 xl:flex">
+    <!-- One horizontal line of links. Below 1280px it moves to its own row and scrolls sideways if it does not fit. -->
+    <ul class="nav-line order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto whitespace-nowrap xl:order-none xl:mx-0 xl:ml-auto xl:w-auto xl:overflow-visible">
       {
         items.map((item) => (
-          <li>
+          <li class="shrink-0">
             <a
               href={url(item.href)}
               data-nav-section={item.section}
               aria-current={isCurrentPage(item.section) ? 'page' : undefined}
-              class="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-bright aria-[current]:text-emerald-300 data-[active=true]:text-emerald-300"
+              class="block rounded-md px-2.5 py-1.5 text-sm text-muted transition-colors hover:text-bright aria-[current]:text-emerald-300 data-[active=true]:text-emerald-300 xl:px-3 xl:py-2"
             >
               {item.label}
             </a>
           </li>
         ))
       }
-      <li class="ml-3">
-        <a
-          href={url(`/${site.resume}`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-md border border-emerald-400/60 bg-emerald-400/10 px-3.5 py-1.5 font-mono text-sm font-medium text-emerald-300 transition-colors hover:bg-emerald-400/20 hover:text-emerald-200"
-        >
-          <Icon name="download" class="h-3.5 w-3.5" />
-          Resume
-        </a>
-      </li>
     </ul>
 
-    <button
-      type="button"
-      class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-line text-body hover:border-line-hi xl:hidden"
-      aria-expanded="false"
-      aria-controls="mobile-menu"
-      aria-label="Toggle menu"
-      data-menu-toggle
+    <a
+      href={url(`/${site.resume}`)}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="ml-auto inline-flex shrink-0 items-center gap-2 rounded-md border border-emerald-400/60 bg-emerald-400/10 px-3.5 py-1.5 font-mono text-sm font-medium text-emerald-300 transition-colors hover:bg-emerald-400/20 hover:text-emerald-200 xl:ml-3"
     >
-      <Icon name="menu" class="h-5 w-5" />
-    </button>
+      <Icon name="download" class="h-3.5 w-3.5" />
+      Resume
+    </a>
   </nav>
-
-  <div id="mobile-menu" class="hidden border-t border-line bg-page xl:hidden" data-menu>
-    <ul class="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-4 sm:px-8">
-      {
-        items.map((item) => (
-          <li>
-            <a
-              href={url(item.href)}
-              aria-current={isCurrentPage(item.section) ? 'page' : undefined}
-              class="block rounded-md px-3 py-2.5 text-body hover:bg-card aria-[current]:text-emerald-300"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))
-      }
-      <li class="pt-2">
-        <a
-          href={url(`/${site.resume}`)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-emerald-400/60 bg-emerald-400/10 px-4 py-2.5 font-mono text-sm font-medium text-emerald-300"
-        >
-          <Icon name="download" class="h-4 w-4" />
-          Resume
-        </a>
-      </li>
-    </ul>
-  </div>
 </header>
 
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const menu = document.querySelector<HTMLElement>('[data-menu]');
-
-  toggle?.addEventListener('click', () => {
-    const open = toggle.getAttribute('aria-expanded') === 'true';
-    toggle.setAttribute('aria-expanded', String(!open));
-    menu?.classList.toggle('hidden', open);
-  });
-  menu?.querySelectorAll('a').forEach((a) =>
-    a.addEventListener('click', () => {
-      toggle?.setAttribute('aria-expanded', 'false');
-      menu.classList.add('hidden');
-    }),
-  );
-
   // Highlight the nav link for the home-page section currently in view.
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
   const sections = links

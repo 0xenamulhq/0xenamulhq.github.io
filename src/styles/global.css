@@ -348,3 +348,7 @@ progress.bar::-webkit-progress-value { box-shadow: 0 0 10px rgb(52 211 153 / 0.6
 ::selection { background: rgb(34 211 238 / 0.3); }
 * { scrollbar-color: rgb(34 211 238 / 0.35) transparent; }
 :focus-visible { outline-color: var(--color-neon-cyan); box-shadow: 0 0 0 4px rgb(34 211 238 / 0.15); }
+
+/* Top navigation line: scroll sideways on small screens without a visible scrollbar */
+.nav-line { scrollbar-width: none; }
+.nav-line::-webkit-scrollbar { display: none; }
