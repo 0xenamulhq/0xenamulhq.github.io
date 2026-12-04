@@ -42,13 +42,13 @@ export const site = {
   // admin: true items only appear in the admin view.
   nav: [
     { label: 'Home', href: '/#home', section: 'home', admin: false },
-    { label: 'Skills', href: '/#skills', section: 'skills', admin: false },
-    { label: 'Methodology', href: '/#methodology', section: 'methodology', admin: false },
     { label: 'Projects', href: '/#projects', section: 'projects', admin: false },
-    { label: 'Explore', href: '/explore/', section: 'explore', admin: false },
-    { label: 'Resources', href: '/resources/', section: 'resources', admin: false },
     { label: 'Write-Ups', href: '/writeups/', section: 'writeups', admin: false },
     { label: 'Knowledge Base', href: '/knowledge-base/', section: 'knowledge-base', admin: false },
+    { label: 'Skills', href: '/#skills', section: 'skills', admin: false },
+    { label: 'Methodology', href: '/#methodology', section: 'methodology', admin: false },
+    { label: 'Explore', href: '/explore/', section: 'explore', admin: false },
+    { label: 'Resources', href: '/resources/', section: 'resources', admin: false },
     { label: 'Admin', href: '/admin/', section: 'admin', admin: true },
   ],
 } as const;

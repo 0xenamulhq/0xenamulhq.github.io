@@ -10,11 +10,12 @@ import RecentNotes from '../components/RecentNotes.astro';
 ---
 
 <BaseLayout>
+  <!-- Order: proof of work first (projects, write-ups), then capability (skills, method, certs), then what I am learning. -->
   <Hero />
+  <Projects />
+  <RecentNotes />
   <SkillMatrix />
   <Methodology />
   <Certifications />
-  <Projects />
   <ExploreTeaser />
-  <RecentNotes />
 </BaseLayout>
