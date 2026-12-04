@@ -5,6 +5,7 @@
 /* Design tokens: neo-noir terminal                                    */
 /* ------------------------------------------------------------------ */
 @theme {
+<<<<<<< HEAD
   --color-page: #05080f;      /* page background: near-black with a blue cast */
   --color-card: #09111c;      /* panel */
   --color-card-hi: #0e1a2b;   /* hovered / raised panel */
@@ -15,6 +16,16 @@
   --color-bright: #e8f6ff;    /* headings */
   --color-neon: #22d3a0;      /* signature green used for glows */
   --color-neon-cyan: #22d3ee; /* signature cyan used for glows */
+=======
+  --color-page: #0a0e17;      /* page background */
+  --color-card: #0f1623;      /* slate card */
+  --color-card-hi: #151f31;   /* hovered / raised card */
+  --color-line: #1f2a3d;      /* hairlines */
+  --color-line-hi: #2d3d58;   /* stronger borders */
+  --color-body: #c3cedf;      /* body text */
+  --color-muted: #8190a8;     /* secondary text */
+  --color-bright: #eef2f8;    /* headings */
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -38,10 +49,13 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--color-page);
+<<<<<<< HEAD
   background-image:
     radial-gradient(ellipse 60% 40% at 8% -5%, rgb(34 211 160 / 0.09), transparent 70%),
     radial-gradient(ellipse 55% 40% at 95% 0%, rgb(34 211 238 / 0.08), transparent 70%);
   background-repeat: no-repeat;
+=======
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -277,6 +291,7 @@ progress.bar {
 progress.bar::-webkit-progress-bar { background: var(--color-line); }
 progress.bar::-webkit-progress-value { background: var(--color-emerald-400); }
 progress.bar::-moz-progress-bar { background: var(--color-emerald-400); }
+<<<<<<< HEAD
 
 
 /* ------------------------------------------------------------------ */
@@ -338,3 +353,5 @@ progress.bar::-webkit-progress-value { box-shadow: 0 0 10px rgb(52 211 153 / 0.6
 ::selection { background: rgb(34 211 238 / 0.3); }
 * { scrollbar-color: rgb(34 211 238 / 0.35) transparent; }
 :focus-visible { outline-color: var(--color-neon-cyan); box-shadow: 0 0 0 4px rgb(34 211 238 / 0.15); }
+=======
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820

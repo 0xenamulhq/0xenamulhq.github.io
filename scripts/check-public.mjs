@@ -128,7 +128,10 @@ for (const { file, body } of [...htmlFiles, ...hiddenHtml]) {
     fail(`inline <script> in ${rel} (blocked by the Content Security Policy)`);
   }
   if (/href\s*=\s*["']\s*javascript:/i.test(body)) fail(`javascript: link in ${rel}`);
+<<<<<<< HEAD
   if (/<[a-z][^>]*\son(?:click|submit|change|input|load|error|focus|blur|keydown|keyup|mouse[a-z]+)\s*=/i.test(body)) fail(`inline event handler in ${rel} (blocked by the Content Security Policy)`);
+=======
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   for (const m of body.matchAll(/<a\b[^>]*target\s*=\s*["']_blank["'][^>]*>/gi)) {
     if (!/rel\s*=\s*["'][^"']*noopener/i.test(m[0])) fail(`target="_blank" without rel="noopener" in ${rel}`);
   }

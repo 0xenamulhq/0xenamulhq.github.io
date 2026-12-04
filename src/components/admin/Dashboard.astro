@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content';
 import { loadTools } from '../../lib/tools';
 import { showPrivate } from '../../lib/access';
 import { url } from '../../utils/url';
+<<<<<<< HEAD
 import LearningOverview from './LearningOverview.astro';
+=======
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 
 const tools = await loadTools();
 const tracks = (await getCollection('tracks')).sort((a, b) => a.data.order - b.data.order);
@@ -30,10 +33,14 @@ const trackData = tracks.map((t) => ({
     Private to you. Progress is stored in this browser only, so use the backup box below before clearing browser data.
   </p>
 
+<<<<<<< HEAD
   <div class="mt-8"><LearningOverview /></div>
 
   <h2 class="text-2xl font-semibold tracking-tight text-bright">Tools, write-ups and tracks</h2>
   <div class="mt-4 grid gap-4 md:grid-cols-3">
+=======
+  <div class="mt-8 grid gap-4 md:grid-cols-3">
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
     <div class="rounded-xl border border-line bg-card p-5">
       <p class="font-mono text-xs text-muted">Revision</p>
       <p class="mt-2 text-3xl font-semibold text-bright"><span data-rev-done>0</span> <span class="text-lg text-muted">of {tools.all.length * 4} levels</span></p>
@@ -72,8 +79,11 @@ const trackData = tracks.map((t) => ({
   <h2 class="mt-12 text-xl font-semibold text-bright">Backup and restore</h2>
   <p class="mt-1 max-w-2xl text-muted">
     Copy the text into a safe file. To restore, paste a backup into the box and choose Restore.
+<<<<<<< HEAD
     This box covers the revision hub and learning tracks only. One file that covers everything, with an encrypted option and undo, is on
     <a class="text-emerald-300 hover:underline" href={url('/admin/storage/')}>Backup and storage</a>. Files from this box can be restored there too.
+=======
+>>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   </p>
   <label for="backup-box" class="sr-only">Progress backup</label>
   <textarea
