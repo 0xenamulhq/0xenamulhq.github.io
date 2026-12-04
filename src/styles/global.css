@@ -400,7 +400,7 @@ body > canvas.matrix-rain {
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.16;
+  opacity: 0.32;
 }
 
 /* Terminal type: headings, navigation and labels in monospace */

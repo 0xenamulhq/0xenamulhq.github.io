@@ -40,7 +40,7 @@ function startRain() {
   }
 
   function frame() {
-    ctx!.fillStyle = 'rgba(1, 6, 3, 0.09)'; // fade the previous frame to leave trails
+    ctx!.fillStyle = 'rgba(1, 6, 3, 0.07)'; // fade the previous frame to leave trails
     ctx!.fillRect(0, 0, window.innerWidth, window.innerHeight);
     ctx!.font = `${size}px "JetBrains Mono Variable", monospace`;
     for (let i = 0; i < cols; i++) {
