@@ -15,7 +15,6 @@
     "new": "node scripts/new.mjs",
     "news": "node scripts/fetch-news.mjs",
     "test:news": "node scripts/test-feed.mjs",
-<<<<<<< HEAD
     "verify": "npm run test:news && node scripts/check-content.mjs && node scripts/test-search.mjs && node scripts/test-learning.mjs && node scripts/test-analytics.mjs && node scripts/test-backup.mjs && node scripts/build.mjs && node scripts/check-public.mjs",
     "test:model": "node docs/phase1/validate.mjs",
     "check:content": "node scripts/check-content.mjs",
@@ -24,10 +23,8 @@
     "check:links": "node scripts/check-links.mjs",
     "test:learning": "node scripts/test-learning.mjs",
     "test:analytics": "node scripts/test-analytics.mjs",
-    "test:backup": "node scripts/test-backup.mjs"
-=======
-    "verify": "npm run test:news && node scripts/build.mjs && node scripts/check-public.mjs"
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
+    "test:backup": "node scripts/test-backup.mjs",
+    "check:launch": "node scripts/launch-check.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -36,11 +33,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
-<<<<<<< HEAD
-    "fast-xml-parser": "^5.12.1",
-=======
     "fast-xml-parser": "^5.0.0",
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
     "tailwindcss": "^4.3.5"
   },
   "overrides": {

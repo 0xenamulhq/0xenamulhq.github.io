@@ -1,10 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-<<<<<<< HEAD
 import { domain as domainSchema, role as roleSchema, topic as topicSchema, command as commandSchema, lab as labSchema } from './lib/kms-schema.mjs';
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 
 // Allowed filter categories. Add new ones here and they appear automatically
 // as filter chips on the /writeups and /knowledge-base index pages.
@@ -141,7 +138,6 @@ const journal = defineCollection({
   }),
 });
 
-<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 // Career map (admin only): domains and roles. One JSON file each.
 // ---------------------------------------------------------------------------
@@ -175,9 +171,6 @@ export const collections = {
   roles,
   topics,
   commands,
-=======
-export const collections = {
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   writeups,
   'knowledge-base': knowledgeBase,
   tools,

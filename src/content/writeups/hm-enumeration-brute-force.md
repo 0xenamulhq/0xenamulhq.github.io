@@ -1,11 +1,9 @@
 ---
 title: "TryHackMe: Enumeration & Brute Force"
+description: "Verbose login errors leak valid emails, a predictable reset token hands over the account, and weak HTTP Basic Auth falls to a Burp Intruder brute force."
 date: 2026-12-02
-platform: TryHackMe
-category: Write-Up
-tags: [TryHackMe, Web, Chaining]
-difficulty: Easy
-summary: "Verbose login errors leak valid emails, a predictable reset token hands over the account, and weak HTTP Basic Auth falls to a Burp Intruder brute force."
+categories: [TryHackMe, Web, Chaining]
+tags: [enumeration, password-reset, brute-force, basic-auth, burp-intruder]
 ---
 
 ## TL;DR

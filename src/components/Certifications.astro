@@ -35,7 +35,7 @@ import { certifications } from '../data/certifications';
             </div>
 
             <div class="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
-              <p class="font-mono text-sm text-body">{cert.date}</p>
+              <p class="font-mono text-sm text-body">{/YYYY/.test(cert.date) ? '' : cert.date}</p>
               {cert.status === 'in-progress' ? (
                 <span class="font-mono text-xs text-muted">Exam pending</span>
               ) : cert.verifyUrl ? (
@@ -49,7 +49,7 @@ import { certifications } from '../data/certifications';
                   <Icon name="external" class="h-3.5 w-3.5" />
                 </a>
               ) : (
-                <span class="font-mono text-xs text-muted">Verify link pending</span>
+                <span class="font-mono text-xs text-muted"></span>
               )}
             </div>
           </li>

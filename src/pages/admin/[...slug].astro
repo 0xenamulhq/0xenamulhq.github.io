@@ -1,8 +1,5 @@
 ---
-<<<<<<< HEAD
 import { getCollection } from 'astro:content';
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 import { loadTools } from '../../lib/tools';
 import { isAdmin } from '../../lib/access';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -11,7 +8,6 @@ import ToolsIndex from '../../components/admin/ToolsIndex.astro';
 import Tracker from '../../components/admin/Tracker.astro';
 import ReportBuilder from '../../components/admin/ReportBuilder.astro';
 import Guide from '../../components/admin/Guide.astro';
-<<<<<<< HEAD
 import CareerIndex from '../../components/admin/CareerIndex.astro';
 import CareerDomain from '../../components/admin/CareerDomain.astro';
 import CareerCompare from '../../components/admin/CareerCompare.astro';
@@ -30,8 +26,6 @@ import LabDetail from '../../components/admin/LabDetail.astro';
 import StoragePage from '../../components/admin/StoragePage.astro';
 import SearchPage from '../../components/admin/SearchPage.astro';
 import RoleDetail from '../../components/admin/RoleDetail.astro';
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 import ToolDetail from '../../components/ToolDetail.astro';
 import Icon from '../../components/Icon.astro';
 import { url } from '../../utils/url';
@@ -40,7 +34,6 @@ import { url } from '../../utils/url';
 export async function getStaticPaths() {
   if (!isAdmin) return [];
   const tools = await loadTools();
-<<<<<<< HEAD
   const domains = await getCollection('domains');
   const roles = await getCollection('roles');
   const topics = await getCollection('topics');
@@ -48,15 +41,12 @@ export async function getStaticPaths() {
   const labs = await getCollection('labs');
   const kDomains = domains.filter((d) => d.data.kind === 'knowledge');
   const domainOf = (id: string) => domains.find((d) => d.id === id)!;
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   return [
     { params: { slug: undefined }, props: { view: 'dashboard' } },
     { params: { slug: 'tools' }, props: { view: 'tools' } },
     { params: { slug: 'tracker' }, props: { view: 'tracker' } },
     { params: { slug: 'reports' }, props: { view: 'reports' } },
     { params: { slug: 'guide' }, props: { view: 'guide' } },
-<<<<<<< HEAD
     { params: { slug: 'career' }, props: { view: 'career' } },
     { params: { slug: 'career/compare' }, props: { view: 'compare' } },
     ...domains
@@ -139,17 +129,11 @@ export async function getStaticPaths() {
         topicLabs: labs.filter((l) => l.data.topics.includes(topic.id) || topic.data.labs.includes(l.id)),
       },
     })),
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
     ...tools.all.map((tool) => ({ params: { slug: `tools/${tool.id}` }, props: { view: 'tool', tool } })),
   ];
 }
 
-<<<<<<< HEAD
 const { view, tool, domain, roles, role, related, topics, crossListed, topic, prereqs, unlocks, alsoIn, cat, commands, command, domains: cmdDomains, tools: topicTools, usedIn, careerDomains, studyDomains, roleTopics, labs: allLabs, domainTitles, lab, labTopics, labCommands, labTools, topicLabs } = Astro.props as any;
-=======
-const { view, tool } = Astro.props;
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
 ---
 
 <BaseLayout title="Admin | Enamul" description="Private workspace.">
@@ -158,7 +142,6 @@ const { view, tool } = Astro.props;
   {view === 'tracker' && <Tracker />}
   {view === 'reports' && <ReportBuilder />}
   {view === 'guide' && <Guide />}
-<<<<<<< HEAD
   {view === 'commands' && <CommandIndex />}
   {view === 'ccategory' && <CommandCategory cat={cat} commands={commands} />}
   {view === 'command' && <CommandDetail command={command} related={related} domains={cmdDomains} tool={tool} usedIn={usedIn} />}
@@ -175,8 +158,6 @@ const { view, tool } = Astro.props;
   {view === 'compare' && <CareerCompare />}
   {view === 'domain' && <CareerDomain domain={domain} roles={roles} />}
   {view === 'role' && <RoleDetail role={role} domain={domain} related={related} studyDomains={studyDomains} roleTopics={roleTopics} />}
-=======
->>>>>>> 9b2ab8fad38a80a4ff47154df674011904fdb820
   {
     view === 'tool' && tool && (
       <div class="mx-auto max-w-5xl px-2 py-8 sm:px-6">
