@@ -25,7 +25,7 @@
     "test:analytics": "node scripts/test-analytics.mjs",
     "test:backup": "node scripts/test-backup.mjs",
     "check:launch": "node scripts/launch-check.mjs",
-    "resume": "node scripts/build-resume.mjs"
+    "cv": "node scripts/build-resume.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

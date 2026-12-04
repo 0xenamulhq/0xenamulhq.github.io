@@ -1,6 +1,7 @@
-// Builds an ATS-friendly CV from resume/cv.json.
-//   npm run resume
-// Output: public/resume.docx (always) and public/resume.pdf (when LibreOffice is installed).
+// Builds an ATS-friendly CV from private/cv/cv.json.
+//   npm run cv
+// Output: private/cv/CV.docx (always) and private/cv/CV.pdf (when LibreOffice is installed).
+// private/ is git-ignored: the CV never reaches GitHub or the website.
 // ATS rules followed: one column, no tables, images or text boxes, standard section
 // headings, real text (not images), common font, plain bullets, contact details in the body.
 import fs from 'node:fs';
@@ -12,7 +13,13 @@ import {
 } from 'docx';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
-const cv = JSON.parse(fs.readFileSync(path.join(root, 'resume/cv.json'), 'utf8'));
+const dir = path.join(root, 'private/cv');
+const src = path.join(dir, 'cv.json');
+if (!fs.existsSync(src)) {
+  console.error('private/cv/cv.json not found. Put your cv.json there first (see private/README.md).');
+  process.exit(1);
+}
+const cv = JSON.parse(fs.readFileSync(src, 'utf8'));
 
 const FONT = 'Calibri';
 const BODY = 22; // half-points: 11 pt
@@ -117,7 +124,7 @@ const doc = new Document({
   ],
 });
 
-const out = path.join(root, 'public/resume.docx');
+const out = path.join(dir, 'CV.docx');
 fs.writeFileSync(out, await Packer.toBuffer(doc));
 console.log(`wrote ${path.relative(root, out)}`);
 
@@ -126,11 +133,11 @@ const candidates = ['soffice', 'libreoffice', 'C:\\Program Files\\LibreOffice\\p
 let done = false;
 for (const bin of candidates) {
   try {
-    execFileSync(bin, ['--headless', '--convert-to', 'pdf', '--outdir', path.join(root, 'public'), out], { stdio: 'ignore' });
-    done = fs.existsSync(path.join(root, 'public/resume.pdf'));
+    execFileSync(bin, ['--headless', '--convert-to', 'pdf', '--outdir', dir, out], { stdio: 'ignore' });
+    done = fs.existsSync(path.join(dir, 'CV.pdf'));
     if (done) break;
   } catch {
     /* try the next one */
   }
 }
-console.log(done ? 'wrote public/resume.pdf' : 'LibreOffice not found: open public/resume.docx in Word and use File > Save As > PDF to public/resume.pdf');
+console.log(done ? 'wrote private/cv/CV.pdf' : 'LibreOffice not found: open private/cv/CV.docx in Word and use File > Save As > PDF (CV.pdf)');

@@ -16,4 +16,8 @@ The admin view (`npm run dev`) reads from here:
 ]
 ```
 
+- `cv/cv.json`: your private CV. Run `npm run cv` to build `cv/CV.docx` and `cv/CV.pdf`
+  (the PDF needs LibreOffice; otherwise open CV.docx in Word and save as PDF). It is never
+  published: not on GitHub, not on the website.
+
 Back this folder up yourself (cloud drive, encrypted USB). It is not in git.
