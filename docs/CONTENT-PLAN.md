@@ -41,3 +41,30 @@ allowed to test, and mark anything uncertain as such.
    privilege escalation, Active Directory, then the other domains in the Knowledge map order.
 
 Progress is shown on the Knowledge map ("N rewritten as deep dives").
+
+## Automated batch workflow (for scheduled runs)
+
+Each scheduled run is a fresh session with no memory. Follow these steps exactly.
+
+1. Attach the repo with push access and clone it, then `cd` in and `npm ci`.
+2. `node scripts/next-topics.mjs 40` — the work queue, highest priority first.
+   Columns: `slug  target(deep|standard)  new|upgrade  domain  title`.
+3. Take the top batch (aim for ~10-14 topics; do more only if time clearly allows).
+   Write each to a body file in a temp dir `/tmp/batch/<slug>.md`:
+   - First a JSON object of frontmatter ADDITIONS: `depth` ("deep" or "standard"),
+     `related` (existing topic slugs only), `commands`, `tools`, `labs`, `references`
+     (allowlisted hosts; free sources first). Then a line `---`, then the Markdown body.
+   - `target=deep`: write the full deep-dive (all required sections, see the table above).
+   - `target=standard`: a clear, example-rich page for a foundational concept:
+     In plain words, Definition, Why it matters, Core concepts, How it works,
+     Worked example, Where to learn (free resources). No attack-only sections.
+4. `node scripts/merge-topic-body.mjs /tmp/batch src/content/topics <YYYY-MM-DD>`
+   (keeps each topic's existing frontmatter, sets written:true + lastReviewed, merges the additions).
+5. `npm run check:content` then `npm run verify`. Fix any errors (bad related slug,
+   missing required section) and re-run until clean.
+6. Commit and push to `main` with a clear message listing the topics; watch the deploy.
+
+Content rules (unchanged): understanding + practice, never a weaponised step-by-step.
+Link PortSwigger labs by tier, HackerOne Hacktivity filters, HackTricks and OWASP.
+Only reference allowlisted hosts. Do not invent incidents, CVEs or report URLs.
+Stop a batch early rather than rush or exceed safe limits; the next run continues the queue.
