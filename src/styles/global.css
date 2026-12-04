@@ -136,22 +136,45 @@ body {
 }
 
 .prose-cyber h2,
-.prose-cyber h3 {
+.prose-cyber h3,
+.prose-cyber h4 {
   letter-spacing: -0.01em;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 6rem;
+}
+/* Section headings: a clean emerald marker + accent line, not a literal "## ". */
+.prose-cyber h2 {
+  margin-top: 2.6rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  border-bottom: 1px solid rgb(0 255 65 / 0.14);
 }
 .prose-cyber h2::before {
-  content: "## ";
+  content: "#";
+  margin-right: 0.5ch;
   font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-emerald-400);
+  opacity: 0.6;
+}
+.prose-cyber h3 {
+  margin-top: 1.9rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.12rem;
+  color: var(--color-emerald-200);
 }
 .prose-cyber h3::before {
-  content: "### ";
+  content: "›";
+  margin-right: 0.5ch;
   font-family: var(--font-mono);
-  font-weight: 500;
-  color: var(--color-cyan-400);
+  color: var(--color-emerald-400);
+  opacity: 0.55;
 }
+.prose-cyber h4 { margin-top: 1.4rem; margin-bottom: 0.4rem; font-size: 1rem; color: var(--color-emerald-100); }
+.prose-cyber p,
+.prose-cyber li { line-height: 1.72; }
+.prose-cyber > :first-child { margin-top: 0; }
 
 .prose-cyber a {
   text-underline-offset: 3px;
@@ -224,20 +247,46 @@ body {
 
 /* Tables */
 .prose-cyber table {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   display: block;
   overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
 }
-.prose-cyber thead th { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; color: var(--color-muted); }
+.prose-cyber thead th {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-emerald-200);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: rgb(0 255 65 / 0.06);
+}
+.prose-cyber th, .prose-cyber td { padding: 0.55rem 0.85rem; }
+.prose-cyber tbody tr:nth-child(even) { background: rgb(255 255 255 / 0.02); }
 
 .prose-cyber blockquote {
   font-style: normal;
   background: var(--color-card);
+  border-left: 3px solid var(--color-emerald-400);
   border-radius: 0 0.5rem 0.5rem 0;
   padding: 0.1rem 1.1rem;
 }
 .prose-cyber blockquote p::before,
 .prose-cyber blockquote p::after { content: none; }
+.prose-cyber hr { border-color: rgb(0 255 65 / 0.14); margin: 2.2rem 0; }
+.prose-cyber ul > li::marker { color: var(--color-emerald-400); }
+
+/* Readable surface: long-form content sits on a near-solid panel so the
+   rain behind it does not interfere with reading. */
+.reading-panel {
+  background: rgb(2 8 5 / 0.82);
+  border: 1px solid var(--color-line);
+  border-radius: 0.9rem;
+  padding: 1.75rem 1.75rem 2rem;
+  backdrop-filter: blur(3px);
+}
+@media (min-width: 640px) { .reading-panel { padding: 2.25rem 2.5rem 2.5rem; } }
 
 /* ------------------------------------------------------------------ */
 /* Revision hub (admin view)                                           */
