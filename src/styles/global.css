@@ -5,16 +5,32 @@
 /* Design tokens: neo-noir terminal                                    */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-page: #05080f;      /* page background: near-black with a blue cast */
-  --color-card: #09111c;      /* panel */
-  --color-card-hi: #0e1a2b;   /* hovered / raised panel */
-  --color-line: #14283a;      /* hairlines, faint cyan tint */
-  --color-line-hi: #1f4560;   /* stronger borders */
-  --color-body: #bdd0e4;      /* body text */
-  --color-muted: #7f95ad;     /* secondary text (AA on the page background) */
-  --color-bright: #e8f6ff;    /* headings */
-  --color-neon: #22d3a0;      /* signature green used for glows */
-  --color-neon-cyan: #22d3ee; /* signature cyan used for glows */
+  /* Matrix theme: phosphor green on black. Change these to retheme the whole site. */
+  --color-page: #010603;      /* page background: black with a green cast */
+  --color-card: #031009;      /* panel */
+  --color-card-hi: #06190e;   /* hovered / raised panel */
+  --color-line: #0b3419;      /* hairlines */
+  --color-line-hi: #145a2a;   /* stronger borders */
+  --color-body: #b9f3c6;      /* body text */
+  --color-muted: #63b07c;     /* secondary text (AA on the page background) */
+  --color-bright: #e9ffee;    /* headings */
+  --color-neon: #00ff41;      /* matrix green used for glows */
+  --color-neon-cyan: #39ff88; /* second phosphor tone (was cyan) */
+
+  /* The components use emerald and cyan classes; map both to phosphor greens. */
+  --color-emerald-100: #ccffd9;
+  --color-emerald-200: #99ffb4;
+  --color-emerald-300: #4dff7c;
+  --color-emerald-400: #00ff41;
+  --color-emerald-500: #00d936;
+  --color-cyan-100: #e0ffe9;
+  --color-cyan-200: #b8ffd0;
+  --color-cyan-300: #8affb5;
+  --color-cyan-400: #5cff9a;
+  --color-cyan-500: #2ee679;
+  --color-sky-300: #8affb5;
+  --color-sky-400: #5cff9a;
+  --color-teal-300: #4dff7c;
 
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -352,3 +368,118 @@ progress.bar::-webkit-progress-value { box-shadow: 0 0 10px rgb(52 211 153 / 0.6
 /* Top navigation line: scroll sideways on small screens without a visible scrollbar */
 .nav-line { scrollbar-width: none; }
 .nav-line::-webkit-scrollbar { display: none; }
+
+/* ================================================================== */
+/* Matrix glitch theme                                                 */
+/* ================================================================== */
+
+/* Background: soft green glow instead of the old blue/cyan one */
+body {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgb(0 255 65 / 0.10), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 100% 100%, rgb(0 255 65 / 0.05), transparent 70%);
+}
+/* Faint green grid and CRT scanlines */
+body::before {
+  background-image:
+    linear-gradient(to right, rgb(0 255 65 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 255 65 / 0.03) 1px, transparent 1px);
+}
+body::after {
+  background-image:
+    repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0, rgb(0 0 0 / 0.22) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.55) 100%);
+  opacity: 0.5;
+}
+
+/* Digital rain canvas sits behind everything */
+body > canvas.matrix-rain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+/* Terminal type: headings, navigation and labels in monospace */
+h1, h2, h3, h4, nav, summary, button, label, th, .font-mono { font-family: var(--font-mono); letter-spacing: -0.01em; }
+h1, h2 { text-transform: none; }
+h1 { text-shadow: 0 0 18px rgb(0 255 65 / 0.35), 0 0 2px rgb(0 255 65 / 0.6); }
+h2 { text-shadow: 0 0 14px rgb(0 255 65 / 0.22); }
+a:hover { text-shadow: 0 0 10px rgb(0 255 65 / 0.55); }
+
+/* Panels: dark glass with a green rim */
+.bg-card {
+  background-color: rgb(3 16 9 / 0.86);
+  box-shadow: inset 0 0 0 1px rgb(0 255 65 / 0.04), 0 8px 24px -16px rgb(0 0 0 / 0.9);
+}
+li.bg-card:hover,
+a.bg-card:hover,
+.bg-card:focus-within {
+  border-color: rgb(0 255 65 / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(0 255 65 / 0.08), 0 0 30px -10px rgb(0 255 65 / 0.45);
+}
+.bg-card pre,
+.cmd-block { border-color: rgb(0 255 65 / 0.2); }
+
+/* Navigation: green rule under the bar */
+header.sticky {
+  background-color: rgb(1 6 3 / 0.88);
+  background-image: linear-gradient(to right, transparent, rgb(0 255 65 / 0.6), transparent);
+}
+
+/* Code blocks: terminal green */
+.prose { --tw-prose-pre-bg: #010a04; --tw-prose-pre-code: #b9f3c6; }
+.prose a { text-decoration-color: rgb(0 255 65 / 0.45); }
+
+progress.bar::-webkit-progress-value { box-shadow: 0 0 10px rgb(0 255 65 / 0.7); }
+::selection { background: rgb(0 255 65 / 0.3); color: #ffffff; }
+* { scrollbar-color: rgb(0 255 65 / 0.35) transparent; }
+:focus-visible { outline-color: var(--color-neon); box-shadow: 0 0 0 4px rgb(0 255 65 / 0.18); }
+
+/* Glitch effect on main headings (added by scripts/matrix.ts as data-text) */
+.glitch { position: relative; display: inline-block; }
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glitch::before {
+    color: #00ff41;
+    text-shadow: -2px 0 #ff00c8;
+    animation: glitch-a 6s infinite steps(1);
+  }
+  .glitch::after {
+    color: #9dffb9;
+    text-shadow: 2px 0 #00e5ff;
+    animation: glitch-b 6s infinite steps(1);
+  }
+  .glitch:hover::before,
+  .glitch:hover::after { animation-duration: 0.9s; }
+}
+@keyframes glitch-a {
+  0%, 88%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  89% { opacity: 0.9; transform: translate(-3px, 1px); clip-path: inset(10% 0 60% 0); }
+  91% { opacity: 0.9; transform: translate(3px, -1px); clip-path: inset(55% 0 20% 0); }
+  93% { opacity: 0.9; transform: translate(-2px, 0); clip-path: inset(30% 0 40% 0); }
+  95% { opacity: 0; }
+}
+@keyframes glitch-b {
+  0%, 89%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  90% { opacity: 0.8; transform: translate(3px, 0); clip-path: inset(65% 0 5% 0); }
+  92% { opacity: 0.8; transform: translate(-3px, 1px); clip-path: inset(5% 0 75% 0); }
+  94% { opacity: 0.8; transform: translate(2px, -1px); clip-path: inset(40% 0 35% 0); }
+  96% { opacity: 0; }
+}
+
+/* Blinking block cursor for the logo */
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-blink { animation: cursor-blink 1.1s steps(1) infinite; }
+}
+@keyframes cursor-blink { 50% { opacity: 0; } }

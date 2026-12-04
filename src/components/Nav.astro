@@ -15,7 +15,7 @@ function isCurrentPage(section: string) {
 <header class="sticky top-0 z-50 border-b border-line bg-page/85 backdrop-blur">
   <nav class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5 sm:px-8 xl:h-16 xl:flex-nowrap xl:py-0" aria-label="Primary">
     <a href={url('/#home')} class="font-mono text-sm font-medium text-bright" aria-label={`${site.name} home`}>
-      <span class="text-emerald-400">~/</span>{site.logo}<span class="text-cyan-400">$</span>
+      <span class="text-emerald-400">~/</span>{site.logo}<span class="text-cyan-400">$</span><span class="cursor-blink ml-0.5 text-emerald-400" aria-hidden="true">_</span>
     </a>
 
     <!-- One horizontal line of links. Below 1280px it moves to its own row and scrolls sideways if it does not fit. -->
