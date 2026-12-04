@@ -24,7 +24,7 @@ export const site = {
   // TODO: replace with your real email address
   email: 'enamulhaque212366@gmail.com',
 
-  // File in /public. Replace public/resume.pdf with your own resume.
+  // File in /public. Built from resume/cv.json with `npm run resume` (also writes public/resume.docx).
   resume: 'resume.pdf',
 
   socials: [

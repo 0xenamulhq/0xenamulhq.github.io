@@ -1,0 +1,100 @@
+{
+  "_note": "Edit this file, then run `npm run resume` to rebuild public/resume.pdf and public/resume.docx. Keep every line true: recruiters and interviewers check.",
+  "name": "Enamul Haque",
+  "title": "Cybersecurity Practitioner | Web Application Penetration Testing",
+  "contact": [
+    "enamulhaque212366@gmail.com",
+    "0xenamulhq.github.io",
+    "linkedin.com/in/enamul-haque0",
+    "github.com/0xenamulhq"
+  ],
+  "summary": "Final-year CSE student focused on web application penetration testing: manual Burp Suite testing across the OWASP Top 10, from recon to exploitation, source-code root-cause analysis and fix-ready reports. Completed the TryHackMe Jr Penetration Tester path and all PortSwigger XSS labs; CCNA certified.",
+  "skills": [
+    {
+      "label": "Web Application Security",
+      "items": "OWASP Top 10, SQL injection, XSS, CSRF, SSRF, LFI/RFI, OS command injection, file upload, access control testing, HTTP request smuggling, vulnerability chaining, secure code review"
+    },
+    {
+      "label": "Tools",
+      "items": "Burp Suite, Nmap, Gobuster, FFuF, Feroxbuster, SQLmap, Metasploit, Wireshark, Kali Linux"
+    },
+    {
+      "label": "Security Operations",
+      "items": "SIEM (Splunk, Wazuh), log analysis, alert triage, MITRE ATT&CK, Autopsy, Volatility, OSINT"
+    },
+    {
+      "label": "Networking",
+      "items": "TCP/IP, subnetting, routing and switching, VLANs, DNS, DHCP, firewalls, packet analysis (CCNA)"
+    },
+    {
+      "label": "Programming and Development",
+      "items": "Python, Java, C, C++, PHP, JavaScript, SQL, Bash; Spring Boot, MySQL, Git"
+    }
+  ],
+  "projects": [
+    {
+      "name": "SecureVault",
+      "tech": "Java, Spring Boot, MySQL",
+      "link": "github.com/0xenamulhq/securevault",
+      "bullets": [
+        "Zero-knowledge password manager: browser-side AES-256-GCM encryption, so the server stores only ciphertext.",
+        "JWT authentication, TOTP two-factor login and account lockout; Strategy and Factory patterns for replaceable crypto."
+      ]
+    },
+    {
+      "name": "Security Portfolio and Study Platform",
+      "tech": "Astro, TypeScript",
+      "link": "0xenamulhq.github.io",
+      "bullets": [
+        "Built a 1,000+ page security knowledge base (554 topics, 300 commands, 24 labs) with search and revision.",
+        "Build check scans every published page for private content and CSP problems before deployment."
+      ]
+    },
+    {
+      "name": "CodeForge",
+      "tech": "C, C++, Java, PHP",
+      "link": "github.com/0xenamulhq/codeforge",
+      "bullets": [
+        "Educational compiler for C, C++ and Java subsets: lexer, parser, semantic analysis, TAC, execution; PHP web UI."
+      ]
+    },
+    {
+      "name": "Moviemania",
+      "tech": "PHP, MySQL",
+      "link": "",
+      "bullets": [
+        "Movie catalogue web app hardened with CSRF tokens and bcrypt password hashing."
+      ]
+    }
+  ],
+  "experience_title": "Hands-On Security Practice",
+  "experience": [
+    {
+      "name": "PortSwigger Web Security Academy",
+      "dates": "2026 - Present",
+      "bullets": [
+        "Completed all XSS labs; working through SQLi, access control, SSRF and request smuggling, with published write-ups."
+      ]
+    },
+    {
+      "name": "TryHackMe",
+      "dates": "2024 - Present",
+      "bullets": [
+        "Completed the Jr Penetration Tester path (recon, web exploitation, network services, privilege escalation); preparing for WEB1.",
+        "Write-ups that chain findings into impact, e.g. username enumeration plus a predictable reset token leading to account takeover."
+      ]
+    }
+  ],
+  "certifications": [
+    "CCNA, Cisco; Cybersecurity and Ethical Hacking, Cyber Bangla (Nov 2026)",
+    "TryHackMe: Jr Penetration Tester; SOC Level 1; Web Application Pentester Level 1 (WEB1, in progress)"
+  ],
+  "education": [
+    {
+      "degree": "B.Sc. in Computer Science and Engineering, Metropolitan University",
+      "school": "",
+      "dates": "Expected April 2027",
+      "details": "Coursework: Compiler Construction, Web Programming, OOP, Communication Engineering"
+    }
+  ]
+}
