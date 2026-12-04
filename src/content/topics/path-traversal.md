@@ -29,10 +29,13 @@
     "command-injection",
     "file-upload-vulnerabilities",
     "linux-filesystem-hierarchy",
-    "url-encoding"
+    "url-encoding",
+    "input-validation",
+    "server-side-request-forgery",
+    "sensitive-information-disclosure"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -49,7 +52,7 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: Path traversal",
+      "title": "PortSwigger Web Security Academy: Path traversal",
       "url": "https://portswigger.net/web-security/file-path-traversal",
       "kind": "tutorial"
     },
@@ -59,116 +62,150 @@
       "kind": "official"
     },
     {
-      "title": "CWE-22: Path Traversal",
+      "title": "CWE-22: Improper Limitation of a Pathname to a Restricted Directory",
       "url": "https://cwe.mitre.org/data/definitions/22.html",
       "kind": "standard"
+    },
+    {
+      "title": "HackTricks: path traversal / LFI",
+      "url": "https://book.hacktricks.wiki/",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "deep"
 }
 ---
 ## In plain words
 
-Imagine a library worker who fetches any book you name from the "public" shelf. If you ask for "the public shelf, then go up one level, then the staff safe", and the worker follows the words literally, you reach places you should never see. Path traversal (also called directory traversal) is asking an application for a file using `..` ("go up one folder") to climb out of the folder it meant to serve.
+Some features read a file whose name you provide: "download report `X`", "load template `Y`", "show image `Z`". Path traversal is giving a filename that escapes the intended folder — using `../` to climb up directories — so the app reads a file it never meant to expose, like the server's password file or its own configuration and secrets.
+
+Analogy: a librarian who fetches any book by the shelf code you write. You write a code that means "go up to the manager's office and bring the safe's contents," and because they just follow the path, they do.
 
 ## Definition
 
-Path traversal is a vulnerability where user input is used to build a file path and the attacker can make the path point **outside the intended directory**, reading (or sometimes writing) arbitrary files on the server.
+Path traversal (directory traversal, CWE-22) is a flaw where user input used to build a filesystem path is not properly constrained, letting an attacker use sequences like `../` to access files outside the intended directory. When it leads to reading files it is often grouped with Local File Inclusion (LFI).
 
 ## Why it matters
 
-It exposes source code, configuration files, private keys, database credentials and system files such as `/etc/passwd`. Those secrets often lead to a full compromise. The bug is common wherever an application serves files by name: downloads, images, templates, logs and language files.
+- It reads sensitive server files — config, credentials, source code, keys — which frequently chains into deeper compromise.
+- It is a classic, still-common bug and a frequent exam/bounty finding.
+- It teaches careful reasoning about filesystem paths and canonicalisation, which also underpins file-upload and LFI/RFI issues.
+
+## Mental model
+
+> **Any user input that becomes part of a file path is a chance to escape the intended folder. The attack is navigation (`../`, absolute paths, encodings); the defence is to never let input choose the path — resolve and confirm the final path stays inside an allowed base directory.**
+
+Questions:
+
+1. **Does input build a path?** A filename/parameter used to open, read or include a file.
+2. **Can I navigate out?** `../` sequences, absolute paths, or encodings of them.
+3. **What is worth reading?** Config/secrets, credentials, source, keys, logs; or writing/including for higher impact.
 
 ## Core concepts
 
-- `..` means "parent directory". `../../etc/passwd` climbs two levels, then enters `etc`.
-- **Absolute paths**: some programs accept `/etc/passwd` directly if no base folder is forced.
-- **Encoding**: `%2e%2e%2f` is the URL-encoded form of `../`. Double encoding (`%252e`) targets applications that decode twice.
-- **Sanitising that fails**: removing `../` once turns `....//` back into `../`.
-- **Extension and prefix checks**: some code requires a certain start or end of the file name, and tricks such as a null byte are used against old systems.
-- **Windows** accepts both `\` and `/` and has special names.
-- **Canonical path**: the real, fully resolved path after `..`, links and encoding are processed. Checking this is the reliable defence.
+- **Relative traversal**: `../../../etc/hostname`-style climbing out of the base directory.
+- **Absolute path injection**: supplying a full path when the app expected a bare name.
+- **Canonicalisation**: resolving a path to its real, absolute form; defences must canonicalise *then* check, because `a/../b` and encodings resolve to the same place.
+- **Encoding bypasses**: URL-encoding, double-encoding and Unicode forms of `../` that defeat naive string filters.
+- **LFI/RFI**: local/remote file inclusion, where the read file is also *interpreted* (e.g. included as code), raising impact toward execution.
 
 ## How it works
 
-A page that shows product images:
+The app concatenates user input into a path and opens the result. If it does not constrain the path, input containing navigation sequences resolves to a file outside the intended directory, and the app returns its contents. In a lab you confirm by requesting a known file outside the base directory and seeing it returned; the exact sequence (how many `../`, whether encoding is needed) depends on the app's weak filtering. The defence principle is the same everywhere: resolve the final path and verify it is still within the allowed base.
 
-```http
-GET /image?filename=shirt.png HTTP/1.1
-Host: shop.example.test
-```
+## Deep dive
 
-The server code:
+### Canonicalise, then check — in that order
+The robust defence is: build the full path, resolve it to its canonical absolute form (collapsing `..` and symlinks, decoding), then verify it starts with the allowed base directory. Checking *before* resolving is the classic mistake, because `base/../../etc/x` passes a naive "starts with base" check on the raw string but resolves elsewhere. Order matters, and this one idea defeats the whole family.
 
-```python
-BASE = "/var/www/images/"
-def image():
-    name = request.args["filename"]
-    return open(BASE + name, "rb").read()    # vulnerable
-```
+### Blocklists lose to encoding
+Filtering the literal string `../` fails: attackers use URL-encoding (`%2e%2e%2f`), double-encoding, backslashes on some platforms, and Unicode variants. As with other injection defences, allowlisting the *result* (the resolved path must be inside the base) beats blocklisting the *input*.
 
-Request:
+### From read to execute (LFI)
+When the traversed file is not just read but *included/interpreted* (LFI in PHP-style stacks), impact can escalate from disclosure to code execution — for example by getting attacker-influenced content into a file that then gets included. Recognising "is this file read, or read-and-run?" tells you the ceiling of impact.
 
-```http
-GET /image?filename=../../../etc/passwd HTTP/1.1
-```
+### The best loot is boring files
+Experienced testers go for high-value, predictable files: application config and `.env` (database creds, API keys), source code, private keys, and framework-specific secrets. Reading those usually chains into far more than the traversal itself — which is why a "file read" bug is often rated high.
 
-The server opens `/var/www/images/../../../etc/passwd`, which resolves to `/etc/passwd`, and returns it.
+## Worked example
 
-## Worked example: testing step by step
+On PortSwigger's path-traversal labs:
 
-In an authorised lab, with one parameter that looks like a file name:
-
-1. Request a normal file to see the behaviour.
-2. Try a traversal that leads to a harmless, well-known file: `../../../etc/passwd` on Linux, or `..\..\..\windows\win.ini` on Windows.
-3. If it is blocked, change one thing at a time and note the response:
-   - Encoded: `..%2f..%2f..%2fetc%2fpasswd`
-   - Double encoded: `..%252f..%252f..%252fetc%252fpasswd`
-   - Nested: `....//....//....//etc/passwd` (works if the app removes `../` once)
-   - Absolute: `/etc/passwd` (works if no base is added)
-4. When a file is returned, you have proof. Record the request and the single file you read, then stop.
+1. Find a feature that loads a file by a parameter (often an image or download).
+2. Request a known file outside the intended directory; work through the labs that add filters (encoding, base-directory checks, extension requirements) and see which bypass each needs.
+3. For each, note the file you read and what it would expose (and thus the real-world impact).
 
 ## Attack scenarios
 
-- Reading configuration and credential files.
-- Reading application source code to find more bugs.
-- Writing a file outside the upload folder through traversal in an upload file name.
-- Reaching internal log files that contain session tokens.
-- Chaining with other bugs: a traversal read of a key file used to sign tokens.
+- Reading config/`.env`, source code, private keys, credentials, logs.
+- Chaining disclosed secrets into database/cloud/API access.
+- LFI escalating to code execution where included files are interpreted.
+- Combined with file upload: write/overwrite files via traversal in the filename.
+
+## Whitebox: source to sink
+
+Vulnerable (input concatenated into a path):
+
+```python
+# SOURCE: ?file=   SINK: open() on a built path
+path = os.path.join("/srv/reports", request.args["file"])
+return open(path).read()      # ../ escapes /srv/reports
+```
+
+Safer (resolve, then confirm it stays in the base; prefer an ID→path map):
+
+```python
+base = "/srv/reports"
+path = os.path.realpath(os.path.join(base, request.args["file"]))
+if not path.startswith(base + os.sep):   # canonicalise THEN check
+    abort(400)
+return open(path).read()
+# best: map an opaque id to a known file, so input never touches the path
+```
+
+In review, find file-opening/including sinks fed by user input and confirm the final resolved path is constrained to a base directory (or, better, input only selects from a fixed set).
 
 ## Common mistakes
 
-- Blocking the text `../` instead of resolving the path.
-- Decoding input after the check.
-- Checking only the beginning of the string, which a relative path can still escape.
-- Serving files directly from the application's working directory.
+- **Testers**: giving up after `../` is filtered instead of trying encodings; not targeting high-value files.
+- **Developers**: blocklisting `../`; checking the raw string before resolving; using user input directly in paths; allowing absolute paths.
 
 ## Defences
 
-- Avoid user-controlled file names. Map an ID or key to a file server-side (`/image?id=42` looks up the real name in a table).
-- If you must accept a name, resolve it to a canonical path and verify that it still starts with the allowed base:
+1. **Avoid user input in paths**: map an opaque identifier to a known file.
+2. **If a name is needed, canonicalise then verify** the resolved path is within the allowed base directory.
+3. **Decode fully before validating**; reject absolute paths and traversal sequences after decoding.
+4. **Least privilege** for the app's filesystem access; store sensitive files outside served directories.
 
-```python
-import os
-BASE = os.path.realpath("/var/www/images")
-requested = os.path.realpath(os.path.join(BASE, request.args["filename"]))
-if os.path.commonpath([BASE, requested]) != BASE:
-    abort(404)
-return open(requested, "rb").read()
-```
+## Practise this (labs, in order)
 
-- Allow only a small character set such as letters, digits, dot and dash, and a fixed list of extensions.
-- Run the application as a user that cannot read sensitive files, and keep secrets outside the web tree.
+1. **PortSwigger — all path traversal labs** (basic, then the filter-bypass variants): https://portswigger.net/web-security/file-path-traversal
+2. **OWASP Path Traversal** for the attack overview: https://owasp.org/www-community/attacks/Path_Traversal
+3. **HackTricks — path traversal / LFI** for encodings and target files: https://book.hacktricks.wiki/
 
-## Practical exercises
+## Chains
 
-1. Complete the basic PortSwigger file path traversal lab and then the one with a "filter removes ../" defence.
-2. In your own app, search the code for file reads that use a request parameter. Rewrite one with the realpath check.
-3. Explain why `....//` defeats a simple replace.
+- **Path traversal → read .env/config → DB/cloud/API credentials → deeper access**.
+- **LFI → code execution** where included files are interpreted.
+- **File upload + traversal in filename → write/overwrite files** (combine with file-upload page).
+Drill in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, search **"path traversal"**, **"directory traversal"**, **"LFI"** — note the file read and what it unlocked: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. What is path traversal, and how does it relate to LFI?
+2. Why must you canonicalise before checking the base directory?
+3. Why do `../` blocklists fail?
+4. What files would you target, and why does that make it high severity?
+5. What is the most robust design to avoid it entirely?
 
 ## Revision questions
 
-1. What does `../` do in a path?
-2. Why does removing `../` from input once not fix the bug?
-3. What is a canonical path and why does checking it work?
-4. Give two other encodings an attacker may try.
-5. Why is mapping an ID to a file better than accepting a file name?
+1. What sequence is the signature of path traversal?
+2. In what order must you canonicalise and check?
+3. Why are string blocklists weak?
+4. What turns a file read into code execution?
+5. What is the safest way to let users pick a file?

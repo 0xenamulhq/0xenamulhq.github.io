@@ -14,10 +14,13 @@
     "race-conditions",
     "broken-access-control",
     "authentication-vulnerabilities",
-    "password-reset-vulnerabilities"
+    "password-reset-vulnerabilities",
+    "authentication",
+    "input-validation",
+    "api-testing"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -34,101 +37,161 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: Business logic vulnerabilities",
+      "title": "PortSwigger Web Security Academy: Business logic vulnerabilities",
       "url": "https://portswigger.net/web-security/logic-flaws",
       "kind": "tutorial"
-    },
-    {
-      "title": "OWASP: Business Logic Testing",
-      "url": "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/10-Business_Logic_Testing/",
-      "kind": "official"
     },
     {
       "title": "CWE-840: Business Logic Errors",
       "url": "https://cwe.mitre.org/data/definitions/840.html",
       "kind": "standard"
+    },
+    {
+      "title": "OWASP Web Security Testing Guide: Business Logic Testing",
+      "url": "https://owasp.org/www-project-web-security-testing-guide/",
+      "kind": "official"
+    },
+    {
+      "title": "HackTricks: business logic",
+      "url": "https://book.hacktricks.wiki/",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "deep"
 }
 ---
 ## In plain words
 
-Most bugs are "the code does something the programmer did not mean". Business logic flaws are "the code does exactly what it was written to do, but nobody thought of the **weird way a person might use it**". A shop lets you order -1 items and the total goes negative. No exploit string, no scanner alarm, just a sensible person asking "what if I do this out of order?"
+Most bugs are the app doing something *wrong* (running your code). Business logic bugs are the app doing exactly what it was *told*, but the rules were flawed. There is no malformed input — you just use the feature in a way the designers did not anticipate: a negative quantity that credits you, a discount applied twice, skipping the payment step, changing a price the client was trusted to send. The app happily obeys its own broken rules.
+
+Analogy: a vending machine that gives change before checking the coin is real, or that lets you press "refund" and "dispense" at the same time. Nothing is "hacked"; the *process* was designed wrong.
 
 ## Definition
 
-A business logic vulnerability is a flaw in the design or implementation of an application's rules (workflow, pricing, limits, state) that lets a user achieve an outcome the business did not intend, using normal features in unexpected ways.
+Business logic vulnerabilities (CWE-840) are flaws in the design and implementation of an application's workflows and rules that allow unintended behaviour, typically by making assumptions about how users will interact that an attacker deliberately violates. They are logic flaws, not input-handling flaws.
 
 ## Why it matters
 
-Scanners cannot find these because there is no malicious pattern; only a person who understands the rules can. They can lose money, bypass payments and break trust, so they are valued findings.
+- They cause **direct financial and fraud impact** (free goods, money, bypassed limits) and are highly valued in bounties.
+- Automated tools cannot find them — they require understanding the *intended* process and imagining misuse, which is a senior, high-value skill.
+- They force you to think like a designer and an abuser at once, sharpening the whole craft.
+
+## Mental model
+
+> **Map the intended workflow as a state machine, then attack the assumptions between states: what if a step is skipped, repeated, reordered, done with an unexpected value, or done by the wrong party? Business logic bugs live in the gaps the happy path never explores.**
+
+Questions on every multi-step feature:
+
+1. **What does the app assume I will do?** (Follow steps in order, send sane values, not tamper with hidden fields.)
+2. **What happens if I break each assumption?** Skip a step, replay one, send a negative/huge/zero value, change a "server-should-own" field.
+3. **Who is trusted with what?** Values the client sends (price, discount, role) that the server should compute itself.
 
 ## Core concepts
 
-- **Trusting the client**: prices, quantities and roles in hidden fields or JSON.
-- **Flawed assumptions**: "users follow the pages in order", "numbers are positive", "a coupon is used once".
-- **Workflow skipping**: jumping to step 3 without finishing step 2.
-- **Edge values**: negative, zero, huge numbers, rounding, integer overflow.
-- **Inconsistent state**: two features that each look correct but conflict.
-- **Domain rules**: you must know what the system is supposed to do.
+- **Trusting client-side values**: prices, totals, discounts, user IDs, roles sent from the browser and not re-validated server-side.
+- **Workflow/step bypass**: reaching a later state without completing required earlier ones (skip payment, skip verification).
+- **Insufficient value validation**: negative numbers, zero, extreme values, type confusion producing unintended outcomes.
+- **Flawed assumptions about sequence/quantity**: replaying actions, doing them out of order, or concurrently (overlaps with race conditions).
+- **Abuse of legitimate features**: using discounts, referrals, refunds or limits in combinations never intended.
 
 ## How it works
 
-```http
-POST /cart HTTP/1.1
-Content-Type: application/json
+The developer implemented the "normal" path and assumed users follow it. An attacker does not: they intercept requests and change values the server trusted, skip or reorder steps, or repeat actions. Because the input is well-formed and the app is doing what its rules say, nothing errors — the outcome is just wrong (money lost, limits bypassed). You find these by understanding the feature's purpose, then systematically testing each assumption in Burp. There is no single payload; there is a method of questioning every step.
 
-{"productId": 7, "quantity": 1, "price": 1200}
-```
+## Deep dive
 
-If the server uses the `price` from the request, setting `"price": 1` buys the item for 1. Even without a price field, `"quantity": -5` on a cheap item beside an expensive one can make the total small.
+### The server must own anything that matters
+The deepest root cause is trusting the client with authoritative data. Prices, discounts, totals, user identity, roles, quantities-allowed — if the browser sends them and the server uses them without recomputing/validating, an attacker changes them. The principle: **the client proposes, the server decides.** Re-derive every security- or money-relevant value server-side from trusted data.
 
-## Worked example: map, then break the rules
+### Think in states and transitions
+Model the feature as states (cart → address → payment → confirmation) and transitions. Then ask, for each transition, whether the server enforces that prerequisites were met. Many logic bugs are "I reached confirmation without a valid payment state." Drawing the state machine, including the states the designer did not draw, is the expert technique (it also connects to race conditions, which exploit *transient* states).
 
-1. Walk through the feature normally and write the intended steps (add to cart, address, payment, confirm).
-2. List assumptions at each step ("price comes from the server", "step 2 must precede 3").
-3. Test each assumption in Burp: change values, remove parameters, replay step 3 straight after step 1, reuse a coupon, use a negative quantity.
-4. Record the first case where the application accepts something the business would not want, and the money or data impact.
+### Validation is about meaning, not format
+Input validation (type/length) does not catch "quantity = -5 credits my account" because `-5` is a valid integer. Logic validation is semantic: quantities are positive, discounts within policy, dates ordered, totals recomputed. Testers probe the *meaning* of values, not just their shape.
 
-Fix: compute everything important on the server.
+### These bugs are unique per app
+Unlike XSS or SQLi, logic bugs do not transfer as payloads; each app's rules differ. What transfers is the *method*: understand the intent, enumerate assumptions, violate them. This is why logic testing is a reasoning skill and why it pays — fewer people do it well.
 
-```python
-price = db.get_price(product_id)              # never from the client
-if quantity < 1 or quantity > 10: abort(400)
-order.require_state("address_confirmed")      # enforce the workflow
-```
+## Worked example
+
+On PortSwigger's business-logic labs:
+
+1. For each lab, write the intended workflow and the assumption the designer made.
+2. Break it in Burp: tamper a trusted value (price/discount/quantity/role), skip or reorder a step, or send an unexpected value (negative, zero, huge).
+3. Confirm the unintended outcome (cheaper/free purchase, bypassed check, elevated access).
+4. State the flawed assumption — that is the finding and the report.
 
 ## Attack scenarios
 
-- Changing prices or discounts in requests.
-- Skipping the payment step.
-- Stacking discounts or reusing gift cards.
-- Using a refund or cancel feature after receiving goods.
-- Exploiting rounding differences between currencies.
+- Buying items for an altered or negative price; applying discounts beyond policy.
+- Skipping payment, email verification, or an approval step.
+- Exceeding limits ("one per customer", stock) by replay or reorder.
+- Privilege or workflow bypass by sending values the server should own.
+
+## Whitebox: source to sink
+
+Vulnerable (trusts a client-sent price/total):
+
+```python
+# SOURCE: client sends the price   SINK: order uses it directly
+total = float(request.json["price"]) * request.json["qty"]   # both attacker-controlled
+charge(user, total)
+```
+
+Safer (server owns authoritative values; validate semantics):
+
+```python
+item = Catalog.get(request.json["itemId"])     # server looks up the real price
+qty = int(request.json["qty"])
+if qty < 1 or qty > item.max_per_order: abort(400)   # semantic validation
+total = item.price * qty                        # computed server-side
+# enforce workflow: verify payment state before confirming the order
+```
+
+In review, find security/money-relevant values taken from the client and used without server-side recomputation, and workflow steps not guarded by prerequisite checks.
 
 ## Common mistakes
 
-- Validating only on the front end.
-- Checking rules in one place but not others (API vs web page).
-- No server-side state machine for multi-step flows.
+- **Testers**: only running payload-based tests and missing logic entirely; not mapping the workflow.
+- **Developers**: trusting client-sent prices/roles/quantities; enforcing steps only in UI order; validating format but not meaning; assuming users follow the happy path.
 
 ## Defences
 
-- Treat all client input as untrusted; recompute prices and totals on the server.
-- Enforce order of steps with server-side state.
-- Validate ranges and types, and add unit tests for unusual inputs.
-- Log and alert on odd business events (negative totals, repeated coupons).
-- Write abuse cases during design.
+1. **Server owns authoritative data**: recompute prices/totals/roles from trusted sources.
+2. **Enforce workflow state server-side**: each step checks prerequisites.
+3. **Semantic validation**: sensible ranges, signs, and policy limits.
+4. **Threat-model features** at design time, asking how each step could be abused.
+5. Make operations atomic where limits/money are involved (see race conditions).
 
-## Practical exercises
+## Practise this (labs, in order)
 
-1. Do the PortSwigger lab "Excessive trust in client-side controls".
-2. For an app you know, list five assumptions its checkout makes.
+1. **PortSwigger — all business logic labs** (value tampering, step bypass, assumption breaks): https://portswigger.net/web-security/logic-flaws
+2. **OWASP WSTG — Business Logic Testing** for the methodology: https://owasp.org/www-project-web-security-testing-guide/
+3. **HackTricks — business logic** for idea lists: https://book.hacktricks.wiki/
+
+## Chains
+
+- **Price/discount tampering → financial loss** (direct).
+- **Step bypass → skip payment/verification → fraud or access**.
+- **Logic flaw + race condition → amplify limit bypass** (combine with race conditions).
+Drill in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, search **"business logic"**, **"price manipulation"**, **"logic flaw"** — note the flawed assumption each exploited: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. How do business logic bugs differ from injection/XSS?
+2. Why can't scanners find them?
+3. What is the single most common root cause?
+4. How do you approach testing a multi-step feature?
+5. Why is semantic validation different from input validation?
 
 ## Revision questions
 
-1. Why can scanners not find logic flaws?
-2. What does "trusting the client" mean?
-3. Give an example of workflow skipping.
-4. Which edge values should you test?
-5. How do you defend against them?
+1. In a logic bug, is the input malformed?
+2. What principle governs who owns prices and roles?
+3. Name three assumptions you deliberately break.
+4. Why don't logic bugs transfer as payloads between apps?
+5. What design-time practice helps prevent them?

@@ -30,10 +30,12 @@
     "command-injection",
     "mime-types",
     "cross-site-scripting-xss",
-    "server-side-request-forgery"
+    "server-side-request-forgery",
+    "input-validation",
+    "xml-external-entity"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -50,7 +52,7 @@
   ],
   "references": [
     {
-      "title": "PortSwigger: File upload vulnerabilities",
+      "title": "PortSwigger Web Security Academy: File upload vulnerabilities",
       "url": "https://portswigger.net/web-security/file-upload",
       "kind": "tutorial"
     },
@@ -63,93 +65,150 @@
       "title": "CWE-434: Unrestricted Upload of File with Dangerous Type",
       "url": "https://cwe.mitre.org/data/definitions/434.html",
       "kind": "standard"
+    },
+    {
+      "title": "HackTricks: file upload",
+      "url": "https://book.hacktricks.wiki/",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "deep"
 }
 ---
 ## In plain words
 
-A file upload feature lets strangers put a file **on your server**. That is a strong power. If the server stores a file called `photo.jpg` that is really a script, and later runs it, the stranger is running code on your machine. A safe uploader treats every uploaded file as hostile: it checks what it really is, renames it, stores it somewhere nothing is executed, and serves it carefully.
+Lots of sites let you upload a file: a profile picture, a CV, a document. File upload vulnerabilities are when the server mishandles what you upload, most dangerously when it lets you upload a file the server will later **execute as code** (a web shell), or stores it where it becomes a stored XSS, or lets you overwrite other files. "Upload your avatar" becomes "run my code on your server."
+
+Analogy: a gallery that lets visitors hang their own paintings. If one visitor hangs a working light switch wired to the building's mains, and staff flip it thinking it is art, the visitor now controls the building's power.
 
 ## Definition
 
-File upload vulnerabilities arise when an application accepts user files without enough validation of their name, type, content, size or storage location. Results range from stored XSS to full remote code execution.
+File upload vulnerabilities (CWE-434) occur when an application accepts user-uploaded files without adequately validating type, content, name and storage location, allowing execution of uploaded code, stored client-side attacks, file overwrite, or denial of service.
 
 ## Why it matters
 
-Profile pictures, CV uploads, attachments and import tools are everywhere. A single weak check can let an attacker place a script in a folder that the web server executes, which gives them control of the server.
+- The high end is **remote code execution** via an executable upload — one of the most impactful web outcomes.
+- Even without RCE, uploads cause stored XSS (SVG/HTML), SSRF/XXE (SVG, documents), and overwrite bugs.
+- Upload features are everywhere and frequently misconfigured, making them a reliable bounty and exam target.
+
+## Mental model
+
+> **An upload is attacker-controlled bytes placed on the server. The question is always: can I influence *what* the file is (type/content), *where* it lands (path/name), and *whether it runs* when accessed? The worst case is a file the server executes; the next worst is a file another user's browser executes.**
+
+Three levers:
+
+1. **Type/content**: can I make the server accept executable or active content (a script, an SVG/HTML, an XML-backed format)?
+2. **Location/name**: can I control where it is stored (path traversal in the filename) or overwrite something?
+3. **Execution/serving**: will the server run it (in a web-executable directory) or serve it so a browser runs it?
 
 ## Core concepts
 
-- **Upload request**: a `multipart/form-data` body with a file name, a `Content-Type` and the bytes.
-- **Three things the client controls**: the **file name** (and extension), the declared **Content-Type**, and the **content**. All three can be forged.
-- **Executable on the server**: scripts such as `.php`, `.jsp`, `.aspx` run if they land in a folder the web server executes.
-- **Client-side activity**: an uploaded `.html` or `.svg` can run JavaScript when another user opens it, causing stored XSS.
-- **Magic bytes**: the first bytes of a file identify its real type (for example a PNG starts with `\x89PNG`).
-- **Path in the name**: a name containing `../` may place the file elsewhere (path traversal).
-- **Processing**: libraries that resize images or read documents can be exploited with crafted files (such as XML in Office files, leading to XXE).
+- **Web shell**: an uploaded server-side script that, when requested, executes commands — the RCE path.
+- **Content-type vs real content**: the client-sent `Content-Type` and the extension are attacker-controlled; the server must check the actual content and enforce its own type.
+- **Dangerous "image" formats**: SVG is XML and can carry scripts/XXE; some image metadata can carry payloads.
+- **Executable directories**: files uploaded into a directory the web server will execute (by extension/handler) are the RCE risk.
+- **Filename handling**: path traversal in the filename (`../../`), null bytes, and double extensions are classic bypasses of naive checks.
 
 ## How it works
 
-```http
-POST /avatar HTTP/1.1
-Host: app.example.test
-Content-Type: multipart/form-data; boundary=----X
+The app accepts a file and stores it. If it trusts the client's extension/`Content-Type`, an attacker uploads active content disguised as an allowed type. If that file lands somewhere the server executes scripts and is then requested, the code runs on the server. If instead the file is served to other users (an avatar that is actually SVG/HTML), the attacker gets stored XSS. If the filename is used unsafely, traversal can place or overwrite files elsewhere. In a lab you test by uploading benign proofs (a harmless script that proves execution, an SVG that proves rendering) and observing the server's handling; the exact bypass depends on how the (weak) validation was written.
 
-------X
-Content-Disposition: form-data; name="image"; filename="me.png"
-Content-Type: image/png
+## Deep dive
 
-(bytes of the file)
-------X--
-```
+### The RCE condition is "executable + reachable"
+An uploaded script is only dangerous if the server will *execute* it and you can *reach* it. Many bypass techniques exist to get a disallowed extension accepted, but the impact hinges on the storage directory's handler configuration. This is why a core defence is storing uploads **outside the web root** (or in storage that never executes), so even a smuggled script is inert. Understanding the two-part condition stops you over- or under-rating a finding.
 
-The server reads the `filename`, the `Content-Type` and the bytes. A weak server trusts the first two.
+### "It's an image" is not a safe type
+SVG is XML and can contain script (stored XSS) or external entities (XXE/SSRF). Office documents and PDFs are structured formats with their own risks. So "we only allow images/documents" is not automatically safe; the *format's* capabilities matter, and content must be validated and ideally re-encoded (e.g. re-rasterising images) to strip active content.
 
-## Worked example: a type check that checks the wrong thing
+### Naive validation and its bypasses
+Checking only the extension or the client `Content-Type` fails because both are attacker-set. Classic bypasses target weak logic: double extensions, case tricks, trailing characters, null bytes on old stacks, and traversal in the filename. The robust approach is a strict **allowlist of types validated by content**, server-generated random filenames, and a non-executable storage location — which defeats the whole family at once rather than playing bypass whack-a-mole.
 
-1. The application only accepts files whose `Content-Type` header is `image/png` or `image/jpeg`.
-2. A tester intercepts the upload in Burp Repeater. The file is a harmless text file named `test.txt`, but the tester edits the part header to `Content-Type: image/png`. The server accepts it. The check was reading something the client controls.
-3. In an authorised lab where the target runs PHP, the same bypass with a proof-of-concept file, for example a script that only prints a fixed marker string, shows whether the server would execute an upload that lands in a web folder. The report is the marker in the response, nothing more.
+### Filenames are a path-traversal vector
+If the app uses the uploaded filename to build the storage path, `../../` in the name can place the file outside the intended folder or overwrite files. Never trust the uploaded name; generate your own. This ties the topic to path traversal.
 
-Fixes that work: allow only specific extensions, verify the **content**, rename the file to a random name, store it outside the web root (or in object storage with no execution), and serve it with a safe `Content-Type`.
+## Worked example
+
+On PortSwigger's file-upload labs:
+
+1. Observe what the app accepts and how it validates (extension? content-type? content?).
+2. For the RCE labs, upload a benign proof the lab expects, into a path that gets executed, and confirm execution.
+3. For the content labs, upload an SVG/HTML and see whether it is served such that a browser executes it (stored XSS).
+4. Try the bypass labs (content-type, extension tricks, traversal in filename), noting which validation each defeats.
 
 ## Attack scenarios
 
-- **Remote code execution** by uploading a script into an executable folder.
-- **Stored XSS** through an uploaded `.html` or `.svg` file that runs on your domain.
-- **Overwriting** an existing file, for example a configuration file, using a crafted name.
-- **Path traversal** in the file name to reach a sensitive location.
-- **Denial of service** with huge files or decompression bombs.
-- **Exploiting the parser**: an image or document that targets the library which reads it.
-- **Server-side request forgery** through a feature that fetches a file from a URL.
+- Remote code execution via a web shell in an executable directory.
+- Stored XSS via SVG/HTML uploads served to other users.
+- XXE/SSRF via XML-backed uploads (SVG, documents).
+- File overwrite or placement via path traversal in the filename.
+- Denial of service via huge files or decompression bombs.
+
+## Whitebox: source to sink
+
+Vulnerable (trusts extension; stores in web root with user filename):
+
+```php
+$name = $_FILES['avatar']['name'];                 // attacker-controlled
+move_uploaded_file($_FILES['avatar']['tmp_name'], "/var/www/html/uploads/$name"); // executable, user-named
+```
+
+Safer (validate content; random name; store outside web root; serve safely):
+
+```php
+$type = mime_from_content($_FILES['avatar']['tmp_name']);   // check real content
+if (!in_array($type, ['image/png','image/jpeg'])) abort(400);
+$name = random_token() . '.png';                            // server-generated name/extension
+move_uploaded_file($tmp, "/srv/uploads/$name");             // outside web root, non-executable
+// re-encode images; serve downloads with a safe Content-Type and Content-Disposition
+```
+
+In review, find upload handlers and check: content-based type validation, server-generated filenames, non-executable storage outside the web root, size limits, and safe serving.
 
 ## Common mistakes
 
-- Block lists of extensions (`.php` blocked, `.phtml` or `.PhP` forgotten).
-- Trusting the `Content-Type` header.
-- Keeping the original name and storing under the web root.
-- Serving user files from the main domain.
+- **Testers**: only trying to upload `.php`; not testing SVG/HTML for stored XSS or filename traversal.
+- **Developers**: validating extension/`Content-Type` only; storing in an executable web directory; using the uploaded filename; not re-encoding images; no size limits.
 
 ## Defences
 
-- Use an **allow-list** of extensions and of content types, and check the real content (magic bytes), not only the name.
-- Generate a new random file name and drop the user's name and path.
-- Store uploads outside the web root or in object storage, in a location where execution is disabled.
-- Serve downloads with a fixed `Content-Type`, `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment` where possible.
-- Put user content on a separate domain with no cookies for your main site.
-- Limit size and count, scan with antivirus where appropriate, and re-encode images instead of storing the original.
+1. **Allowlist types validated by actual content**, not extension or client `Content-Type`.
+2. **Store outside the web root** (or in object storage that never executes); serve via a handler, not direct execution.
+3. **Generate random filenames/extensions**; never use the uploaded name in a path.
+4. **Re-encode images**; strip active content; set size limits.
+5. Serve downloads with safe `Content-Type` and `Content-Disposition`.
 
-## Practical exercises
+## Practise this (labs, in order)
 
-1. Complete the PortSwigger lab where the `Content-Type` is checked and write down what you changed.
-2. Write the upload handler for a profile photo with an allow-list, a random name and a size limit.
-3. List the places where your own app lets users upload anything, including import features.
+1. **PortSwigger — all file upload labs** (web shell, bypasses, SVG/content): https://portswigger.net/web-security/file-upload
+2. **OWASP File Upload Cheat Sheet** for the full defence list: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+3. **HackTricks — file upload** for bypass techniques and format tricks: https://book.hacktricks.wiki/
+
+## Chains
+
+- **File upload → web shell → RCE → escalation** (see command injection / privesc downstream).
+- **SVG/HTML upload → stored XSS → account takeover**.
+- **XML-backed upload → XXE → SSRF/file read** (combine with XXE page).
+- **Filename traversal → overwrite a sensitive file**.
+Drill in the [Chaining playbook](../chaining/).
+
+## Study real reports
+
+- **HackerOne Hacktivity**, search **"file upload"**, **"unrestricted file upload"**, **"SVG XSS"**: https://hackerone.com/hacktivity
+- Note whether impact was RCE, stored XSS, or XXE, and which validation failed.
+
+## Interview questions
+
+1. What two conditions must hold for an upload to give RCE?
+2. Why is SVG a dangerous "image" type?
+3. Why are extension and `Content-Type` checks insufficient?
+4. How does storing uploads outside the web root help?
+5. How can a filename lead to path traversal?
 
 ## Revision questions
 
-1. Which three parts of an upload can an attacker control?
-2. Why is a block list of dangerous extensions weak?
-3. Why is the `Content-Type` header not a reliable check?
-4. How can an uploaded SVG or HTML file cause stored XSS?
-5. Name four defences that together make uploads safe.
+1. What is a web shell?
+2. Name two risks of allowing SVG uploads.
+3. What should the server use instead of the uploaded filename?
+4. Where should uploads be stored?
+5. What is the robust approach to type validation?
