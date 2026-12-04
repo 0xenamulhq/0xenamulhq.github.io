@@ -34,13 +34,13 @@ function startRain() {
     canvas!.height = Math.floor(window.innerHeight * ratio);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     cols = Math.ceil(window.innerWidth / size);
-    drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -50));
+    drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -20));
     ctx!.fillStyle = '#010603';
     ctx!.fillRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
   function frame() {
-    ctx!.fillStyle = 'rgba(1, 6, 3, 0.07)'; // fade the previous frame to leave trails
+    ctx!.fillStyle = 'rgba(1, 6, 3, 0.05)'; // fade the previous frame to leave trails
     ctx!.fillRect(0, 0, window.innerWidth, window.innerHeight);
     ctx!.font = `${size}px "JetBrains Mono Variable", monospace`;
     for (let i = 0; i < cols; i++) {
@@ -50,7 +50,7 @@ function startRain() {
         ctx!.fillStyle = head ? '#d6ffe0' : '#00ff41';
         ctx!.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * size, y);
       }
-      if (y > window.innerHeight && Math.random() > 0.975) drops[i] = 0;
+      if (y > window.innerHeight && Math.random() > 0.94) drops[i] = 0;
       drops[i]++;
     }
   }
