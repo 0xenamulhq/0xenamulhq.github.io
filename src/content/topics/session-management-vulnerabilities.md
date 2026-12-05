@@ -132,10 +132,31 @@ On PortSwigger's authentication/session labs:
 
 ## Attack scenarios
 
-- Hijacking a session via XSS (no `HttpOnly`), network capture (no HTTPS), or a leaked URL token.
-- Session fixation: pre-setting a token so the attacker shares the victim's post-login session.
-- Guessing predictable tokens.
-- Replaying a token after the user "logged out" because the server never invalidated it.
+The full session lifecycle has four stages — creation, tracking, expiry, termination — and each one has its own failure modes:
+
+- **Creation**: predictable or low-entropy session IDs that can be guessed or brute-forced; no new ID issued at login, so a pre-login (fixated) token carries straight into the authenticated session.
+- **Tracking**: the server trusts the session cookie/token for *authentication* but skips a fresh *authorization* check on each request — e.g. an endpoint reads `user_id` from the session but never re-checks whether that user may access the specific resource requested (IDOR riding on a valid session).
+- **Expiry**: no idle timeout, so a session left open indefinitely stays valid; no absolute timeout, so a token issued days ago is still accepted; expired sessions that the server fails to actually reject.
+- **Termination (logout)**: "logout" that only clears the cookie client-side while the session stays valid server-side — the old token still works if replayed (e.g. pulled from Burp's HTTP history) even after the user believes they've logged out.
+- **Hijacking**: stealing a valid token via XSS (defeated by `HttpOnly`), network capture over plain HTTP (defeated by `Secure`+HTTPS), or a token leaked in a URL, referrer header, or log file.
+- **Fixation**: an attacker plants a known session ID (via a link or a response header before login) so that once the victim authenticates, the attacker's pre-known token becomes a valid, authenticated session.
+- **Cross-site request riding**: missing `SameSite` lets a session cookie ride along with a forged cross-site request (CSRF), even though the session itself was never stolen.
+- **Client-side trust mistaken for access control**: a UI that merely *hides* an admin button or page from non-admin users, while the underlying API endpoint performs no server-side role check — anyone who calls the endpoint directly (via Burp Repeater, not the UI) gets the privileged result regardless of what the client renders.
+- **Token transmission mistakes**: a bearer token (e.g. a JWT) sent in a URL query string instead of a header, where it ends up logged in server access logs, browser history and proxy caches.
+
+## Lab notes: tracing session failures through the lifecycle
+
+From a hands-on TryHackMe session-management room: the practical exercise is a login/dashboard app investigated stage by stage rather than attacked with one single payload.
+
+| Stage | What to check | What a failure looks like |
+| --- | --- | --- |
+| Creation | Capture the session token at login; check its entropy and whether it changes from any pre-login value | Same token before and after login (fixation); token looks sequential or short |
+| Tracking | Send authenticated requests with DevTools/Burp open; check `Network → Headers` for how the token travels | Token in a URL query string; no server-side re-check of the resource owner on each request |
+| Expiry | Leave a session idle, then replay it; try a very old captured token | Server still accepts an idle or old session with no timeout enforced |
+| Termination | Log out, then replay the pre-logout token (from Burp's HTTP history) against an authenticated endpoint | The "logged out" token still returns authenticated data — the server never invalidated it |
+| Client-side trust | Open DevTools → Elements/Application and look for a role flag (e.g. `isAdmin: false`) driving what the UI shows, then call the privileged endpoint directly | The endpoint responds successfully even though the UI never showed that option — authorization was enforced only in the browser |
+
+The practical takeaway: almost nothing here needs a clever exploit — it needs patient, stage-by-stage testing with Burp Suite (Proxy/Repeater) and browser DevTools (`Application → Cookies/Storage`, `Network → Headers`), checking each lifecycle moment in turn rather than assuming "it has a session cookie, so it's fine."
 
 ## Whitebox: source to sink
 
@@ -170,6 +191,8 @@ In review, confirm: tokens are server-generated and high-entropy; the session id
 3. **`HttpOnly` + `Secure` + `SameSite`** cookies; never put tokens in URLs.
 4. **Invalidate server-side** on logout; enforce idle and absolute timeouts.
 5. HTTPS everywhere.
+6. **Re-check authorization on every request**, server-side — a valid session proves *who*, never *what they're allowed to do right now*.
+7. **Never rely on hiding a UI element as an access control** — if the client shouldn't be able to do something, the server endpoint must refuse it too, independent of what the frontend renders.
 
 ## Practise this (labs, in order)
 
