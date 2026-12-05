@@ -206,3 +206,29 @@ Drill in the [Chaining playbook](../chaining/).
 3. What is the first, simplest JWT test to try?
 4. Why is a weak `HS256` secret dangerous?
 5. What must the server pin instead of trusting the token header?
+
+## WEB1 lab notes: seven JWT scenarios
+
+Condensed from a TryHackMe JWT Security room write-up in the author's own WEB1 prep notes. Each scenario is a different verification mistake; the fix is always server-side, never client trust.
+
+| # | Scenario | What the server got wrong | Fix |
+|---|----------|---------------------------|-----|
+| 1 | Reading a token | Sensitive data placed in the payload | Treat the payload as readable; never put secrets in it |
+| 2 | `alg: none` | Accepted a token with no signature | Reject `none`; pin the algorithm server-side |
+| 3 | `None` / `NoNe` casing | Blocklist compared the algorithm case-sensitively | Allowlist exact algorithms instead of blocklisting |
+| 4 | Weak HS256 secret | Secret was a short dictionary word, crackable offline | Long random secret, or move to asymmetric signing |
+| 5 | RS256-to-HS256 confusion | Verifier reused the RSA public key as an HMAC secret | Fix the algorithm per key; never let the token choose it |
+| 6 | Key injection (`jwk`/`jku`/`kid`) | Server trusted a key referenced inside the token | Ignore key hints in the token; use a server-side key set |
+| 7 | Audience (`aud`) mix-up | Two applications shared one issuer and skipped `aud` checks | Validate `aud`, `iss` and `exp` independently in each app |
+
+Scenarios 2-3 are both a missing-signature check: an attacker edits the header's algorithm field and strips the signature, and the bug is whether the server actually rejects that instead of merely blocklisting one spelling. Scenario 4 is solved with an offline hash-cracking tool once the signature algorithm is confirmed as HMAC; scenario 5 needs the server's own public key (often published at a JWKS endpoint) resigned as an HMAC secret against a modified JWT library, which is why many real-world fixes simply refuse to let the client choose `alg`. Scenario 6 is the modern version of the same root cause: trusting any token-supplied hint (`kid`, `jwk`, `jku`) about which key or algorithm to use.
+
+### Command reference used while working through the room
+
+- `pip install pyjwt` / a Python virtualenv to decode and re-encode tokens programmatically rather than by hand.
+- `hashcat -m 16500 <token-hash-file> <wordlist>` to brute-force a weak HS256 secret offline (mode 16500 is "JWT (JSON Web Token)").
+- Burp Repeater to replay a forged token against the protected endpoint and confirm the privilege change.
+
+### Overall lesson
+
+A valid signature only proves the token wasn't *tampered with after signing* — it says nothing about what claims are safe to trust unless the server also pins the algorithm, validates every claim it relies on (`aud`, `iss`, `exp`), and performs its own authorization check rather than assuming "has a valid JWT" means "is allowed to do this."
