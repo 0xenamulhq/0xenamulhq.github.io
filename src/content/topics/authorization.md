@@ -18,10 +18,11 @@
     "idor",
     "bola",
     "sessions",
-    "jwt"
+    "jwt",
+    "api-authorization"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -38,119 +39,69 @@
   ],
   "references": [
     {
-      "title": "OWASP Authorization Cheat Sheet",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
-      "kind": "official"
-    },
-    {
-      "title": "PortSwigger: Access control",
+      "title": "PortSwigger Web Security Academy: Access control labs",
       "url": "https://portswigger.net/web-security/access-control",
       "kind": "tutorial"
     },
     {
-      "title": "OWASP Top 10: Broken Access Control",
-      "url": "https://owasp.org/Top10/A01_2021-Broken_Access_Control/",
-      "kind": "official"
+      "title": "OWASP: Authorization Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "kind": "standard"
+    },
+    {
+      "title": "HackerOne Hacktivity: disclosed reports",
+      "url": "https://hackerone.com/hacktivity",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "standard"
 }
 ---
 ## In plain words
 
-Authorization answers: **"What are you allowed to do?"** After the doorman has checked your ID (authentication), the hotel still has to decide which rooms your key opens. If every guest key opened every room, the checking at the door would be pointless. Most serious data leaks in web apps are authorization bugs, not login bugs.
+Authentication asks "who are you?". Authorization asks "are you allowed to do *this*, to *that*?" It must be asked every time, on the server.
 
 ## Definition
 
-Authorization is the decision about whether an already-identified subject may perform a given action on a given resource. It must be made on the **server**, on **every request**, using trusted data about who the user is.
+Authorization is the enforcement of what an authenticated principal may access or perform, based on roles, attributes, ownership and context.
 
 ## Why it matters
 
-Broken access control is ranked first in the OWASP Top 10 (2021). Attackers do not need to break a password when the application hands out other people's data to anyone logged in. Tools cannot find these bugs automatically, because the application does not know what it is meant to allow. Only a tester or developer who understands the rules can.
+Broken access control tops the OWASP Top 10. Authorization bugs are everywhere and are the main source of high-impact bounty findings (IDOR, privilege escalation, forced browsing).
 
 ## Core concepts
 
-- **Subject, action, resource**: "Maria (subject) may *edit* (action) *invoice 42* (resource)".
-- **Vertical access control**: different roles get different functions (admin versus user).
-- **Horizontal access control**: users of the same role must still only see their own objects.
-- **Context-dependent control**: rules that depend on state, for example you can edit an order only before it ships.
-- **Models**: RBAC (by role), ABAC (by attributes such as department), ownership checks (the record's `owner_id` equals the current user).
-- **Deny by default**: if no rule says yes, the answer is no.
-- **Never trust the client**: hiding a button or a link is not a control. The server decides.
+- **Vertical vs horizontal**: higher role vs other users' data.
+- **Object-level and function-level**: per-record and per-action checks.
+- **Deny by default**: no rule means no access.
+- **Server-side enforcement**: hiding a button is not a control.
+- **Models**: RBAC, ABAC, ownership checks.
 
 ## How it works
 
-A secure request handler follows this order:
+1. Identify the principal and its attributes.
+2. Identify the object and action.
+3. Evaluate policy on the server for every request.
+4. Log denials.
 
-```text
-1. Authenticate  -> who is this? (from the session, not from a parameter)
-2. Load the object -> invoice 42
-3. Authorize      -> does this user own it, or hold a role that allows this action?
-4. Act            -> only if 3 says yes
-```
+## Worked example
 
-Vulnerable version (checks login but not ownership):
-
-```python
-@app.get("/invoices/<int:invoice_id>")
-@login_required
-def get_invoice(invoice_id):
-    return Invoice.query.get(invoice_id).to_json()   # anyone logged in can read any invoice
-```
-
-Fixed version:
-
-```python
-@app.get("/invoices/<int:invoice_id>")
-@login_required
-def get_invoice(invoice_id):
-    inv = Invoice.query.filter_by(id=invoice_id, owner_id=current_user.id).first_or_404()
-    return inv.to_json()
-```
-
-The fix puts the ownership rule into the query itself, so there is no path that skips it. It also returns `404` rather than `403`, so it does not confirm that the invoice exists.
-
-## Worked example: testing two accounts
-
-1. Create two accounts, Alice and Bob.
-2. As Alice, create an invoice and note its address, for example `/invoices/42`.
-3. Log in as Bob and request `/invoices/42` directly.
-4. If Bob sees it, you found an IDOR. Next, check the other verbs (`PUT`, `DELETE`), the same object through other routes (an export, an API, an image URL), and admin-only functions as a normal user.
-
-Doing this with two normal accounts, plus one admin account, covers most access control tests.
+With two lab accounts A and B, capture a request as A that fetches A's record, then replay it with B's session. If B receives A's data, object-level authorization is missing.
 
 ## Attack scenarios
 
-- **IDOR / BOLA**: changing an ID in the path, body or cookie to reach another user's object.
-- **Privilege escalation**: a normal user calling an admin endpoint by guessing its path or by adding `"role":"admin"` to a request that gets saved (mass assignment).
-- **Forced browsing** to unlinked pages.
-- **Method or path tricks** that bypass a rule written for one URL form.
-- **Missing checks on secondary paths**: the web page is protected but the mobile API is not.
+Changing IDs, calling admin endpoints as a normal user, using a different HTTP method, or skipping a workflow step to reach a function the UI never offered you.
 
-## Common mistakes
+## Where to learn (free resources)
 
-- Checking authorization only in the user interface.
-- Putting a role or user ID in a cookie, hidden field or token the user can change.
-- Protecting the page but not the underlying API.
-- Copying a check into many places, then missing one.
+Linked references below, the labs in this workspace, and your own lab environment.
 
 ## Defences
 
-- Centralise authorization in one layer or library, and deny by default.
-- Take the user identity from the server-side session, never from a request parameter.
-- Include the owner in database queries.
-- Test every endpoint with at least two roles and two users in automated tests.
-- Log authorization failures and alert on patterns.
-
-## Practical exercises
-
-1. In a lab app, find three places an object ID appears (path, query, body). Test each with a second account.
-2. Draw a small table of roles and actions for a simple blog (visitor, author, admin). Mark what each can do.
-3. Rewrite the vulnerable `get_invoice` function for your favourite language.
+Central authorization layer, deny by default, check ownership on every object access, test with multiple roles, avoid trusting client-sent role or ID fields.
 
 ## Revision questions
 
-1. Why is hiding a button not an access control?
-2. What is the difference between vertical and horizontal access control?
-3. Where should the user's identity come from on a request?
-4. What does "deny by default" mean?
-5. Why test with two accounts of the same role?
+- Horizontal vs vertical privilege escalation?
+- Why is hiding a UI element not authorization?
+- How do you test with two accounts?

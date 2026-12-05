@@ -19,7 +19,8 @@
     "bola",
     "broken-access-control",
     "mass-assignment",
-    "excessive-data-exposure"
+    "excessive-data-exposure",
+    "api-authentication"
   ],
   "written": true,
   "commands": [
@@ -40,120 +41,68 @@
   ],
   "references": [
     {
-      "title": "OWASP API Security Top 10 (2023)",
-      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
-      "kind": "official"
-    },
-    {
-      "title": "OWASP Authorization Cheat Sheet",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
-      "kind": "official"
-    },
-    {
-      "title": "CWE-285: Improper Authorization",
-      "url": "https://cwe.mitre.org/data/definitions/285.html",
+      "title": "OWASP: API Security Top 10: BOLA, BFLA",
+      "url": "https://owasp.org/www-project-api-security/",
       "kind": "standard"
+    },
+    {
+      "title": "PortSwigger Web Security Academy: Access control labs",
+      "url": "https://portswigger.net/web-security/access-control",
+      "kind": "tutorial"
+    },
+    {
+      "title": "HackerOne Hacktivity: disclosed reports",
+      "url": "https://hackerone.com/hacktivity",
+      "kind": "tutorial"
     }
   ],
-  "lastReviewed": "2026-12-04"
+  "lastReviewed": "2026-12-05",
+  "depth": "standard"
 }
 ---
 ## In plain words
 
-Authentication proved **who** is calling. Authorization decides **what they may do**. In an API there are three questions on every request:
-
-1. May this user call this **function** at all? (Is `DELETE /users/5` for admins only?)
-2. May this user touch this **object**? (Is order 1002 theirs?)
-3. May this user read or change this **field**? (Can they set `role` or see `salary`?)
-
-Three of the OWASP API Top 10 (2023) items are failures of one of these questions, which tells you how common the problem is.
+Authenticated is not the same as allowed. APIs must check, for every call, that this caller may touch this object and use this function.
 
 ## Definition
 
-API authorization is the enforcement, on the server, of rules about which authenticated callers may perform which operations on which objects and properties. In OWASP terms: **API1** Broken Object Level Authorization, **API3** Broken Object Property Level Authorization, and **API5** Broken Function Level Authorization.
+API authorization enforces object-level (BOLA), function-level (BFLA) and property-level permissions on each API request.
 
 ## Why it matters
 
-APIs expose IDs and functions directly, and they are designed to be called by programs, so changing an ID or a method costs an attacker nothing. Authorization bugs are hard to find with automated scanners because the scanner does not know who *should* own what. That makes them a strength of careful manual testers.
+BOLA is the number-one API risk; BFLA and mass assignment follow. They are the most common high-severity API bounty findings.
 
 ## Core concepts
 
-- **Object level** (API1): check ownership or relationship for every object ID received.
-- **Property level** (API3): check which fields a caller may read (excessive data exposure) and write (mass assignment).
-- **Function level** (API5): check the caller's role for every operation, including admin ones.
-- **Deny by default**: an endpoint without a rule should refuse.
-- **Centralised policy**: one authorization layer used by every endpoint, rather than checks copied by hand.
-- **Models**: RBAC (roles), ABAC (attributes such as department or region), ReBAC (relationships such as "member of this project").
+- **BOLA**: access to other users' objects by changing identifiers. See [BOLA](../topics/bola/).
+- **BFLA**: calling admin functions as a user. See [Function-level authorization](../topics/function-level-authorization/).
+- **Property-level**: reading/writing fields you should not (mass assignment).
+- **Scopes and roles**: what a token may do.
 
 ## How it works
 
-Correct pattern in a handler (pseudocode in Python style):
+1. Map endpoints and object IDs.
+2. For each, test with another user's token.
+3. Test privileged functions with a low-privilege token.
+4. Test extra properties in requests.
 
-```python
-@app.get("/api/v2/orders/<int:order_id>")
-@require_login
-def get_order(order_id):
-    order = Order.get(order_id)
-    if order is None:
-        abort(404)
-    if not policy.can(current_user, "read", order):   # object level
-        abort(404)                                    # do not confirm it exists
-    return OrderPublicSchema().dump(order)            # property level (read)
-```
+## Worked example
 
-```python
-@app.delete("/api/v2/users/<int:uid>")
-@require_role("admin")                                # function level
-def delete_user(uid): ...
-```
-
-The key ideas: the check runs on the **server**, uses the identity from the **token** (never a `userId` the client sends), and happens on **every** request.
-
-## Worked example: the two-account matrix
-
-Create user A, user B and, if possible, an admin. For each endpoint, fill a matrix:
-
-| Request | As owner | As other user | As low role | No token |
-|---|---|---|---|---|
-| GET /orders/1001 (A's) | 200 ✔ | ? | ? | ? |
-| PATCH /orders/1001 | 200 ✔ | ? | ? | ? |
-| DELETE /admin/users/7 | n/a | ? | ? | ? |
-
-Replay each request with B's token, then a low-role token, then none. Every unexpected `200` is a finding. Burp extensions such as Autorize automate this replay.
+Create two accounts. As A, `GET /api/orders/123`. Swap in B's token. A 200 with A's data means BOLA. Try `DELETE` and `PUT` too; method-level gaps are common.
 
 ## Attack scenarios
 
-- Changing an object ID to read or modify another user's data (BOLA).
-- Calling admin endpoints as a normal user (BFLA), often by guessing paths like `/admin/` or changing `GET` to `DELETE`.
-- Adding `"role":"admin"` or `"verified":true` to an update request (mass assignment).
-- Reading sensitive fields returned in full objects (excessive data exposure).
-- Trusting a client-sent `X-User-Id` header or `userId` body field.
+Mass data exposure through sequential IDs; role escalation by adding `"role":"admin"` to a profile update; hidden admin endpoints reachable by anyone.
 
-## Common mistakes
+## Where to learn (free resources)
 
-- Checking authorization in the front end only (hiding buttons).
-- Protecting `GET` but forgetting `PUT`, `PATCH` and `DELETE` on the same route.
-- Different checks in REST and GraphQL versions of the same feature.
-- Relying on random UUIDs instead of real checks.
+Linked references below, the labs in this workspace, and your own lab environment.
 
 ## Defences
 
-- Enforce authorization in one central, server-side layer and deny by default.
-- Derive the user's identity from the validated token only.
-- Check object ownership, role and field permissions on every request.
-- Use explicit response and input schemas (allowlists of fields).
-- Write automated tests that call endpoints as the wrong user and expect refusal.
-
-## Practical exercises
-
-1. Build the two-account matrix for a lab API and complete it.
-2. Complete the PortSwigger access control labs (see the linked lab).
-3. Read one small open-source API project and find where (or whether) it checks object ownership.
+Central policy checks, ownership checks in the data layer, deny by default, allowlisted writable properties, automated authorization tests.
 
 ## Revision questions
 
-1. What are the three levels of API authorization, and which OWASP API Top 10 items match them?
-2. Why must identity come from the token instead of a request parameter?
-3. Why do scanners struggle to find authorization bugs?
-4. What is "deny by default"?
-5. Why might you return `404` instead of `403` for another user's object?
+- BOLA vs BFLA?
+- What is mass assignment?

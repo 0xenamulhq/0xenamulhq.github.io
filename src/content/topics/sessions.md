@@ -16,10 +16,11 @@
     "cookies",
     "authentication",
     "session-management-vulnerabilities",
-    "jwt"
+    "jwt",
+    "session-storage"
   ],
   "written": true,
-  "lastReviewed": "2026-12-03",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -36,66 +37,70 @@
   ],
   "references": [
     {
-      "title": "OWASP Session Management Cheat Sheet",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
-      "kind": "official"
+      "title": "PortSwigger Web Security Academy: Authentication and session labs",
+      "url": "https://portswigger.net/web-security",
+      "kind": "tutorial"
     },
     {
-      "title": "MDN: HTTP cookies",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies",
-      "kind": "official"
+      "title": "OWASP: Session Management Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "kind": "standard"
+    },
+    {
+      "title": "HackerOne Hacktivity: disclosed reports",
+      "url": "https://hackerone.com/hacktivity",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "standard"
 }
 ---
+## In plain words
+
+HTTP forgets you between requests. A session is the trick that makes a website remember you: after you log in, the server hands your browser a token, and your browser shows it on every request.
+
 ## Definition
 
-A session is the server's record that a series of requests belong to the same authenticated user. It starts at login, carries identity between requests and ends at logout or expiry.
+A session is server-recognised state tied to a client by an identifier (a session ID or signed token), usually carried in a cookie, that links a series of HTTP requests to one authenticated user.
 
 ## Why it matters
 
-HTTP does not remember anything between requests, so session handling is where authentication becomes practical. Weak sessions defeat strong passwords.
+The session token *is* your login after authentication. Steal, predict, fixate or fail to expire it and an attacker is you, without the password or the MFA. It is the usual finish line for XSS, CSRF and many chains.
 
 ## Core concepts
 
-- **Session identifier**: an unguessable value that refers to server-side state, usually in a cookie.
-- **Server-side session**: data stored on the server and looked up by ID.
-- **Token-based session**: state is inside a signed token (for example a JWT) the client sends back.
-- **Lifetime**: idle timeout and absolute timeout.
-- **Privilege change**: login, logout and role change are the moments when the session should be renewed.
+- **Session ID**: random identifier the server maps to user state.
+- **Cookie flags**: `HttpOnly`, `Secure`, `SameSite`, scope and expiry control exposure.
+- **Fixation**: the attacker sets the victim's session ID before login.
+- **Expiry and invalidation**: idle and absolute timeouts, logout that really kills the server-side session.
+- **Rotation**: issue a new ID on login and privilege change.
+- **Server-side vs token sessions**: see [JWT](../topics/jwt/).
 
 ## How it works
 
-1. The user submits credentials.
-2. The server verifies them, creates a session record and sends its ID in a cookie.
-3. On each later request the server reads the cookie, finds the record and treats the request as that user.
-4. On logout or timeout the record is deleted, so the ID stops working.
+1. User logs in; server creates a session record and a high-entropy ID.
+2. The ID is sent in `Set-Cookie` with protective flags.
+3. Browser returns it on each request; server looks up the record and authorises.
+4. Logout or timeout destroys the record server-side.
 
-Server-side sessions are easy to revoke. Signed tokens avoid a lookup but are harder to revoke and push validation mistakes into every service.
+## Worked example
+
+Test: log in, note the session cookie, log out, then replay the old cookie with `curl -H 'Cookie: sid=...'`. If the old cookie still works, logout only cleared the browser: a finding. Also compare the cookie before and after login; if it does not change, fixation is possible.
 
 ## Attack scenarios
 
-- **Fixation**: a known session ID survives login.
-- **Hijacking** after the ID is stolen from a log, URL, network or XSS.
-- **Weak randomness** making IDs guessable.
-- **Missing invalidation**: a session still works after logout or a password change.
-- **Concurrent use** from many places going unnoticed.
+XSS reads a cookie missing `HttpOnly`; a network position reads one missing `Secure`; a weak ID generator allows guessing; fixation or a non-expiring session extends an attacker's access after the user thinks they are signed out.
+
+## Where to learn (free resources)
+
+PortSwigger authentication labs, OWASP Session Management Cheat Sheet, and disclosed reports about session handling.
 
 ## Defences
 
-- Random IDs from a cryptographic source with enough length.
-- Renew the ID after login and privilege changes.
-- Idle and absolute timeouts, and real server-side invalidation.
-- Never put session IDs in URLs.
-- Bind sessions to risk signals where appropriate and let users see and end active sessions.
-
-## Practical exercises
-
-1. In a lab, log in, copy the cookie, log out, and replay the old cookie to see if it still works.
-2. List three places a session ID could leak and how you would prevent each.
+Long random IDs from a CSPRNG, `HttpOnly; Secure; SameSite`, rotate on login, real server-side logout, idle and absolute timeouts, bind sensitive actions to re-authentication, and invalidate on password change.
 
 ## Revision questions
 
-1. What is the difference between a server-side session and a signed token?
-2. Why is session fixation fixed by renewing the ID at login?
-3. When should a session be invalidated?
+- What flags protect a session cookie?
+- What is session fixation and what stops it?
+- Why must logout be server-side?

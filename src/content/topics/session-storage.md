@@ -14,10 +14,12 @@
     "local-storage",
     "browser-storage-security",
     "cookies",
-    "sessions"
+    "sessions",
+    "session-management-vulnerabilities",
+    "cross-site-scripting-xss"
   ],
   "written": true,
-  "lastReviewed": "2026-12-04",
+  "lastReviewed": "2026-12-05",
   "commands": [
     "curl"
   ],
@@ -34,80 +36,68 @@
   ],
   "references": [
     {
-      "title": "MDN: Window.sessionStorage",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage",
-      "kind": "official"
-    },
-    {
-      "title": "MDN: Web Storage API",
-      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API",
-      "kind": "official"
-    },
-    {
-      "title": "OWASP HTML5 Security Cheat Sheet",
+      "title": "OWASP: HTML5 Security Cheat Sheet",
       "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html",
+      "kind": "standard"
+    },
+    {
+      "title": "MDN: Web storage API",
+      "url": "https://developer.mozilla.org/docs/Web/API/Web_Storage_API",
       "kind": "official"
+    },
+    {
+      "title": "PortSwigger Web Security Academy: XSS labs",
+      "url": "https://portswigger.net/web-security",
+      "kind": "tutorial"
     }
-  ]
+  ],
+  "depth": "standard"
 }
 ---
 ## In plain words
 
-`sessionStorage` is localStorage's short-lived sibling. It works the same way (a key/value notebook for the site), but each **browser tab** gets its own copy, and it is deleted when the tab closes.
+Where a site keeps your session proof matters: in a cookie the browser sends automatically, or in `localStorage`/`sessionStorage` that JavaScript reads. Each place has different risks.
 
 ## Definition
 
-sessionStorage is a Web Storage API that keeps key/value strings per origin **and per tab**, cleared when the tab or window is closed.
+Session storage here means the client-side locations used to hold session state or tokens: cookies, `localStorage`, `sessionStorage`, in-memory variables, and the server-side stores behind them.
 
 ## Why it matters
 
-It is used for temporary state (form drafts, step of a wizard). It shares the main weakness of localStorage: any script on the page, including injected XSS, can read it.
+A token in `localStorage` is readable by any script on the page, so one XSS exposes it. A token in a cookie without `HttpOnly` has the same issue; with it, scripts cannot read it but CSRF becomes the question.
 
 ## Core concepts
 
-- **Scope**: one origin and one tab. A new tab starts empty (except when opened by script from the same origin).
-- **Lifetime**: until the tab closes (survives a page reload).
-- **API** identical to localStorage.
-- **No automatic HTTP sending.**
-- **Not shared** across tabs, so it is slightly less exposed than localStorage, but not safe against XSS.
+- **Cookies**: sent automatically; can be `HttpOnly`; CSRF-relevant.
+- **localStorage**: persistent, script-readable, same-origin.
+- **sessionStorage**: per-tab, cleared on close, script-readable.
+- **In-memory**: not persisted, lost on reload.
+- **Server-side stores**: databases or caches holding session data; protect and expire them.
 
 ## How it works
 
-```javascript
-sessionStorage.setItem("checkoutStep", "2");
-// reload: still "2". Close the tab: gone.
-```
+1. Decide how the client proves identity.
+2. Choose storage with the threat in mind (XSS vs CSRF).
+3. Set flags and scope.
+4. Clear client and server state on logout.
 
-## Worked example: DevTools check
+## Worked example
 
-1. Open a site, log in, then Application tab, Session Storage.
-2. Find any keys; open the site in a second tab and compare. The second tab will not have them.
-3. If you find an auth token, note that XSS in the page can read it.
+In DevTools, open Application → Storage on a lab app. Note where the token lives. If it is in `localStorage`, any XSS equals account takeover; if it is an `HttpOnly` cookie, XSS can still act as the user in-page but cannot exfiltrate the token itself.
 
 ## Attack scenarios
 
-- Token or data theft via XSS.
-- Tampering with the stored step in a multi-step flow, to skip validation (a business logic bug).
-- Data lingering on shared computers until the tab closes.
+XSS plus script-readable storage gives silent token theft; shared computers and long-lived `localStorage` leave tokens behind; sensitive data kept in storage is readable by browser extensions and other scripts.
 
-## Common mistakes
+## Where to learn (free resources)
 
-- Storing sensitive tokens because "it clears itself".
-- Trusting a stored value to decide access.
+Linked references below, the labs in this workspace, and your own lab environment.
 
 ## Defences
 
-- Same as localStorage: avoid secrets, validate on the server, use `HttpOnly` cookies for sessions, prevent XSS.
-
-## Practical exercises
-
-1. Compare local and session storage behaviour with two tabs on a test page.
-2. Change a stored "step" value in a practice app and see if the server rechecks it.
+Prefer `HttpOnly; Secure; SameSite` cookies for session tokens, keep tokens short-lived, never store secrets in web storage, add CSP to limit XSS, and clear storage on logout.
 
 ## Revision questions
 
-1. What is the difference between sessionStorage and localStorage?
-2. When is it cleared?
-3. Is it safe from XSS?
-4. Why should step progress be checked on the server?
-5. Name a safer place for sessions.
+- Why is `localStorage` risky for tokens?
+- What does `HttpOnly` stop and not stop?
