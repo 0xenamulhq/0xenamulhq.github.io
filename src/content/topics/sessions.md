@@ -52,7 +52,7 @@
       "kind": "tutorial"
     }
   ],
-  "depth": "standard"
+  "depth": "deep"
 }
 ---
 ## In plain words
@@ -66,6 +66,14 @@ A session is server-recognised state tied to a client by an identifier (a sessio
 ## Why it matters
 
 The session token *is* your login after authentication. Steal, predict, fixate or fail to expire it and an attacker is you, without the password or the MFA. It is the usual finish line for XSS, CSRF and many chains.
+
+## Mental model
+
+A session is a promissory note: the server can't remember you between requests, so it hands you a token that says 'the bearer of this is logged in,' and trusts whoever presents it next.
+
+## Deep dive
+
+The whole model rests on one assumption: possession of the token equals being that user. Everything that goes wrong with sessions is a way that assumption breaks — the token is guessable (weak entropy), the token is handed to the wrong person before they've even logged in (fixation), the token is stolen after a valid login (hijacking via XSS or plaintext transport), or the token keeps working after the server should have revoked it (no server-side logout, no timeout). None of these are cryptographic weaknesses; they're all lifecycle and plumbing mistakes, which is exactly why they're so common and so testable with nothing more than a browser and curl.
 
 ## Core concepts
 
@@ -98,6 +106,48 @@ PortSwigger authentication labs, OWASP Session Management Cheat Sheet, and discl
 ## Defences
 
 Long random IDs from a CSPRNG, `HttpOnly; Secure; SameSite`, rotate on login, real server-side logout, idle and absolute timeouts, bind sensitive actions to re-authentication, and invalidate on password change.
+
+## Whitebox: source to sink
+
+```python
+# Vulnerable: reuses whatever session existed before login (fixation),
+# and never tells the browser to protect the cookie
+@app.route('/login', methods=['POST'])
+def login():
+    if check_credentials(request.form):
+        session['user_id'] = user.id          # same session id as before login
+        return redirect('/dashboard')
+
+# Fixed: issue a brand-new, unguessable id at the moment of login
+@app.route('/login', methods=['POST'])
+def login():
+    if check_credentials(request.form):
+        session.regenerate_id()               # new sid — defeats fixation
+        session['user_id'] = user.id
+        resp = make_response(redirect('/dashboard'))
+        resp.set_cookie('sid', session.id, httponly=True, secure=True, samesite='Lax')
+        return resp
+```
+
+## Practise this (labs, in order)
+
+1. **PortSwigger — authentication labs** (session handling specifically): https://portswigger.net/web-security/authentication
+2. **OWASP Session Management Cheat Sheet** for the full control checklist: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+
+## Chains
+
+XSS steals a session cookie missing `HttpOnly` → attacker replays it → full account takeover. Or: session fixation → victim logs in on the attacker's pre-set token → attacker already holds a valid, authenticated session without ever seeing a password.
+
+## Study real reports
+
+**HackerOne Hacktivity**, search **"session fixation"**, **"session hijacking"**: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. What does a session token actually prove, and what doesn't it prove?
+2. Walk through testing for session fixation with two requests.
+3. Why is client-side-only logout a finding worth reporting?
+4. What's the difference between idle timeout and absolute timeout?
 
 ## Revision questions
 

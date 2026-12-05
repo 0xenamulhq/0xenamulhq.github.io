@@ -55,7 +55,7 @@
     }
   ],
   "lastReviewed": "2026-12-05",
-  "depth": "standard"
+  "depth": "deep"
 }
 ---
 ## In plain words
@@ -69,6 +69,14 @@ The control that verifies the caller's role or permissions permit the requested 
 ## Why it matters
 
 Hidden admin endpoints reachable by ordinary users, and method-level gaps, give instant vertical privilege escalation.
+
+## Mental model
+
+A locked door with the sign torn off is still unlocked — if the UI simply stops showing you the admin page, nothing stops you from walking up to that exact URL yourself.
+
+## Deep dive
+
+Function-level checks fail in two recognisable patterns. The first is forced browsing: an admin route exists, was never linked from the normal user's UI, and the server never checks role before serving it — anyone who discovers or guesses the path gets the admin response. The second, subtler pattern is method-level inconsistency: a developer protects `GET /api/users/5` with a role check but forgets that `DELETE /api/users/5` or `PUT /api/users/5/role` hits the same resource through a different HTTP method, and that check was only wired up on the one method they were thinking about when they wrote it. Both patterns share the same underlying cause as object-level authorization: checks applied ad hoc, per-handler, instead of enforced centrally and by default for every route and method.
 
 ## Core concepts
 
@@ -99,6 +107,44 @@ Linked references below, the labs in this workspace, and your own lab environmen
 ## Defences
 
 Middleware enforcing role per route and method, deny by default, centralised policy, automated tests per role, no trust in client-supplied role fields.
+
+## Whitebox: source to sink
+
+```python
+# Vulnerable: role check only on the method the developer thought to protect
+@app.route('/api/users/<id>', methods=['GET'])
+@require_role('admin')
+def get_user(id): ...
+
+@app.route('/api/users/<id>/role', methods=['PUT'])   # forgotten!
+def set_role(id):
+    db.update_role(id, request.json['role'])
+
+# Fixed: middleware enforces role for every method on every matching route
+@app.route('/api/users/<id>/role', methods=['PUT'])
+@require_role('admin')
+def set_role(id):
+    db.update_role(id, request.json['role'])
+```
+
+## Practise this (labs, in order)
+
+1. **OWASP API Security Top 10** (API5: BFLA): https://owasp.org/www-project-api-security/
+2. As a low-privilege lab user, try every HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) against a known-privileged endpoint, not just the one the UI uses.
+
+## Chains
+
+A forced-browsing find (an unlinked `/admin/users` page reachable by any logged-in user) combined with a function-level gap on `POST /api/users/<id>/role` lets a regular user both discover the admin panel and promote their own account to admin in two steps.
+
+## Study real reports
+
+**HackerOne Hacktivity**, search **"BFLA"**, **"privilege escalation"**: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. What is forced browsing and how do you test for it systematically?
+2. Why does protecting `GET` but not `DELETE` on the same resource still count as a vulnerability?
+3. Why is 'the menu doesn't show that option' never a valid answer to 'is this protected'?
 
 ## Revision questions
 

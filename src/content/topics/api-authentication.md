@@ -51,7 +51,7 @@
     }
   ],
   "lastReviewed": "2026-12-05",
-  "depth": "standard"
+  "depth": "deep"
 }
 ---
 ## In plain words
@@ -65,6 +65,14 @@ API authentication verifies the identity of a client or user calling an API usin
 ## Why it matters
 
 Broken authentication is in the OWASP API Top 10. Mistakes include long-lived keys in URLs, no rate limiting on token endpoints, weak JWT validation and unauthenticated 'internal' endpoints.
+
+## Mental model
+
+An API has no login form to squint at suspiciously — it only has whatever credential rides along with each call, so the entire trust model collapses to 'is this bearer token/key genuinely valid right now.'
+
+## Deep dive
+
+API keys identify an *application*, not a specific user, which is exactly why they're routinely over-trusted: a leaked key (committed to a public repo, bundled inside a mobile app, logged by a proxy) grants whatever that application could do, indefinitely, until someone notices and rotates it. Bearer tokens (JWTs, OAuth access tokens) are meant to be short-lived specifically to limit that blast radius, but only if the server actually enforces expiry (`exp`), audience (`aud`) and issuer (`iss`) — a server that checks the signature and stops there is accepting any still-signed token regardless of whether it was meant for this API at all. The quiet failure mode is the endpoint everyone forgot: a new route added without running it through the same authentication middleware as everything else, reachable with no credential whatsoever.
 
 ## Core concepts
 
@@ -96,6 +104,39 @@ Linked references below, the labs in this workspace, and your own lab environmen
 ## Defences
 
 Short-lived tokens, secure storage, strict validation (signature, exp, aud, iss), rate limiting and lockouts, rotate keys, never put secrets in URLs.
+
+## Whitebox: source to sink
+
+```python
+# Vulnerable: signature checked, nothing else
+payload = jwt.decode(token, PUBLIC_KEY, algorithms=['RS256'])
+return handle_request(payload)
+
+# Fixed: full claim validation, scoped to this exact API
+payload = jwt.decode(token, PUBLIC_KEY, algorithms=['RS256'],
+                      audience='orders-api', issuer='https://auth.example')
+if payload['exp'] < time.time():
+    abort(401)
+```
+
+## Practise this (labs, in order)
+
+1. **OWASP API Security Top 10** (API2: Broken Authentication): https://owasp.org/www-project-api-security/
+2. **PortSwigger — API testing labs**: https://portswigger.net/web-security/api-testing
+
+## Chains
+
+A leaked API key found in a public repository or a decompiled mobile app, combined with no server-side audience check, lets an attacker call a production API meant for an entirely different client application.
+
+## Study real reports
+
+**HackerOne Hacktivity**, search **"API key"**, **"leaked token"**: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. Why is an API key not a substitute for per-user authentication?
+2. Name the three JWT claims a server must validate beyond the signature.
+3. How do forgotten/undocumented endpoints usually end up unauthenticated?
 
 ## Revision questions
 

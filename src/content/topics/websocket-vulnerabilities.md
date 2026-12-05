@@ -52,7 +52,7 @@
       "kind": "tutorial"
     }
   ],
-  "depth": "standard"
+  "depth": "deep"
 }
 ---
 ## In plain words
@@ -66,6 +66,14 @@ WebSocket vulnerabilities are flaws in handshake validation, message handling an
 ## Why it matters
 
 Real-time features often carry sensitive data and actions, and legacy security controls (CSRF tokens, input filters) may not apply to them.
+
+## Mental model
+
+A WebSocket is a phone call that stays connected after the initial handshake; most web security controls were built for one-shot letters (HTTP requests), so developers often forget the call itself needs guarding too.
+
+## Deep dive
+
+Cross-site WebSocket hijacking (CSWSH) exists because the handshake that opens a WebSocket is just an HTTP request, and like any HTTP request, the browser attaches cookies to it automatically — including when a malicious page on another origin initiates it. If the server's only check at handshake time is 'does a valid session cookie exist', and it never validates the `Origin` header, a page the victim merely visits can open a socket authenticated as the victim and read or send whatever flows through it. The second common gap is per-message authorization: once a socket is open, each message that arrives is often trusted at the connection's original authorization level forever, rather than being re-checked — so a user who was authorized to subscribe to their own notification channel at connect time might later send a message asking for someone else's channel, and get it, because nothing re-validates per message.
 
 ## Core concepts
 
@@ -97,6 +105,45 @@ Linked references below, the labs in this workspace, and your own lab environmen
 ## Defences
 
 Validate `Origin`, use anti-CSRF tokens or token in the handshake, authenticate and authorise every message, validate and encode message content, rate-limit, use `wss://`.
+
+## Whitebox: source to sink
+
+```javascript
+// Vulnerable: handshake trusts the cookie alone, never checks Origin
+wss.on('connection', (ws, req) => {
+    const session = getSessionFromCookie(req.headers.cookie);
+    ws.user = session.user;      // any origin that has the victim's cookie gets in
+});
+
+// Fixed: validate Origin at handshake, and re-check authorization per message
+wss.on('connection', (ws, req) => {
+    if (!isAllowedOrigin(req.headers.origin)) return ws.close();
+    ws.user = getSessionFromCookie(req.headers.cookie);
+});
+ws.on('message', (msg) => {
+    const { channel } = JSON.parse(msg);
+    if (!userCanAccess(ws.user, channel)) return ws.close();   // checked every message
+});
+```
+
+## Practise this (labs, in order)
+
+1. **PortSwigger — WebSockets labs** (CSWSH specifically): https://portswigger.net/web-security/websockets
+2. In Burp, intercept a lab app's handshake and try replaying it with a forged `Origin` header.
+
+## Chains
+
+CSWSH plus a chat feature that echoes messages into the DOM unsanitised turns 'open a socket as the victim' into 'read the victim's private messages and inject content back into their session' in two steps.
+
+## Study real reports
+
+**HackerOne Hacktivity**, search **"websocket"**, **"CSWSH"**: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. Why doesn't a CSRF token automatically protect a WebSocket handshake?
+2. What should the server check at handshake time to prevent CSWSH?
+3. Why must authorization be re-checked per message, not just at connect?
 
 ## Revision questions
 
