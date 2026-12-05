@@ -103,7 +103,7 @@ export const skillTabs: SkillTab[] = [
     id: 'toolbox',
     label: 'Toolbox',
     status: 'By category',
-    blurb: 'The tools I reach for, grouped by the job they do.',
+    blurb: 'The tools I use hands-on, plus the wider industry toolkit I study and reference, grouped by the job they do.',
     groups: [
       {
         title: 'Web App & Recon',
@@ -116,11 +116,21 @@ export const skillTabs: SkillTab[] = [
           'Feroxbuster',
           'SQLmap',
           'Browser DevTools',
+          'theHarvester',
+          'Maltego',
+          'Shodan',
+          'Censys',
+          'Wappalyzer',
+          'BuiltWith',
         ],
       },
       {
         title: 'Network, Traffic & Exploitation',
-        items: ['Nmap', 'Wireshark', 'Metasploit', 'Searchsploit', 'Aircrack-ng'],
+        items: ['Nmap', 'Masscan', 'RustScan', 'Wireshark', 'Metasploit', 'Searchsploit', 'Aircrack-ng'],
+      },
+      {
+        title: 'Vulnerability Scanning',
+        items: ['Nikto', 'OWASP ZAP', 'Nuclei'],
       },
       {
         title: 'Password Cracking & Wordlists',
@@ -128,7 +138,27 @@ export const skillTabs: SkillTab[] = [
       },
       {
         title: 'Forensics & Binary Analysis',
-        items: ['Binwalk', 'Hexedit', 'Autopsy', 'Volatility', 'ExifTool', 'Steghide'],
+        items: ['Binwalk', 'Hexedit', 'Autopsy', 'Volatility', 'ExifTool', 'Steghide', 'Ghidra', 'IDA Pro', 'Radare2'],
+      },
+      {
+        title: 'Active Directory & Post-Exploitation',
+        items: ['BloodHound', 'SharpHound', 'Impacket', 'CrackMapExec', 'Responder', 'Rubeus', 'Mimikatz', 'LinPEAS / WinPEAS'],
+      },
+      {
+        title: 'C2 & Adversary Simulation',
+        items: ['Cobalt Strike', 'Sliver', 'Empire', 'MITRE Caldera'],
+      },
+      {
+        title: 'Social Engineering & Phishing',
+        items: ['Gophish', 'BeEF', 'Evilginx2'],
+      },
+      {
+        title: 'Wireless Attacks',
+        items: ['Reaver', 'Wifite'],
+      },
+      {
+        title: 'Utility & Data Analysis',
+        items: ['CyberChef', 'Gitleaks', 'TruffleHog'],
       },
       {
         title: 'SOC & Detection',
