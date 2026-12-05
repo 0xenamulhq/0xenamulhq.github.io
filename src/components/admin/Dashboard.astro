@@ -31,6 +31,30 @@ const trackData = tracks.map((t) => ({
     Private to you. Progress is stored in this browser only, so use the backup box below before clearing browser data.
   </p>
 
+  <div class="mt-8 rounded-xl border border-emerald-400/30 bg-card p-5">
+    <p class="font-mono text-xs uppercase tracking-wider text-emerald-300">New here, or 554 topics feels like too much?</p>
+    <p class="mt-2 max-w-2xl text-body">
+      The Knowledge map is a <strong class="text-bright">reference library</strong>, not a reading list — you are never meant to browse it
+      top to bottom. The <strong class="text-bright">Roadmap</strong> is the actual curriculum: a week-by-week plan that tells you which
+      lab to do next and which one or two reference pages to open for it. Do these three things, in order:
+    </p>
+    <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-body">
+      <li>
+        Open the <a href={url('/admin/roadmap/')} class="text-emerald-300 hover:underline">Roadmap</a> and read Phase 0. That is this
+        week's work — not the other 553 topics.
+      </li>
+      <li>
+        In <a href="#learn-h" class="text-emerald-300 hover:underline">Learning overview</a> below, set "Current learning path" to
+        <strong class="text-bright">Web Technologies and Web Security</strong> so the suggestion box and progress numbers stop covering
+        all 22 domains at once.
+      </li>
+      <li>
+        Each day: do the lab the Roadmap names, open only the topic page(s) it points you to, then come back here and follow
+        "Suggested next topic." Everything else (forensics, cloud, AD, languages) waits until the Roadmap says it's time.
+      </li>
+    </ol>
+  </div>
+
   <nav aria-labelledby="map-h" class="mt-8">
     <h2 id="map-h" class="font-mono text-xs uppercase tracking-wider text-muted">Workspace map</h2>
     <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
