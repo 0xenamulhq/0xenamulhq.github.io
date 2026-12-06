@@ -87,6 +87,9 @@ export const REFERENCE_HOSTS = [
   // learning platforms and community references (added for deep-dive pages)
   'academy.hackthebox.com', 'hackthebox.com', 'book.hacktricks.wiki', 'github.com', 'hackerone.com', 'pentesterlab.com',
   'cheatsheetseries.owasp.org', 'mitre.org', 'cisa.gov', 'sans.org', 'ietf.org',
+  // official language/tool documentation (added for the programming-language learning-path pages)
+  'en.cppreference.com', 'docs.oracle.com', 'doc.rust-lang.org', 'go.dev', 'gnu.org', 'overthewire.org',
+  'felixcloutier.com', 'w3schools.com',
 ];
 export const reference = z.object({
   title: z.string().min(3),
