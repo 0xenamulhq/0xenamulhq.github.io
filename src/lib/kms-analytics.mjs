@@ -53,20 +53,44 @@ export function weekSeries(days, today) {
 const IMPORTANCE = { core: 0, recommended: 1, optional: 2 };
 const DIFF = { beginner: 0, intermediate: 1, advanced: 2, research: 3 };
 
+// The web-app-pentest domain, and the exact hand-picked order the Roadmap (Phase 0-2) walks
+// its topics in. A topic id earlier in this list always outranks one later in it, regardless
+// of the generic importance/difficulty ranking below — this is what makes "Suggested next
+// topic" actually follow the Roadmap instead of a domain-wide generic sort.
+export const ROADMAP_DOMAIN = 'b5-web-technologies-and-web-security';
+export const ROADMAP_ORDER = [
+  // Phase 0 - setup & method
+  'http-methods', 'http-status-codes', 'cookies', 'same-origin-policy', 'sessions',
+  // Phase 1 - core vuln classes, in the Roadmap's stated order
+  'sql-injection', 'authentication', 'idor', 'authorization',
+  'cross-site-scripting-xss', 'cross-site-request-forgery', 'server-side-request-forgery',
+  'path-traversal', 'command-injection', 'file-upload-vulnerabilities',
+  'sensitive-information-disclosure', 'business-logic-vulnerabilities',
+  // Phase 2 - advanced classes + chaining
+  'http-request-smuggling', 'web-cache-poisoning', 'prototype-pollution',
+  'insecure-deserialization', 'jwt', 'oauth-2-0', 'graphql',
+  'race-conditions', 'nosql-injection', 'xxe',
+];
+const roadmapRank = (id) => { const i = ROADMAP_ORDER.indexOf(id); return i === -1 ? ROADMAP_ORDER.length : i; };
+
 /**
  * Suggest what to learn next within a path (a knowledge domain id) or everywhere ('').
- * A topic is a candidate when it is not yet understood. Candidates are ranked core first, then written pages,
- * then easier first, then curriculum order. If the best candidate has an unmet prerequisite, the first unmet
- * prerequisite is suggested instead, and the reason says so.
+ * A topic is a candidate when it is not yet understood. Inside the web-app-pentest domain,
+ * candidates are ranked by the Roadmap's hand-picked curriculum order first; everywhere else
+ * (and for anything the Roadmap doesn't name), by core first, then written pages, then easier
+ * first, then the topic's own curriculum order. If the best candidate has an unmet
+ * prerequisite, the first unmet prerequisite is suggested instead, and the reason says so.
  * entries: [{ id, domain, importance, difficulty, order, prereqs: [id], written }]
  */
 export function suggestNext(entries, progress, path = '') {
   const byId = new Map(entries.map((e) => [e.id, e]));
   const scope = entries.filter((e) => !path || e.domain === path);
+  const onRoadmap = path === ROADMAP_DOMAIN;
   const candidates = scope
     .filter((e) => !isCompleted(progress[e.id]))
     .sort(
       (a, b) =>
+        (onRoadmap ? roadmapRank(a.id) - roadmapRank(b.id) : 0) ||
         (IMPORTANCE[a.importance] ?? 3) - (IMPORTANCE[b.importance] ?? 3) ||
         Number(b.written) - Number(a.written) ||
         (DIFF[a.difficulty] ?? 9) - (DIFF[b.difficulty] ?? 9) ||
@@ -84,7 +108,13 @@ export function suggestNext(entries, progress, path = '') {
     if (!unmet) break;
     pick = unmet;
   }
-  return { id: pick.id, forTopic: pick.id === top.id ? null : top.id, reason: pick.id === top.id ? 'Next in your path, ranked by importance, then difficulty.' : 'A prerequisite you have not started.' };
+  const onRoadmapList = onRoadmap && roadmapRank(pick.id) < ROADMAP_ORDER.length;
+  const reason = pick.id !== top.id
+    ? 'A prerequisite you have not started.'
+    : onRoadmapList
+      ? 'Next on the Roadmap for your web-app-pentest path.'
+      : 'Next in your path, ranked by importance, then difficulty.';
+  return { id: pick.id, forTopic: pick.id === top.id ? null : top.id, reason };
 }
 
 /** Subjects with the most weak topics, most first. */
