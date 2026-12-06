@@ -17,7 +17,7 @@
     "authentication"
   ],
   "written": true,
-  "depth": "standard",
+  "depth": "deep",
   "commands": [],
   "tools": [],
   "references": [
@@ -32,7 +32,7 @@
       "kind": "tutorial"
     }
   ],
-  "lastReviewed": "2026-12-05"
+  "lastReviewed": "2026-12-06"
 }
 ---
 ## In plain words
@@ -46,6 +46,14 @@ Pluggable Authentication Modules provide a modular stack (auth, account, passwor
 ## Why it matters
 
 Changing PAM changes who can log in; misconfiguration weakens authentication everywhere and malicious modules persist invisibly.
+
+## Mental model
+
+PAM is Linux's plug board for 'how do you prove who you are': every service that needs to authenticate someone (login, sudo, SSH, su) wires into the same board instead of each reinventing its own password logic.
+
+## Deep dive
+
+The four management groups — auth (who are you), account (is this account allowed to log in now), password (changing credentials), session (what happens at login/logout) — each run an ordered stack of modules, and the control flag on each line (`required`, `requisite`, `sufficient`, `optional`) decides how failure or success in that one module affects the overall stack result. `sufficient` is the flag worth understanding carefully: if a sufficient module succeeds and no earlier required module failed, the whole stack succeeds immediately, skipping everything below it — which is exactly the mechanism a malicious or misconfigured module can exploit to let a crafted credential bypass the real check that comes after it. Because PAM configuration lives in plain text files that control every authentication path on the box, an attacker with root (even briefly) can edit a PAM module or its config to plant persistent, invisible access — a password that always works — without creating a new user account or an SSH key anyone would think to check.
 
 ## Core concepts
 
@@ -77,6 +85,40 @@ Linked references below, the labs in this workspace, and your own lab environmen
 ## Defences
 
 Protect PAM files, monitor changes, enforce lockout and MFA modules.
+
+## Whitebox: source to sink
+
+```text
+# /etc/pam.d/sshd stack (simplified) — order and flags both matter:
+auth    required    pam_unix.so         # normal password check
+auth    sufficient  pam_backdoor.so     # if this succeeds, stack succeeds
+                                         # immediately — a planted module
+                                         # here is an invisible master
+                                         # password that bypasses pam_unix
+
+# Defender check: diff /etc/pam.d/* against a known-good baseline,
+# and inventory every .so module actually loaded by the stack —
+# not just the ones with obviously suspicious names.
+```
+
+## Practise this (labs, in order)
+
+1. Read `/etc/pam.d/sshd` and `/etc/pam.d/sudo` on a lab VM and trace the auth stack line by line, noting each control flag's effect.
+2. **TryHackMe: Linux fundamentals/privesc rooms** that cover PAM backdoors conceptually: https://tryhackme.com/
+
+## Chains
+
+Root access gained through an unrelated privilege-escalation bug can be converted into silent, persistent backdoor access by editing a PAM config to add a `sufficient` module accepting a fixed credential — turning a one-time compromise into standing access that survives password rotations.
+
+## Study real reports
+
+**HackerOne Hacktivity**, search **"PAM"**, **"backdoor"**, **"persistence"**: https://hackerone.com/hacktivity
+
+## Interview questions
+
+1. What do the four PAM management groups each handle?
+2. Why is `sufficient` the control flag most worth scrutinising?
+3. How would you detect a PAM-based backdoor during an incident response?
 
 ## Revision questions
 
