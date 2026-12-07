@@ -91,7 +91,7 @@ export const REFERENCE_HOSTS = [
   'en.cppreference.com', 'docs.oracle.com', 'doc.rust-lang.org', 'go.dev', 'gnu.org', 'overthewire.org',
   'felixcloutier.com', 'w3schools.com', 'certificate.transparency.dev', 'letsencrypt.org', 'fidoalliance.org',
   'developers.google.com', 'introtodeeplearning.com', '3blue1brown.com', 'aiindex.stanford.edu', 'openid.net',
-  'scikit-learn.org',
+  'scikit-learn.org', 'cisecurity.org',
 ];
 export const reference = z.object({
   title: z.string().min(3),
