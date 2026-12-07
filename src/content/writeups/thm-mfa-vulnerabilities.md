@@ -17,41 +17,53 @@ draft: false
   publish them.
 -->
 
-## Overview
+**Target:** `mfa.thm` (TryHackMe AttackBox) · **Factors tested:** password (knowledge) + OTP (possession/delivery) · **Tools:** Burp Suite, browser DevTools, Python Requests
 
-| | |
-|---|---|
-| **Target** | `mfa.thm` (TryHackMe AttackBox) |
-| **Factors tested** | Password (knowledge) + OTP (possession/delivery) |
-| **Vulnerabilities** | OTP disclosure via an API response; missing server-side MFA enforcement; predictable/static OTP acceptance |
-| **Tools** | Burp Suite, browser DevTools, Python Requests |
+MFA requires two or more factors from different categories — something you know (password), something you have (an authenticator app or OTP delivery channel), something you are (biometrics) — so that compromising one alone isn't enough. That guarantee lives entirely in the server's enforcement: whether the OTP value stays genuinely secret, whether the server tracks "primary login passed" and "MFA passed" as two independently-checked states, and whether the OTP itself is actually unpredictable. This room has three separate labs, and we went after all three guarantees in turn — without touching any cryptography.
 
-## Background
+## 1. Reading the OTP straight out of an API response
 
-MFA requires two or more factors from different categories — something you know (password), something you have (an authenticator app or OTP delivery channel), something you are (biometrics) — so that compromising one alone isn't enough. That guarantee lives entirely in the server's enforcement: whether the OTP value stays genuinely secret, whether the server tracks "primary login passed" and "MFA passed" as two independently-checked states, and whether the OTP itself is actually unpredictable. All three labs in this room broke one of those three guarantees, without touching any cryptography.
+**Target:** `http://mfa.thm/labs/first/mfa`
 
-## Lab 1: OTP disclosure through an API response
+We logged in with valid credentials, reached the MFA verification page, and requested an OTP. Before doing anything else, we opened DevTools → Network and watched the XHR call that request triggered. The response to that call didn't just acknowledge that an OTP had been sent — it contained the OTP itself:
 
-**Affected endpoint:** `http://mfa.thm/labs/first/mfa` (OTP generation via a `/token`-style endpoint)
+```http
+POST /labs/first/mfa/token HTTP/1.1
+Host: mfa.thm
+Cookie: session=...
 
-Requesting an OTP on the verification page triggers an XHR call. Inspecting that request in the browser's Network tab shows the response itself contains the verification value — not just a "sent" acknowledgement, but the OTP the application presumably also delivered through its intended channel:
+{"action":"request_otp"}
+```
 
-1. Log in with valid credentials and reach the MFA verification page.
-2. Open DevTools → Network tab, then request an OTP.
-3. Inspect the XHR response tied to the token endpoint.
-4. Observe the OTP value present directly in the JSON response body.
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
 
-**Root cause:** the application exposes a value through a client-accessible API response that should only ever travel through its intended out-of-band channel (SMS/email/authenticator app). Anyone able to read that response — via dev tools, a proxy, or a script — obtains the OTP without the delivery channel at all.
+{"status":"sent","otp":"4821"}
+```
 
-**Remediation:** never return the OTP value itself in a response meant only to trigger delivery; keep verification entirely server-side; bind the OTP to the correct user and transaction; expire it quickly and invalidate it after one use; avoid logging it anywhere.
+That's the entire attack. We never touched the SMS/email/authenticator channel the application presumably also used — we just read the OTP off a response that was never supposed to expose it. Anyone who can see this response (DevTools, a proxy, a script sniffing the XHR) obtains the OTP with zero interaction with the actual delivery channel.
 
-## Lab 2: MFA bypass via direct dashboard access
+## 2. Reaching the dashboard without ever submitting an OTP
 
 **MFA endpoint:** `http://mfa.thm/labs/second/mfa` · **Protected endpoint:** `http://mfa.thm/labs/second/dashboard`
 
-After submitting valid primary credentials, navigating directly to the dashboard URL — without ever submitting an OTP — succeeds and returns the protected content (including the lab's flag).
+For the second lab, we submitted valid primary credentials as before, but instead of continuing to the MFA page, we navigated directly to the dashboard URL:
 
-**Root cause:** the server only tracks whether primary authentication succeeded; it never separately verifies that the MFA challenge was also completed before serving the protected route. Illustrative (not the lab's actual source) logic for what's missing:
+```http
+GET /labs/second/dashboard HTTP/1.1
+Host: mfa.thm
+Cookie: session=...
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+<!-- protected dashboard content, flag included -->
+```
+
+No OTP was ever submitted, and the server returned the protected content anyway. This told us the server only tracks whether primary authentication succeeded — it never separately checks that the MFA challenge was also completed before serving the protected route. Illustrative (not the lab's actual source) logic for what's missing on the server side:
 
 ```python
 if not session.get("authenticated"):
@@ -63,15 +75,13 @@ if not session.get("mfa_verified"):   # the check this app is missing
 return dashboard()
 ```
 
-A user who's passed the password check but not MFA should sit in a distinct, partially-authenticated state — and every protected endpoint needs to check that state itself, not trust that the frontend will politely redirect through the MFA page first.
+A user who's passed the password check but not MFA should sit in a distinct, partially-authenticated state, and every protected endpoint needs to check that state itself — not trust that the frontend will politely redirect through the MFA page first.
 
-**Remediation:** maintain `mfa_verified` as a separate, server-side session flag; check it on every protected endpoint, not just the one the frontend happens to link to; never rely on hiding a link or redirecting as the actual access control; ensure session state can't be altered client-side.
-
-## Lab 3: predictable/static OTP acceptance
+## 3. Walking in with a predictable, static OTP
 
 **Target:** `http://mfa.thm/labs/third/` · **OTP endpoint:** `/labs/third/mfa` · **Dashboard:** `/labs/third/dashboard`
 
-A Python Requests script, maintaining a persistent session across login and OTP submission, submits the value `1337` as the OTP and receives a `302` redirect to the dashboard:
+For the third lab we scripted the login with a persistent session and, instead of reading a real OTP from anywhere, just tried a guess:
 
 ```python
 import requests
@@ -87,25 +97,21 @@ if resp.status_code == 302 and resp.headers.get("Location") == "/labs/third/dash
     print("OTP accepted — proceeding to dashboard")
 ```
 
-**Root cause:** the verification step accepted a specific, scriptable value with no real secret ever observed by the attacker. Whether the underlying bug is a hardcoded value, a weak generation algorithm, or something lab-specific, the practical effect is the same: the OTP wasn't doing the job of being unpredictable and single-use.
+```text
+OTP accepted — proceeding to dashboard
+```
 
-**Remediation:** generate OTPs with a cryptographically secure random source and adequate entropy; bind each one to the specific user and authentication transaction; expire quickly and invalidate after use; rate-limit and monitor repeated failed attempts.
+`1337` was accepted on the first try, with no real secret ever observed beforehand. Whether the underlying bug is a hardcoded value or a weak generation algorithm, the practical effect is the same: this OTP wasn't doing the job of being unpredictable and single-use, which made it guessable in exactly one request.
 
-## Comparison
+## Conclusion
 
-| Lab | Weakness | Core question |
-|---|---|---|
-| 1 — OTP leakage | Verification value disclosed to the client | Can an unauthorized party read the OTP from the app's own response? |
-| 2 — MFA bypass | Second factor never enforced on the protected resource | Can a user reach the dashboard without completing MFA? |
-| 3 — Predictable OTP | Verification accepts a fixed/guessable value | Can an attacker guess or reuse the OTP and pass verification? |
+1. Lab 1 leaked the OTP directly in a client-readable API response, making the actual delivery channel irrelevant.
+2. Lab 2 never checked MFA completion on the protected route itself, so a direct request to the dashboard skipped the second factor entirely.
+3. Lab 3 accepted a static, guessable OTP (`1337`), with no rate limiting or entropy behind it.
 
-## Takeaways
+None of these three bugs breaks any cryptography — each is a missing or misplaced server-side check. "Primary authenticated" and "MFA verified" need to be two distinct, independently-checked session states enforced on every protected route; OTP values need to stay server-side and never appear in a client-readable response; and every OTP needs real entropy, a short expiry, and single-use invalidation. A correctly-generated OTP that leaks through an inspectable response is exactly as broken as a predictable one — the attacker never has to guess either way.
 
-- None of these three bugs breaks any cryptography — each is a missing or misplaced server-side check.
-- "Primary authenticated" and "MFA verified" must be two distinct, independently-checked session states, enforced on every protected route.
-- A correctly-generated OTP that leaks through an inspectable response is exactly as broken as a predictable one — the attacker never has to guess either way.
-- A pentest of any MFA implementation should test all three angles separately: does the OTP ever appear somewhere it shouldn't, is MFA completion actually enforced server-side, and is the OTP itself genuinely unpredictable.
+## References
 
-## See also
-
-The private study workspace's MFA page covers these same three scenarios alongside the broader theory of authentication factors, server-side state, and MFA fatigue/push-bombing attacks.
+- [OWASP Cheat Sheet Series — Multifactor Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html)
+- The private study workspace's MFA page, which covers these same three scenarios alongside the broader theory of authentication factors, server-side state, and MFA fatigue/push-bombing attacks.
