@@ -200,6 +200,87 @@ Work "foothold → escalate" in the [Chaining playbook](../chaining/).
 4. Why can JSON still be unsafe in some frameworks?
 5. What is the single best defence, and the fallback when you must round-trip state through the client?
 
+## WEB1 lab notes: TryHackMe Insecure Deserialization — PHP Object Injection to RCE
+
+Lab notes from the TryHackMe Web Application Pentesting path, Advanced Server-Side module, Insecure Deserialization room. The room runs two practicals: a direct PHP Object Injection with a hand-written vulnerable class, and a Laravel/PHPGGC gadget-chain exercise. Only the first produced confirmed, verified evidence — the second is included as methodology, not as a completed exploit, consistent with keeping claims matched to what was actually demonstrated.
+
+### Scenario: PHP Object Injection via a dangerous __wakeup()
+
+The target exposed two parameters, `encode` and `decode`:
+
+```text
+http://10.49.129.201/case2/?encode=
+http://10.49.129.201/case2/?decode=
+```
+
+`encode` produced a Base64-encoded serialized object for the app's own use; `decode` took external, request-controlled input and passed it straight into `unserialize()`:
+
+```php
+if (isset($_GET['decode'])) {
+    $serializedData = base64_decode($_GET['decode']);
+    unserialize($serializedData);
+}
+```
+
+That alone is the finding to chase: request-controlled data reaching `unserialize()`. Reading the application's included `test.php` turned up the class that made it exploitable — a `command` property and a `__wakeup()` that executes it unconditionally:
+
+```php
+class MaliciousUserData {
+    public $command = 'some command';
+
+    public function __wakeup() {
+        exec($this->command);
+    }
+}
+```
+
+PHP invokes `__wakeup()` automatically the moment an object of this class is reconstructed — the attacker never calls it directly, they just need `unserialize()` to build the object at all. Rather than hand-craft the serialized string (PHP's format embeds exact length fields for the class name, property names, and values, which is easy to get wrong by hand), we had PHP generate it for us:
+
+```php
+<?php
+class MaliciousUserData {
+    public $command;
+}
+$obj = new MaliciousUserData();
+$obj->command = "example-command";
+echo base64_encode(serialize($obj));
+?>
+```
+
+With a listener running on the AttackBox:
+
+```bash
+nc -nvlp 4444
+```
+
+...and `command` set to a reverse-shell one-liner pointed at that listener, submitting the resulting Base64 string as the `decode` parameter triggered the full chain: `base64_decode()` → `unserialize()` → automatic `__wakeup()` → `exec($this->command)`. We verified the shell landed where expected, not just that *a* connection came in:
+
+```bash
+pwd
+# /var/www/html/case2
+whoami
+# www-data
+```
+
+`pwd` confirmed we were executing inside the vulnerable application's own directory; `whoami` confirmed the process ran as `www-data` — a restricted web-server account, not root, which is why command execution and privilege escalation are tracked as two separate outcomes rather than assumed to be the same thing.
+
+### Methodology note: Laravel + PHPGGC gadget chains (investigation method, not a confirmed exploit here)
+
+The room's second practical moves from a hand-written vulnerable class to **PHPGGC** (PHP Generic Gadget Chains — https://github.com/ambionics/phpggc), a tool that generates serialized payloads for known gadget chains already present in real frameworks and dependencies, rather than one written specifically to be vulnerable. The difference from Scenario 1 matters: there, the dangerous method was one line of obviously-attacker-written code; in a real Laravel app, the dangerous execution path is typically spread across several existing, individually-legitimate methods across multiple classes — a gadget chain — and PHPGGC's job is constructing a serialized object that walks that chain to a dangerous sink.
+
+Finding an XSRF token in a request (`X-XSRF-TOKEN`) is not, by itself, evidence of a deserialization vulnerability — Laravel's CSRF protection, cookie encryption, and integrity validation are separate mechanisms, and a gadget chain still needs a confirmed deserialization entry point, a compatible framework/dependency version, and installed classes compatible with the chosen chain before it does anything. Lab work on this practical confirmed a response was returned from the target but stopped short of confirming the exact gadget chain, the target's actual command-execution result, or the executing user — exactly the kind of incomplete evidence that shouldn't be reported as a successful exploit chain.
+
+### Root cause and the fix
+
+| Scenario | Root cause | Fix |
+|---|---|---|
+| PHP Object Injection → RCE | Request-controlled data reaching `unserialize()`, reconstructing a class whose `__wakeup()` executes a controlled property unconditionally | Never deserialize untrusted data with a native, object-instantiating deserializer; if state must round-trip through the client, use JSON plus server-side validation, not `unserialize()` |
+| Laravel/PHPGGC gadget chains (methodology) | Any deserialization entry point reachable with attacker-controlled data, regardless of whether the vulnerable method was written by the application or ships inside a framework/dependency | Same fix, plus keeping frameworks and dependencies patched, since gadget chains live in code you didn't write and don't control directly |
+
+### Overall lesson
+
+The confirmed practical demonstrates the complete mechanism this topic is built around — source (`decode` parameter) → transformation (`base64_decode`) → deserialization (`unserialize`) → object behavior (`__wakeup`) → sink (`exec`) — with every link in the chain independently verified rather than assumed. The unconfirmed practical is worth keeping for a different reason: it's a reminder that a sophisticated-sounding tool (PHPGGC) and a response that merely *looks* promising aren't the same as verified impact, and a report is only as good as the evidence actually captured.
+
 ## Revision questions
 
 1. What runs as a side effect of deserialization?
@@ -207,3 +288,5 @@ Work "foothold → escalate" in the [Chaining playbook](../chaining/).
 3. What is a magic method in this context?
 4. How does integrity-protecting serialized state help?
 5. When is JSON not safe?
+6. Why does an XSRF token in a request not, by itself, prove a deserialization vulnerability?
+7. Why does hand-writing a serialized payload tend to fail, and what's the safer way to generate one?
