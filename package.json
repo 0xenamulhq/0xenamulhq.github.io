@@ -41,6 +41,6 @@
     "postcss-selector-parser": "^6.1.5"
   },
   "devDependencies": {
-    "docx": "^9.16.2"
+    "docx": "^9.18.0"
   }
 }
